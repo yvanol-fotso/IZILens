@@ -98,12 +98,21 @@
 		transition: background 0.25s, box-shadow 0.25s;
 		&.scrolled { background: rgb(7 27 53 / 0.97); box-shadow: 0 4px 20px rgb(0 0 0 / 0.18); }
 	}
-	.bar { height: 100%; display: flex; align-items: center; gap: 1.25rem; }
+
+	/* La navbar est plus large que le contenu : les libellés FR sont plus longs que les EN. */
+	.bar {
+		height: 100%;
+		display: flex;
+		align-items: center;
+		gap: 1rem;
+		width: min(100% - 2.5rem, 1380px);
+	}
+
 	/* nowrap : empêche « À propos » (FR) de se couper sur deux lignes. */
 	.links {
-		display: flex; align-items: center; gap: 0.1rem; flex: 1; min-width: 0;
+		display: flex; align-items: center; gap: 0; flex: 1; min-width: 0;
 		a, .dd-btn {
-			white-space: nowrap; color: #d3e2f6; font-weight: 600; font-size: var(--fs-sm); padding: 0.55rem 0.7rem; border-radius: var(--radius-sm); background: none; border: 0; display: inline-flex; align-items: center; gap: 0.3rem;
+			white-space: nowrap; color: #d3e2f6; font-weight: 600; font-size: var(--fs-sm); padding: 0.5rem 0.55rem; border-radius: var(--radius-sm); background: none; border: 0; display: inline-flex; align-items: center; gap: 0.3rem;
 			&:hover, &.act { color: #fff; background: rgb(255 255 255 / 0.08); text-decoration: none; }
 			&.act { box-shadow: inset 0 -2px 0 var(--brand-cyan); }
 		}
@@ -114,7 +123,7 @@
 		.i { width: 36px; height: 36px; display: grid; place-items: center; border-radius: 10px; background: color-mix(in srgb, var(--c) 15%, var(--surface)); color: var(--c); }
 		.tx { display: grid; line-height: 1.25; small { color: var(--fg-muted); font-size: var(--fs-xs); } }
 		.all { justify-content: space-between; border-top: 1px solid var(--border); border-radius: 0 0 var(--radius-sm) var(--radius-sm); margin-top: 0.3rem; font-size: var(--fs-sm); font-weight: 700; color: var(--primary); } }
-	.right { display: flex; align-items: center; gap: 0.6rem; flex-shrink: 0; white-space: nowrap; }
+	.right { display: flex; align-items: center; gap: 0.5rem; flex-shrink: 0; white-space: nowrap; }
 	.signin { color: #fff; font-weight: 700; font-size: var(--fs-sm); padding: 0.5rem 0.7rem; &:hover { text-decoration: none; color: var(--brand-cyan); } }
 	.burger { display: none; width: 40px; height: 40px; place-items: center; border: 1.5px solid rgb(255 255 255 / 0.28); background: none; color: #fff; border-radius: var(--radius); }
 	.drawer-scrim { position: fixed; inset: 0; z-index: var(--z-drawer); background: var(--scrim); }
@@ -126,5 +135,15 @@
 	@keyframes drop { from { opacity: 0; transform: translateY(-6px); } }
 	@keyframes slide { from { transform: translateX(30px); opacity: 0; } }
 
-	@media (max-width: 1040px) { .links, .signin, .right :global(.cta) { display: none; } .burger { display: grid; } .bar { justify-content: space-between; } .right { gap: 0.4rem; } }
+	/* Écrans moyens : on masque « Se connecter » (il reste disponible dans le menu mobile). */
+	@media (max-width: 1360px) {
+		.signin { display: none; }
+	}
+	/* En dessous : menu burger. */
+	@media (max-width: 1200px) {
+		.links, .signin, .right :global(.cta) { display: none; }
+		.burger { display: grid; }
+		.bar { justify-content: space-between; }
+		.right { gap: 0.4rem; }
+	}
 </style>
