@@ -3,6 +3,7 @@
 from app.core.database import Base
 from app.modules.api_keys.models import ApiKey
 from app.modules.audit.models import AuditLog
+from app.modules.biometrics.liveness.models import LivenessSession
 from app.modules.billing.models import BillingEvent, BillingPlan, CreditNote, DocumentCounter, Invoice, Subscription
 from app.modules.cms.models import CmsEntry
 from app.modules.developers.models import DeveloperAccessRequest
@@ -32,6 +33,7 @@ __all__ = [
     "KycDocumentCoverage",
     "KycEvent",
     "KycJourney",
+    "LivenessSession",
     "Organization",
     "PublicRequest",
     "PublicRequestEvent",

@@ -1,15 +1,18 @@
 <script lang="ts">
 	import { getI18n } from '$lib/i18n/index.svelte';
-	import { UploadForm } from '$lib/components/verifications';
+	import { moduleEnabled } from '$lib/config/modules';
+	import { NewVerificationForm, kycText } from '$lib/components/kyc';
 	import { PageHeader } from '$lib/components/shared';
 
-	let { form } = $props();
-	const { t } = getI18n();
+	let { data, form } = $props();
+	const i18n = getI18n();
+	const tx = $derived(kycText(i18n.locale));
+	const livenessAvailable = $derived(moduleEnabled(data.user, 'liveness'));
 </script>
 
-<PageHeader title={t('verifications.new')} subtitle={t('verifications.upload.subtitle')} />
-<div class="wrap"><UploadForm {form} /></div>
+<PageHeader title={tx.newTitle} subtitle={tx.newSubtitle} />
+<div class="wrap"><NewVerificationForm documents={data.documents} {livenessAvailable} {form} /></div>
 
 <style>
-	.wrap { max-width: 860px; }
+	.wrap { max-width: 900px; }
 </style>

@@ -14,6 +14,14 @@ export const backendBase = () => (env.BACKEND_SERVICE_URL ?? 'http://127.0.0.1:8
 export const apiPrefix = () => env.BACKEND_API_PREFIX ?? '/api/v1';
 export const backendUrl = (path: string) => `${backendBase()}${apiPrefix()}${path.startsWith('/') ? path : `/${path}`}`;
 
+/**
+ * Appel du backend SANS session utilisateur (parcours public : page caméra du lien de liveness).
+ * Les appels authentifiés passent par `createApi(event)`.
+ */
+export async function publicBackend(path: string, init: RequestInit = {}): Promise<Response> {
+	return fetch(backendUrl(path), { ...init, signal: init.signal ?? AbortSignal.timeout(60_000) });
+}
+
 /** Extrait un message lisible des erreurs FastAPI ({detail: str | [{msg}] }). */
 export function extractDetail(data: unknown, fallback: string): string {
 	if (!data || typeof data !== 'object') return typeof data === 'string' && data ? data : fallback;
@@ -24,6 +32,23 @@ export function extractDetail(data: unknown, fallback: string): string {
 	if (v && typeof v === 'object') return v.message ?? JSON.stringify(v);
 	return fallback;
 }
+
+export async function backendError(res: Response): Promise<{ status: number; code?: string; message: string }> {
+	let message = `HTTP ${res.status}`;
+	let code: string | undefined;
+	try {
+		const body = await res.json();
+		const detail = body?.detail ?? body?.message;
+		if (typeof detail === 'string') message = detail;
+		else if (Array.isArray(detail) && detail[0]?.msg) message = detail[0].msg;
+		code = body?.code ?? body?.error?.code;
+		if (typeof body?.error?.message === 'string') message = body.error.message;
+	} catch {
+		/* corps non JSON */
+	}
+	return { status: res.status, code, message };
+}
+
 
 export interface RequestOptions {
 	method?: string;

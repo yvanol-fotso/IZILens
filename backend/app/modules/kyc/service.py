@@ -1,3 +1,5 @@
+import hashlib
+import io
 import logging
 import secrets
 import uuid
@@ -6,6 +8,7 @@ from datetime import timedelta
 from typing import Any
 
 from fastapi import UploadFile
+from PIL import Image
 from sqlalchemy.orm import Session
 
 from app.common.enums import (
@@ -35,6 +38,7 @@ from app.modules.kyc.schemas import REFERENCE_PATTERN, DecisionRequest
 from app.modules.kyc.states import EDITABLE_DECLARATION, EXPIRABLE, TERMINAL, UPLOADABLE, can_transition
 from app.modules.kyc.visibility import biometric_unsatisfied, latest_checks
 from app.modules.webhooks import service as webhooks
+from app.shared.image_processing import faces
 from app.shared.ocr.engine import get_engine
 from app.shared.storage.local import get_storage
 from app.shared.validation.files import NormalizedImage, normalize_image, read_upload
@@ -410,7 +414,7 @@ def apply_evaluation(db: Session, case: KycCase, attempt: KycAttempt | None, act
 
 
 def _duplicate_checks(db: Session, case: KycCase, attempt: KycAttempt, fingerprint: str | None) -> list[CheckResult]:
-    hashes = [d.sha256 for d in case.documents if d.attempt_id == attempt.id]
+    hashes = [d.sha256 for d in case.documents if d.attempt_id == attempt.id and d.side != DocumentSide.PORTRAIT]
     same_image = repository.cases_with_same_image(db, case.organization_id, case.id, hashes) if hashes else []
     results = [
         CheckResult(
@@ -440,6 +444,51 @@ def _latest_documents(case: KycCase) -> dict[DocumentSide, KycDocument]:
     return latest
 
 
+def _extract_portrait(db: Session, case: KycCase, attempt: KycAttempt, front_bytes: bytes) -> dict[str, Any]:
+    """Recadre la photo d'identité du recto, la stocke (chiffrée) et garde son empreinte faciale pour la comparaison.
+
+    Ne bloque jamais le traitement documentaire : en cas d'absence de visage ou de moteur indisponible,
+    le motif est conservé et la comparaison faciale sera « non concluante » (revue humaine).
+    """
+    try:
+        portrait = faces.extract_portrait(front_bytes)
+    except faces.FaceEngineUnavailable:
+        logger.warning("Moteur facial indisponible : photo du document non extraite", extra={"case_id": str(case.id)})
+        return {"status": "engine_unavailable"}
+    except Exception:  # noqa: BLE001 - l'extraction de la photo est un complément, pas un prérequis
+        logger.exception("Extraction de la photo impossible", extra={"case_id": str(case.id)})
+        return {"status": "error"}
+    if portrait is None:
+        return {"status": "not_found"}
+    with Image.open(io.BytesIO(portrait.image)) as image:
+        width, height = image.size
+    key = get_storage().save(organization_id=case.organization_id, case_id=case.id, data=portrait.image)
+    document = KycDocument(
+        case=case,
+        attempt_id=attempt.id,
+        organization_id=case.organization_id,
+        side=DocumentSide.PORTRAIT,
+        storage_key=key,
+        sha256=hashlib.sha256(portrait.image).hexdigest(),
+        mime_type="image/jpeg",
+        size_bytes=len(portrait.image),
+        width=width,
+        height=height,
+        sharpness=0.0,
+    )
+    db.add(document)
+    db.flush()
+    record_event(db, case, "portrait_extracted", actor=SYSTEM, details={"attempt": attempt.number, "score": portrait.score})
+    return {
+        "status": "found",
+        "document_id": str(document.id),
+        "score": portrait.score,
+        "box": list(portrait.box),
+        "embedding": portrait.embedding,
+        "engine": faces.ENGINE,
+    }
+
+
 def _execute(db: Session, case: KycCase, attempt: KycAttempt) -> None:
     settings = get_settings()
     journey = case.journey
@@ -448,7 +497,8 @@ def _execute(db: Session, case: KycCase, attempt: KycAttempt) -> None:
         _add_check(db, case, attempt, declared_match_check(case.declared_identity, fields, journey.thresholds))
     else:
         front = _latest_documents(case)[DocumentSide.FRONT]
-        lines = get_engine().read(get_storage().load(front.storage_key))
+        front_bytes = get_storage().load(front.storage_key)
+        lines = get_engine().read(front_bytes)
         analysis = analyze_document(
             lines,
             sharpness=front.sharpness,
@@ -457,7 +507,11 @@ def _execute(db: Session, case: KycCase, attempt: KycAttempt) -> None:
             min_line_score=settings.ocr_min_line_score,
             declared=case.declared_identity,
         )
-        case.extracted_data = {"engine": "paddleocr", "fields": analysis.fields}
+        case.extracted_data = {
+            "engine": "paddleocr",
+            "fields": analysis.fields,
+            "portrait": _extract_portrait(db, case, attempt, front_bytes),
+        }
         case.ocr_confidence, case.identity_fingerprint = analysis.confidence, analysis.identity_fingerprint
         for result in [*analysis.checks, *_duplicate_checks(db, case, attempt, analysis.identity_fingerprint)]:
             _add_check(db, case, attempt, result, engine="paddleocr" if result.check_type == CheckType.OCR_EXTRACTION else None)
@@ -527,6 +581,34 @@ def record_external_check(
     else:
         apply_evaluation(db, case, None, actor)
     db.commit()
+
+
+BIOMETRIC_OPEN_STATUSES = (CaseStatus.IN_PROGRESS, CaseStatus.PROCESSING, CaseStatus.MANUAL_REVIEW)
+
+
+def record_biometric_results(
+    db: Session, case: KycCase, actor: Actor, results: list[CheckResult], *, engine: str, version: str
+) -> None:
+    """Enregistre liveness + comparaison faciale en une fois, puis réévalue le dossier une seule fois.
+
+    - parcours exigeant la biométrie : le dossier quitte « en attente » vers revue ou validation selon les règles ;
+    - dossier déjà en revue : seuls signaux et risque sont mis à jour, la décision reste humaine.
+    """
+    if case.status not in BIOMETRIC_OPEN_STATUSES:
+        raise Conflict("Ce dossier n'accepte pas de nouveau résultat de contrôle", code="INVALID_STATE")
+    for result in results:
+        _add_check(db, case, None, result, engine=engine, version=version)
+        billing.record(db, case, BillingEventType.EXTRA_CHECK)
+        record_event(
+            db, case, "check_recorded", actor=actor, details={"check_type": result.check_type.value, "status": result.status.value}
+        )
+    db.flush()
+    if case.status == CaseStatus.MANUAL_REVIEW:
+        fields = (case.extracted_data or {}).get("fields")
+        case.flags = derive_flags(fields, latest_checks(case), today=utcnow().date(), thresholds=case.journey.thresholds)
+        case.risk_level = compute_risk(case.flags)
+    else:
+        apply_evaluation(db, case, None, actor)
 
 
 # ----------------------------------------------------------------------------- revue humaine
@@ -742,6 +824,18 @@ def read_document(db: Session, principal: Principal, case: KycCase, document_id:
     )
     db.commit()
     return content, document.mime_type
+
+
+def discard_files(keys: list[str]) -> None:
+    _discard_files(keys)
+
+
+def scoped_case_by_id(db: Session, case_id: uuid.UUID) -> KycCase:
+    """Lecture interne (parcours public par jeton) : le jeton a déjà limité l'accès à ce seul dossier."""
+    case = repository.get_case(db, case_id, None)
+    if case is None:
+        raise NotFound("Dossier introuvable", code="CASE_NOT_FOUND")
+    return case
 
 
 def scoped_case(db: Session, principal: Principal, case_id: uuid.UUID) -> KycCase:

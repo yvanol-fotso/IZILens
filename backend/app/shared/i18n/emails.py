@@ -35,6 +35,20 @@ TEMPLATES: dict[str, dict[str, tuple[str, str]]] = {
             "Hello {full_name},\n\nAn administrator account has been created for {organization}.\nSign in: {login_url}\n{credentials}\n\nThe IZI LENS team",
         ),
     },
+    "liveness_link": {
+        "fr": (
+            "Vérification de votre identité : dernière étape",
+            "Bonjour,\n\nPour terminer la vérification de votre identité, ouvrez ce lien sur un appareil équipé d'une caméra "
+            "(téléphone ou ordinateur) et suivez les consignes à l'écran :\n\n{url}\n\n"
+            "Ce lien est personnel et expire dans {minutes} minutes.\n\nL'équipe IZI LENS",
+        ),
+        "en": (
+            "Identity verification: last step",
+            "Hello,\n\nTo complete your identity verification, open this link on a device with a camera (phone or computer) "
+            "and follow the on-screen instructions:\n\n{url}\n\nThis link is personal and expires in {minutes} minutes.\n\n"
+            "The IZI LENS team",
+        ),
+    },
     "access_decision": {
         "fr": (
             "Votre demande d'accès {reference} : {decision}",

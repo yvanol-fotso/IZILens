@@ -37,7 +37,35 @@ class Settings(BaseSettings):
     rate_limit_cases_per_minute: int = 60
     max_request_mb: int = Field(default=20, ge=1, le=100)
 
+    # Stockage des fichiers (toujours chiffrés avant écriture).
+    # "auto" : stockage objet S3 si S3_BUCKET est renseigné, sinon disque local (STORAGE_DIR).
+    # Compatible AWS S3, Cloudflare R2, Backblaze B2, MinIO, Scaleway… via S3_ENDPOINT_URL.
+    storage_backend: Literal["auto", "local", "s3"] = "auto"
     storage_dir: Path = Path("./var/storage")
+    s3_bucket: str | None = None
+    s3_endpoint_url: str | None = None  # ex. https://<account_id>.r2.cloudflarestorage.com
+    s3_region: str = "auto"
+    s3_access_key_id: str | None = None
+    s3_secret_access_key: str | None = None
+    s3_prefix: str = "izilens"
+
+    # File de traitement : "inline" = tâche de fond dans le processus API (développement),
+    # "redis" = file Redis consommée par un ou plusieurs workers (`python -m app.worker`).
+    task_queue: Literal["inline", "redis"] = "inline"
+    redis_url: str = "redis://localhost:6379/0"
+    task_queue_name: str = "izilens:tasks"
+
+    # Biométrie : extraction de la photo du document, comparaison faciale, liveness actif.
+    face_models_dir: Path = Path("./var/models")
+    face_models_auto_download: bool = True
+    face_match_threshold: float = Field(default=0.363, ge=0.0, le=1.0)  # similarité cosinus SFace
+    face_match_review_margin: float = Field(default=0.06, ge=0.0, le=0.3)  # zone grise → revue humaine
+    liveness_base_url: str = "http://localhost:5173/liveness"
+    liveness_session_minutes: int = Field(default=30, ge=5, le=1440)
+    liveness_max_submissions: int = Field(default=3, ge=1, le=10)
+    liveness_turn_ratio: float = Field(default=0.10, ge=0.03, le=0.4)  # amplitude minimale de rotation
+    liveness_email_enabled: bool = False  # envoi du lien par e-mail (nécessite EMAIL_BACKEND=smtp en production)
+
     max_upload_mb: int = Field(default=8, ge=1, le=25)
     min_image_long_side: int = 800
     min_image_short_side: int = 450
@@ -87,6 +115,10 @@ class Settings(BaseSettings):
     def is_production(self) -> bool:
         return self.environment == "production"
 
+    @property
+    def uses_object_storage(self) -> bool:
+        return self.storage_backend == "s3" or (self.storage_backend == "auto" and bool(self.s3_bucket))
+
     @model_validator(mode="after")
     def _check_consistency(self) -> "Settings":
         keys = self.encryption_keys
@@ -111,6 +143,10 @@ class Settings(BaseSettings):
             raise ValueError("EMAIL_BACKEND=console est interdit en production (smtp ou disabled)")
         if self.email_backend == "smtp" and not self.smtp_host:
             raise ValueError("SMTP_HOST est requis avec EMAIL_BACKEND=smtp")
+        if self.storage_backend == "s3" and not self.s3_bucket:
+            raise ValueError("S3_BUCKET est requis avec STORAGE_BACKEND=s3")
+        if self.s3_bucket and not (self.s3_access_key_id and self.s3_secret_access_key):
+            raise ValueError("S3_ACCESS_KEY_ID et S3_SECRET_ACCESS_KEY sont requis avec S3_BUCKET")
         if self.oidc_enabled and not self.google_client_id:
             raise ValueError("GOOGLE_CLIENT_ID est requis lorsque OIDC_ENABLED=true")
         return self

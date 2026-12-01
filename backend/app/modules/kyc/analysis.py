@@ -182,7 +182,12 @@ def derive_flags(fields: dict[str, dict] | None, checks: dict[str, dict], *, tod
         flags.append(_flag("UNDERAGE", FlagSeverity.HIGH, field="date_of_birth"))
 
     declared = checks.get(CheckType.DECLARED_MATCH.value)
-    if declared and declared["status"] == "not_run" and declared["details"].get("reason") == "DECLARED_IDENTITY_MISSING":
+    if (
+        declared
+        and declared.get("required")
+        and declared["status"] == "not_run"
+        and declared["details"].get("reason") == "DECLARED_IDENTITY_MISSING"
+    ):  # identité déclarée facultative : son absence n'est un signal que si le parcours l'exige
         flags.append(_flag("DECLARED_IDENTITY_MISSING", FlagSeverity.MEDIUM))
     if declared and declared["status"] in ("failed", "inconclusive"):
         for name, entry in declared["details"].get("fields", {}).items():

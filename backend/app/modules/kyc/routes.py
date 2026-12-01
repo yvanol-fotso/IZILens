@@ -7,6 +7,7 @@ from sqlalchemy.orm import Session
 
 from app.common.enums import CaseStatus, UserRole
 from app.common.schemas import Page
+from app.core import tasks
 from app.core.config import get_settings
 from app.core.database import get_db
 from app.core.dependencies import require_access
@@ -28,7 +29,6 @@ from app.modules.kyc.schemas import (
     EventRead,
     SessionInfo,
 )
-from app.modules.webhooks import service as webhooks
 from app.shared.i18n import messages as i18n
 
 router = APIRouter(prefix="/kyc", tags=["KYC"])
@@ -59,10 +59,11 @@ def parse_declared(
 
 
 def notify(background_tasks: BackgroundTasks, case_id: uuid.UUID, attempt_id: uuid.UUID | None) -> None:
+    """Planifie le traitement (file Redis ou tâche de fond selon TASK_QUEUE) ou l'envoi des webhooks."""
     if attempt_id:
-        background_tasks.add_task(service.run_pipeline, case_id, attempt_id)
+        tasks.enqueue(background_tasks, "kyc.pipeline", case_id=case_id, attempt_id=attempt_id)
     else:
-        background_tasks.add_task(webhooks.dispatch_pending)
+        tasks.enqueue(background_tasks, "webhooks.dispatch")
 
 
 @router.get("/coverage", response_model=CoverageOverview, summary="Documents réellement pris en charge et lacunes de couverture")

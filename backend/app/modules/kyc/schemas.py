@@ -150,6 +150,11 @@ class CaseDetail(CaseSummary):
     decided_by_user_id: uuid.UUID | None
     decided_at: datetime | None
     decision_reason: str | None
+    portrait: dict[str, Any] | None = Field(
+        default=None, description="Photo extraite du document : statut, score de détection et image (data URL, rôles autorisés)"
+    )
+    biometrics_required: bool = False
+    liveness: dict[str, Any] | None = Field(default=None, description="Dernière session de liveness du dossier")
 
 
 class EventRead(BaseModel):

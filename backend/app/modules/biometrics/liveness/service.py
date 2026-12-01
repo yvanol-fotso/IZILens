@@ -1,1 +1,600 @@
-"""Service de détection de vivacité à implémenter."""
+"""Liveness actif (tête de face, puis vers la gauche et la droite dans un ordre aléatoire) et comparaison faciale.
+
+Déroulé :
+1. l'analyste (ou l'API) génère un lien pour un dossier dont le document a été lu ;
+2. la personne ouvre le lien (ordinateur ou téléphone), suit les consignes, les captures sont envoyées ;
+3. chaque capture doit contenir un seul visage ; l'orientation de la tête doit suivre l'ordre demandé ;
+4. le visage de face est comparé à la photo extraite du document (similarité SFace, seuils configurables) ;
+5. les résultats deviennent des contrôles du dossier (`liveness`, `face_match`) et le dossier est réévalué.
+
+Limite assumée : ce liveness « à défi » écarte une photo imprimée ou un écran figé, mais n'est pas certifié
+(ISO 30107-3 / iBeta). Un fournisseur certifié peut le remplacer sans changer le reste du dossier.
+"""
+
+import base64
+import logging
+import secrets
+import uuid
+from dataclasses import dataclass
+from datetime import timedelta
+from urllib.parse import urlsplit
+
+import numpy as np
+from fastapi import UploadFile
+from sqlalchemy import func, select
+from sqlalchemy.orm import Session
+
+from app.common.enums import CaseStatus, CheckStatus, CheckType, DocumentSide
+from app.core.config import get_settings
+from app.core.exceptions import Conflict, NotFound, Unauthorized, ValidationFailed
+from app.core.principal import Principal
+from app.core.security import keyed_digest
+from app.core.time import as_utc, utcnow
+from app.modules.audit import service as audit
+from app.modules.biometrics.liveness.models import LivenessSession
+from app.modules.kyc import service as kyc
+from app.modules.kyc.analysis import CheckResult
+from app.modules.kyc.models import KycCase
+from app.shared.image_processing import faces
+from app.shared.storage.base import StorageError
+from app.shared.storage.local import get_storage
+from app.shared.validation.files import normalize_image, read_upload
+
+logger = logging.getLogger("app.liveness")
+TOKEN_PREFIX = "izl_"
+STARTABLE = (CaseStatus.IN_PROGRESS, CaseStatus.MANUAL_REVIEW)
+MIN_FRAME_LONG_SIDE = 480
+MIN_FRAME_SHORT_SIDE = 360
+MIN_FACE_PX = 70
+CENTER_TOLERANCE = 0.18  # visage « de face » : nez proche du milieu des yeux
+CONSISTENCY_FLOOR = 0.22  # même personne entre la capture de face et les captures de profil (angle → score plus bas)
+
+MESSAGES = {
+    "passed": {"fr": "Vérification terminée. Merci !", "en": "Verification complete. Thank you!"},
+    "review": {
+        "fr": "Vérification terminée. Votre dossier sera examiné par notre équipe.",
+        "en": "Verification complete. Your file will be reviewed by our team.",
+    },
+    "failed": {
+        "fr": "La vérification n'a pas pu être validée. L'organisation qui vous l'a demandée vous recontactera.",
+        "en": "The verification could not be validated. The organization that requested it will contact you.",
+    },
+    "NO_FACE": {"fr": "Aucun visage détecté. Placez votre visage dans le cadre, bien éclairé.", "en": "No face detected. Place your face in the frame, in good light."},
+    "MULTIPLE_FACES": {"fr": "Plusieurs visages détectés. Vous devez être seul(e) devant la caméra.", "en": "Several faces detected. You must be alone in front of the camera."},
+    "FACE_TOO_SMALL": {"fr": "Visage trop loin : rapprochez-vous de la caméra.", "en": "Face too far: move closer to the camera."},
+    "NOT_FRONTAL": {"fr": "Regardez bien la caméra de face lors de la première étape.", "en": "Look straight at the camera during the first step."},
+    "TURN_NOT_DETECTED": {"fr": "Rotation de la tête non détectée : tournez franchement la tête du côté demandé.", "en": "Head turn not detected: clearly turn your head to the requested side."},
+    "DIFFERENT_PERSON": {"fr": "Les captures ne semblent pas montrer la même personne.", "en": "The captures do not seem to show the same person."},
+    "INVALID_FRAME": {"fr": "Image illisible. Réessayez.", "en": "Unreadable image. Please try again."},
+}
+
+
+def _msg(code: str, lang: str) -> str:
+    entry = MESSAGES.get(code) or MESSAGES["failed"]
+    return entry.get(lang, entry["fr"])
+
+
+# ----------------------------------------------------------------------------- création du lien
+
+
+def _new_token() -> tuple[str, str]:
+    token = TOKEN_PREFIX + secrets.token_urlsafe(32)
+    return token, keyed_digest(token)
+
+
+def _origin(url: str) -> str | None:
+    parts = urlsplit(url.strip())
+    if parts.scheme not in ("http", "https") or not parts.hostname:
+        return None
+    return f"{parts.scheme}://{parts.netloc}".lower()
+
+
+def resolve_base_url(candidate: str | None) -> str:
+    """Adresse de la page de capture à mettre dans le lien et le QR code.
+
+    Le dashboard envoie l'adresse sous laquelle il est réellement ouvert (IP du réseau local, tunnel, domaine) :
+    le téléphone peut alors ouvrir le lien, ce qui est impossible avec « localhost ». Pour éviter qu'un appelant
+    fabrique des liens vers un site tiers, l'adresse n'est acceptée en production que si son origine est déclarée
+    (FRONTEND_URL, CORS_ORIGINS ou LIVENESS_BASE_URL). Sinon on garde LIVENESS_BASE_URL.
+    """
+    settings = get_settings()
+    default = settings.liveness_base_url.rstrip("/")
+    if not candidate:
+        return default
+    origin = _origin(candidate)
+    if origin is None:
+        return default
+    allowed = {o for o in (_origin(u) for u in [settings.frontend_url, default, *settings.cors_origins]) if o}
+    if origin in allowed or not settings.is_production:
+        path = urlsplit(candidate.strip()).path.rstrip("/") or "/liveness"
+        return f"{origin}{path}"
+    logger.warning("base_url de liveness refusée (origine non déclarée) : %s", origin)
+    return default
+
+
+def liveness_url(token: str, base_url: str | None = None) -> str:
+    return f"{(base_url or get_settings().liveness_base_url).rstrip('/')}/{token}"
+
+
+def qr_svg(url: str) -> str | None:
+    try:
+        import segno
+    except ImportError:
+        return None
+    return segno.make(url, error="m").svg_inline(scale=5, dark="#071b35", light="#ffffff", border=2)
+
+
+def _challenge() -> list[str]:
+    turns = ["left", "right"]
+    secrets.SystemRandom().shuffle(turns)
+    return ["center", *turns]
+
+
+def _expire_if_due(session: LivenessSession) -> bool:
+    if session.status == "pending" and as_utc(session.expires_at) <= utcnow():
+        session.status = "expired"
+        return True
+    return False
+
+
+def start_session(
+    db: Session,
+    principal: Principal,
+    case: KycCase,
+    *,
+    email: str | None = None,
+    language: str | None = None,
+    base_url: str | None = None,
+) -> tuple[LivenessSession, str]:
+    if case.status == CaseStatus.PROCESSING:
+        raise Conflict("Le document est encore en cours d'analyse, réessayez dans quelques secondes", code="CASE_PROCESSING")
+    if case.status not in STARTABLE:
+        raise Conflict("Le liveness n'est pas possible dans ce statut", code="INVALID_STATE")
+    settings = get_settings()
+    for previous in getattr(case, "liveness_sessions", []):
+        if previous.status == "pending":
+            previous.status = "cancelled"
+    token, token_hash = _new_token()
+    session = LivenessSession(
+        case_id=case.id,
+        organization_id=case.organization_id,
+        token_hash=token_hash,
+        status="pending",
+        challenge=_challenge(),
+        expires_at=utcnow() + timedelta(minutes=settings.liveness_session_minutes),
+        submissions=0,
+        max_submissions=settings.liveness_max_submissions,
+        created_by=principal.label,
+        sent_by_email=False,
+        frame_keys=[],
+    )
+    db.add(session)
+    db.flush()
+    lang = language or case.language
+    if email and settings.liveness_email_enabled:
+        from app.modules.notifications import service as notifications
+
+        notifications.queue_email(
+            db,
+            to=email,
+            template="liveness_link",
+            locale=lang,
+            params={"url": liveness_url(token, base_url), "minutes": settings.liveness_session_minutes},
+            related_id=case.id,
+        )
+        session.sent_by_email = True
+    kyc.record_event(
+        db,
+        case,
+        "liveness_link_created",
+        actor=kyc.Actor.of(principal),
+        details={"session_id": str(session.id), "by_email": session.sent_by_email},
+    )
+    audit.record(
+        db,
+        action="kyc.liveness.link_created",
+        resource_type="kyc_case",
+        resource_id=case.id,
+        principal=principal,
+        organization_id=case.organization_id,
+        details={"session_id": str(session.id), "by_email": session.sent_by_email},
+    )
+    db.commit()
+    return session, token
+
+
+# ----------------------------------------------------------------------------- accès public par jeton
+
+
+def session_from_token(db: Session, token: str | None) -> LivenessSession:
+    if not token or not token.startswith(TOKEN_PREFIX):
+        raise Unauthorized("Lien invalide", code="INVALID_LIVENESS_SESSION")
+    session = db.scalar(select(LivenessSession).where(LivenessSession.token_hash == keyed_digest(token)))
+    if session is None:
+        raise Unauthorized("Lien invalide", code="INVALID_LIVENESS_SESSION")
+    if _expire_if_due(session):
+        db.commit()
+    return session
+
+
+# ----------------------------------------------------------------------------- analyse des captures
+
+
+@dataclass
+class FrameAnalysis:
+    step: str
+    faces: int
+    yaw: float | None = None
+    face_width: float | None = None
+    ok: bool = False
+    reason: str | None = None
+
+
+@dataclass
+class Evaluation:
+    liveness: CheckStatus
+    liveness_reason: str | None
+    face_match: CheckStatus
+    face_match_reason: str | None
+    similarity: float | None
+    consistency: float | None
+    frames: list[FrameAnalysis]
+    selfie: bytes | None
+
+
+def _portrait_embedding(case: KycCase) -> np.ndarray | None:
+    portrait = (case.extracted_data or {}).get("portrait") or {}
+    vector = portrait.get("embedding")
+    if not vector:
+        return None
+    return np.asarray(vector, dtype=np.float32).reshape(1, -1)
+
+
+def evaluate_frames(case: KycCase, challenge: list[str], frames: list[bytes]) -> Evaluation:
+    settings = get_settings()
+    engine = faces.get_face_engine()
+    turn = settings.liveness_turn_ratio
+    analyses: list[FrameAnalysis] = []
+    decoded: list[tuple[np.ndarray, faces.Face | None]] = []
+    for step, data in zip(challenge, frames, strict=True):
+        image = faces.decode(data)
+        found = engine.detect(image)
+        analysis = FrameAnalysis(step=step, faces=len(found))
+        face = None
+        if not found:
+            analysis.reason = "NO_FACE"
+        elif len(found) > 1 and found[1].area > found[0].area * 0.25:  # second visage net : pas un reflet ou un fond flou
+            analysis.reason = "MULTIPLE_FACES"
+        else:
+            face = found[0]
+            analysis.faces = 1
+            analysis.yaw = round(face.yaw_ratio, 3)
+            analysis.face_width = round(face.box[2], 1)
+            if face.box[2] < MIN_FACE_PX:
+                analysis.reason = "FACE_TOO_SMALL"
+        analyses.append(analysis)
+        decoded.append((image, face))
+
+    # Les rotations sont mesurées par rapport à la capture de face de la même personne (morphologie, caméra).
+    center_yaw = next((a.yaw for a in analyses if a.step == "center" and a.yaw is not None), None)
+    for analysis in analyses:
+        if analysis.reason or analysis.yaw is None:
+            continue
+        if analysis.step == "center":
+            if abs(analysis.yaw) > CENTER_TOLERANCE:
+                analysis.reason = "NOT_FRONTAL"
+        elif center_yaw is None:
+            analysis.reason = "NOT_FRONTAL"
+        elif analysis.step == "left" and analysis.yaw - center_yaw < turn:
+            analysis.reason = "TURN_NOT_DETECTED"
+        elif analysis.step == "right" and center_yaw - analysis.yaw < turn:
+            analysis.reason = "TURN_NOT_DETECTED"
+        analysis.ok = analysis.reason is None
+
+    center_index = challenge.index("center")
+    center_image, center_face = decoded[center_index]
+    center_vector = engine.embedding(center_image, center_face) if center_face is not None else None
+    selfie = faces.encode_jpeg(faces.crop_face(center_image, center_face)) if center_face is not None else None
+
+    consistency = None
+    if center_vector is not None:
+        scores = [
+            engine.similarity(center_vector, engine.embedding(image, face))
+            for index, (image, face) in enumerate(decoded)
+            if index != center_index and face is not None
+        ]
+        consistency = round(min(scores), 4) if scores else None
+
+    failed = next((a for a in analyses if not a.ok), None)
+    if failed is not None:
+        liveness, liveness_reason = CheckStatus.FAILED, failed.reason
+    elif consistency is not None and consistency < CONSISTENCY_FLOOR:
+        liveness, liveness_reason = CheckStatus.INCONCLUSIVE, "DIFFERENT_PERSON"
+    else:
+        liveness, liveness_reason = CheckStatus.PASSED, None
+
+    similarity = None
+    reference = _portrait_embedding(case)
+    if reference is None:
+        face_match, face_match_reason = CheckStatus.INCONCLUSIVE, "NO_DOCUMENT_FACE"
+    elif center_vector is None:
+        face_match, face_match_reason = CheckStatus.INCONCLUSIVE, "NO_SELFIE_FACE"
+    else:
+        similarity = round(engine.similarity(center_vector, reference), 4)
+        threshold, margin = settings.face_match_threshold, settings.face_match_review_margin
+        if similarity >= threshold:
+            face_match, face_match_reason = CheckStatus.PASSED, None
+        elif similarity >= threshold - margin:
+            face_match, face_match_reason = CheckStatus.INCONCLUSIVE, "SIMILARITY_UNCERTAIN"
+        else:
+            face_match, face_match_reason = CheckStatus.FAILED, "FACES_DIFFER"
+    return Evaluation(liveness, liveness_reason, face_match, face_match_reason, similarity, consistency, analyses, selfie)
+
+
+# ----------------------------------------------------------------------------- soumission
+
+
+def _read_frames(uploads: list[UploadFile], expected: int) -> list[bytes]:
+    if len(uploads) != expected:
+        raise ValidationFailed(f"{expected} captures attendues", code="FRAME_COUNT_INVALID")
+    max_bytes = get_settings().max_upload_mb * 1024 * 1024
+    return [
+        normalize_image(
+            read_upload(upload, max_bytes), min_long_side=MIN_FRAME_LONG_SIDE, min_short_side=MIN_FRAME_SHORT_SIDE
+        ).data
+        for upload in uploads
+    ]
+
+
+def submit(db: Session, session: LivenessSession, uploads: list[UploadFile]) -> dict:
+    case = kyc.scoped_case_by_id(db, session.case_id)
+    lang = case.language if case.language in ("fr", "en") else "fr"
+    if session.status != "pending":
+        raise Conflict("Ce lien n'est plus actif", code="LIVENESS_SESSION_CLOSED")
+    if session.submissions >= session.max_submissions:
+        raise Conflict("Nombre maximal d'essais atteint", code="ATTEMPTS_EXHAUSTED")
+    if case.status not in kyc.BIOMETRIC_OPEN_STATUSES:
+        session.status = "cancelled"
+        db.commit()
+        raise Conflict("Le dossier n'attend plus de vérification faciale", code="INVALID_STATE")
+
+    frames = _read_frames(uploads, len(session.challenge))
+    session.submissions += 1
+    try:
+        evaluation = evaluate_frames(case, session.challenge, frames)
+    except faces.FaceEngineUnavailable:
+        session.submissions -= 1
+        db.commit()
+        logger.error("Moteur facial indisponible pendant un liveness")
+        raise
+    except ValueError as exc:
+        db.commit()
+        raise ValidationFailed(_msg("INVALID_FRAME", lang), code="INVALID_FRAME") from exc
+
+    remaining = session.max_submissions - session.submissions
+    retryable = evaluation.liveness == CheckStatus.FAILED and remaining > 0
+    frame_details = [a.__dict__ for a in evaluation.frames]
+    if retryable:
+        session.result = {"last_reason": evaluation.liveness_reason, "frames": frame_details}
+        db.commit()
+        return {
+            "status": "retry",
+            "final": False,
+            "reason": evaluation.liveness_reason,
+            "message": _msg(evaluation.liveness_reason or "failed", lang),
+            "submissions_left": remaining,
+            "details": {"frames": frame_details},
+        }
+
+    storage = get_storage()
+    saved: list[str] = []
+    try:
+        for data in frames:
+            saved.append(storage.save(organization_id=case.organization_id, case_id=case.id, data=data))
+        if evaluation.selfie is not None:
+            session.selfie_key = storage.save(organization_id=case.organization_id, case_id=case.id, data=evaluation.selfie)
+            saved.append(session.selfie_key)
+        session.frame_keys = saved[: len(frames)]
+        settings = get_settings()
+        session.result = {
+            "liveness": evaluation.liveness.value,
+            "liveness_reason": evaluation.liveness_reason,
+            "face_match": evaluation.face_match.value,
+            "face_match_reason": evaluation.face_match_reason,
+            "similarity": evaluation.similarity,
+            "threshold": settings.face_match_threshold,
+            "consistency": evaluation.consistency,
+            "frames": frame_details,
+        }
+        session.completed_at = utcnow()
+        if evaluation.liveness == CheckStatus.PASSED and evaluation.face_match == CheckStatus.PASSED:
+            session.status = "passed"
+        elif evaluation.liveness == CheckStatus.FAILED or evaluation.face_match == CheckStatus.FAILED:
+            session.status = "failed"
+        else:
+            session.status = "review"
+        common = {"session_id": str(session.id), "engine": faces.ENGINE}
+        results = [
+            CheckResult(
+                CheckType.LIVENESS,
+                evaluation.liveness,
+                {
+                    **common,
+                    "reason": evaluation.liveness_reason,
+                    "challenge": session.challenge,
+                    "consistency": evaluation.consistency,
+                    "frames": frame_details,
+                    "submissions": session.submissions,
+                },
+            ),
+            CheckResult(
+                CheckType.FACE_MATCH,
+                evaluation.face_match,
+                {
+                    **common,
+                    "reason": evaluation.face_match_reason,
+                    "similarity": evaluation.similarity,
+                    "threshold": settings.face_match_threshold,
+                    "review_margin": settings.face_match_review_margin,
+                },
+            ),
+        ]
+        kyc.record_biometric_results(db, case, kyc.PERSON, results, engine=faces.ENGINE, version=faces.ENGINE_VERSION)
+        audit.record(
+            db,
+            action="kyc.liveness.completed",
+            resource_type="kyc_case",
+            resource_id=case.id,
+            organization_id=case.organization_id,
+            details={"session_id": str(session.id), "status": session.status},
+        )
+        db.commit()
+    except Exception:
+        db.rollback()
+        kyc.discard_files(saved)
+        raise
+    final_message = {"passed": "passed", "failed": "failed"}.get(session.status, "review")
+    return {
+        "status": session.status,
+        "final": True,
+        "reason": evaluation.liveness_reason or evaluation.face_match_reason,
+        "message": _msg(final_message, lang),
+        "submissions_left": remaining,
+        "details": {},
+    }
+
+
+# ----------------------------------------------------------------------------- lecture côté tableau de bord
+
+
+def _data_url(key: str | None) -> str | None:
+    if not key:
+        return None
+    try:
+        return "data:image/jpeg;base64," + base64.b64encode(get_storage().load(key)).decode()
+    except StorageError:
+        return None
+
+
+def summarize(session: LivenessSession, *, with_images: bool) -> dict:
+    result = session.result or {}
+    _expire_if_due(session)
+    return {
+        "id": session.id,
+        "status": session.status,
+        "challenge": session.challenge,
+        "created_at": session.created_at,
+        "expires_at": session.expires_at,
+        "completed_at": session.completed_at,
+        "submissions": session.submissions,
+        "max_submissions": session.max_submissions,
+        "sent_by_email": session.sent_by_email,
+        "liveness_status": result.get("liveness"),
+        "face_match_status": result.get("face_match"),
+        "similarity": result.get("similarity"),
+        "threshold": result.get("threshold"),
+        "reason": result.get("liveness_reason") or result.get("face_match_reason") or result.get("last_reason"),
+        "selfie_image": _data_url(session.selfie_key) if with_images else None,
+    }
+
+
+def portrait_image(case: KycCase) -> str | None:
+    portrait = (case.extracted_data or {}).get("portrait") or {}
+    document_id = portrait.get("document_id")
+    document = next(
+        (d for d in case.documents if d.side == DocumentSide.PORTRAIT and str(d.id) == document_id),
+        None,
+    )
+    return _data_url(document.storage_key) if document else None
+
+
+def get_session_for_case(db: Session, case: KycCase, session_id: uuid.UUID) -> LivenessSession:
+    session = db.get(LivenessSession, session_id)
+    if session is None or session.case_id != case.id:
+        raise NotFound("Session introuvable", code="LIVENESS_SESSION_NOT_FOUND")
+    return session
+
+
+# ----------------------------------------------------------------------------- listes (pages Liveness / Biométrie)
+
+FINAL_RESULTS = {"passed": "approved", "failed": "rejected", "review": "manual_review"}
+
+
+def list_item(session: LivenessSession) -> dict:
+    result = session.result or {}
+    _expire_if_due(session)
+    case = session.case
+    return {
+        "id": session.id,
+        "case_id": session.case_id,
+        "case_reference": case.reference if case else None,
+        "case_status": getattr(case.status, "value", str(case.status)) if case else "",
+        "status": session.status,
+        "created_at": session.created_at,
+        "expires_at": session.expires_at,
+        "completed_at": session.completed_at,
+        "submissions": session.submissions,
+        "max_submissions": session.max_submissions,
+        "sent_by_email": session.sent_by_email,
+        "created_by": session.created_by,
+        "liveness_result": result.get("liveness"),
+        "match_result": result.get("face_match"),
+        "match_score": result.get("similarity"),
+        "threshold": result.get("threshold"),
+        "final_result": FINAL_RESULTS.get(session.status, session.status),
+        "failure_reason": result.get("liveness_reason") or result.get("face_match_reason") or result.get("last_reason"),
+        "engine": faces.ENGINE if result else None,
+    }
+
+
+def list_sessions(
+    db: Session,
+    organization_id: uuid.UUID | None,
+    *,
+    page: int,
+    page_size: int,
+    status: str | None = None,
+    search: str | None = None,
+    completed_only: bool = False,
+) -> tuple[list[LivenessSession], int]:
+    query = select(LivenessSession)
+    if organization_id is not None:
+        query = query.where(LivenessSession.organization_id == organization_id)
+    if status:
+        query = query.where(LivenessSession.status == status)
+    if completed_only:
+        query = query.where(LivenessSession.status.in_(("passed", "failed", "review")))
+    if search:
+        query = query.join(KycCase, KycCase.id == LivenessSession.case_id).where(KycCase.reference.ilike(f"%{search}%"))
+    total = db.scalar(select(func.count()).select_from(query.subquery())) or 0
+    rows = db.scalars(
+        query.order_by(LivenessSession.created_at.desc()).offset((page - 1) * page_size).limit(page_size)
+    ).all()
+    # Expire à l'affichage les liens dépassés (persisté au prochain commit).
+    if any(_expire_if_due(s) for s in rows):
+        db.commit()
+    return list(rows), int(total)
+
+
+def stats(db: Session, organization_id: uuid.UUID | None) -> dict:
+    query = select(LivenessSession.status, func.count()).group_by(LivenessSession.status)
+    if organization_id is not None:
+        query = query.where(LivenessSession.organization_id == organization_id)
+    counts = {status: count for status, count in db.execute(query)}
+    settings = get_settings()
+    try:
+        ready = faces.get_face_engine().models_ready()
+    except Exception:  # noqa: BLE001
+        ready = False
+    return {
+        "total": sum(counts.values()),
+        "pending": counts.get("pending", 0),
+        "passed": counts.get("passed", 0),
+        "review": counts.get("review", 0),
+        "failed": counts.get("failed", 0),
+        "expired": counts.get("expired", 0) + counts.get("cancelled", 0),
+        "threshold": settings.face_match_threshold,
+        "review_margin": settings.face_match_review_margin,
+        "engine": faces.ENGINE,
+        "models_ready": ready,
+    }

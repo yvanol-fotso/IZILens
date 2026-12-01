@@ -12,8 +12,8 @@ export interface ModuleDef {
 
 export const MODULES: ModuleDef[] = [
 	{ id: 'kyc', status: 'live', icon: FileCheck2, href: '/app/verifications' },
-	{ id: 'liveness', status: 'soon', icon: ScanFace, href: '/app/liveness' },
-	{ id: 'biometrics', status: 'soon', icon: Fingerprint, href: '/app/biometrics' },
+	{ id: 'liveness', status: 'live', icon: ScanFace, href: '/app/liveness' },
+	{ id: 'biometrics', status: 'live', icon: Fingerprint, href: '/app/biometrics' },
 	{ id: 'aml', status: 'soon', icon: ShieldAlert, href: '/app/aml' },
 	{ id: 'api', status: 'live', icon: KeyRound, href: '/app/api-keys' }
 ];

@@ -22,6 +22,24 @@ logger = logging.getLogger("app")
 @asynccontextmanager
 async def lifespan(app: FastAPI):
     settings = get_settings()
+    if settings.environment != "test":
+        try:
+            from app.modules.biometrics.liveness.bootstrap import ensure_liveness_schema
+
+            ensure_liveness_schema()
+        except Exception:  # noqa: BLE001  # l'API démarre quand même ; l'erreur est visible dans les logs
+            logger.exception("Mise à niveau liveness impossible au démarrage")
+
+        def _preload_faces() -> None:
+            from app.shared.image_processing.faces import FaceEngineUnavailable, get_face_engine
+
+            try:
+                get_face_engine().preload()
+                logger.info("Modèles de visage chargés (%s)", settings.face_models_dir)
+            except FaceEngineUnavailable as exc:
+                logger.warning("Biométrie indisponible : %s", exc)
+
+        threading.Thread(target=_preload_faces, name="faces-preload", daemon=True).start()
     if settings.ocr_preload:
         from app.shared.ocr.engine import PaddleOcrEngine
         from app.shared.ocr.engine import get_engine as get_ocr

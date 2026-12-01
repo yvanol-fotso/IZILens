@@ -6,9 +6,37 @@ import type { Actions, PageServerLoad } from './$types';
 
 const MAX = 8 * 1024 * 1024;
 
-export const load: PageServerLoad = (event) => {
+interface Coverage {
+	country_code: string;
+	document_type: string;
+	label_fr: string;
+	label_en: string;
+	sides_required: string[];
+}
+
+/** Repli si la matrice de couverture n'est pas joignable : la CNI camerounaise est le seul document lu aujourd'hui. */
+const FALLBACK: Coverage[] = [
+	{ country_code: 'CM', document_type: 'cni_cm', label_fr: "Carte nationale d'identité (Cameroun)", label_en: 'National identity card (Cameroon)', sides_required: ['front'] }
+];
+
+export const load: PageServerLoad = async (event) => {
 	requirePermission(event, 'cases:create');
-	return {};
+	let coverage: Coverage[] = [];
+	try {
+		const res = await createApi(event).get<{ supported?: Coverage[] }>('/kyc/coverage');
+		coverage = res?.supported ?? [];
+	} catch {
+		coverage = [];
+	}
+	const locale = event.locals.locale === 'en' ? 'en' : 'fr';
+	const list = coverage.length ? coverage : FALLBACK;
+	return {
+		documents: list.map((c) => ({
+			value: `${c.country_code}:${c.document_type}`,
+			label: `${c.country_code} · ${locale === 'en' ? c.label_en : c.label_fr}`,
+			sides: c.sides_required
+		}))
+	};
 };
 
 export const actions: Actions = {
@@ -18,17 +46,18 @@ export const actions: Actions = {
 		const front = d.get('front');
 		const back = d.get('back');
 		const reference = String(d.get('reference') ?? '').trim();
+		const [country, documentType] = String(d.get('document') ?? 'CM:cni_cm').split(':');
+		const withLiveness = d.get('liveness') === '1';
 
-		if (!(front instanceof File) || front.size === 0) return fail(400, { ok: false, message: 'verifications.upload.fileRequired' });
-		if (front.size > MAX || (back instanceof File && back.size > MAX)) return fail(413, { ok: false, message: 'verifications.upload.sizeHint' });
+		if (!(front instanceof File) || front.size === 0) return fail(400, { ok: false, message: 'Le recto du document est obligatoire.' });
+		if (front.size > MAX || (back instanceof File && back.size > MAX)) return fail(413, { ok: false, message: 'Image trop lourde (8 Mo maximum).' });
 
 		const out = new FormData();
-		out.set('document_type', String(d.get('document_type') ?? 'cni_cm'));
+		out.set('country_code', (country || 'CM').toUpperCase());
+		out.set('document_type', documentType || 'cni_cm');
+		out.set('language', event.locals.locale === 'en' ? 'en' : 'fr');
 		if (reference) out.set('reference', reference);
-		for (const k of ['declared_surname', 'declared_given_names', 'declared_date_of_birth', 'declared_nationality']) {
-			const v = String(d.get(k) ?? '').trim();
-			if (v) out.set(k, v);
-		}
+		if (withLiveness) out.set('journey_code', 'kyc_liveness');
 		out.set('front', front, front.name);
 		if (back instanceof File && back.size > 0) out.set('back', back, back.name);
 

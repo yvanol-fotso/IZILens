@@ -38,6 +38,7 @@ class RiskLevel(StrEnum):
 class DocumentSide(StrEnum):
     FRONT = "front"
     BACK = "back"
+    PORTRAIT = "portrait"  # photo d'identité recadrée automatiquement depuis le recto (dérivée, jamais téléversée)
 
 
 class Decision(StrEnum):

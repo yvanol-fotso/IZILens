@@ -36,7 +36,12 @@ export const EP = {
 	},
 	liveness: {
 		sessions: '/liveness/sessions',
-		settings: '/liveness/settings'
+		stats: '/liveness/stats',
+		start: (caseId: string) => `/kyc/cases/${caseId}/liveness`,
+		caseSessions: (caseId: string) => `/kyc/cases/${caseId}/liveness`
+	},
+	biometrics: {
+		sessions: '/biometrics/sessions'
 	},
 	/** Demandes publiques (contact, devis, démonstration) → back-office. */
 	public: { contact: '/public/contact-requests' },

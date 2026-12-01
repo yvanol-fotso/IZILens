@@ -28,7 +28,9 @@ DEFAULT_JOURNEY: dict[str, Any] = {
     "code": "standard",
     "name": "Parcours KYC standard",
     "is_default": True,
-    "required_checks": ["document_quality", "document_recognition", "ocr_extraction", "declared_match"],
+    # L'identité déclarée est facultative : si elle est fournie, elle est comparée (declared_match), sinon
+    # l'analyste compare lui-même les données lues avec ses propres informations.
+    "required_checks": ["document_quality", "document_recognition", "ocr_extraction"],
     "max_attempts": {"recapture": 3, "data_correction": 2, "technical_retry": 3},
     "expiry_hours": 72,
     "auto_decision_enabled": False,
@@ -47,6 +49,18 @@ DEFAULT_JOURNEY: dict[str, Any] = {
     "billing": {"case_created": True, "attempts": False, "manual_review": False, "extra_checks": False},
     "parameters_validated": False,
 }
+
+# Parcours plateforme « document + visage » : après la lecture du document, le dossier attend le liveness
+# (lien envoyé à la personne) puis la comparaison entre son visage et la photo du document.
+LIVENESS_JOURNEY: dict[str, Any] = {
+    **DEFAULT_JOURNEY,
+    "code": "kyc_liveness",
+    "name": "KYC document + liveness et comparaison faciale",
+    "is_default": False,
+    "required_checks": ["document_quality", "document_recognition", "ocr_extraction", "liveness", "face_match"],
+    "expiry_hours": 72,
+}
+PLATFORM_JOURNEYS: tuple[dict[str, Any], ...] = (DEFAULT_JOURNEY, LIVENESS_JOURNEY)
 
 DEFAULT_COVERAGE: list[dict[str, Any]] = [
     {

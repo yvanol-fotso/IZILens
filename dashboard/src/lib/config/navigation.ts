@@ -35,8 +35,10 @@ export const appNav: NavGroup[] = [
 	{
 		key: 'modules',
 		items: [
-			{ key: 'liveness', href: '/app/liveness', icon: ScanFace, module: 'liveness', soon: true },
-			{ key: 'biometrics', href: '/app/biometrics', icon: Fingerprint, module: 'biometrics', soon: true },
+			// Liveness opérationnel : il se lance depuis le détail d'un dossier (après lecture du document).
+			{ key: 'liveness', href: '/app/liveness', icon: ScanFace, module: 'liveness' },
+			// Résultats de comparaison faciale : alimentés par le liveness, donc visibles avec le même module.
+			{ key: 'biometrics', href: '/app/biometrics', icon: Fingerprint, module: 'liveness' },
 			{ key: 'aml', href: '/app/aml', icon: ShieldAlert, module: 'aml', soon: true }
 		]
 	},

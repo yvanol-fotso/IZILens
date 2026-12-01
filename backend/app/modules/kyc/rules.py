@@ -84,7 +84,7 @@ def evaluate(
     if triggers:
         return Outcome(CaseStatus.MANUAL_REVIEW, TRIGGER_REASONS[triggers[0]], triggers)
 
-    for biometric in (CheckType.FACE_MATCH, CheckType.LIVENESS):
+    for biometric in (CheckType.LIVENESS, CheckType.FACE_MATCH):  # le liveness précède la comparaison
         if biometric.value in required_checks and _status(checks, biometric) in (None, "pending", "not_run"):
             return Outcome(CaseStatus.IN_PROGRESS, f"AWAITING_{biometric.name}")
 

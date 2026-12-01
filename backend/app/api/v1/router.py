@@ -5,6 +5,7 @@ from app.modules.audit.routes import router as audit_router
 from app.modules.auth.routes import router as auth_router
 from app.modules.backoffice.routes import router as backoffice_router
 from app.modules.billing.routes import admin_router as billing_admin_router
+from app.modules.biometrics.liveness.routes import router as liveness_router
 from app.modules.billing.routes import router as billing_router
 from app.modules.cms.routes import admin_router as cms_admin_router
 from app.modules.cms.routes import public_router as cms_public_router
@@ -27,6 +28,7 @@ for module_router in (
     api_keys_router,
     session_router,
     kyc_router,
+    liveness_router,
     webhooks_router,
     backoffice_router,
     billing_router,

@@ -46,4 +46,18 @@ class LocalEncryptedStorage:
 
 @lru_cache
 def get_storage() -> StorageBackend:
-    return LocalEncryptedStorage(get_settings().storage_dir, get_cipher())
+    """Choisit le stockage selon l'environnement : S3/R2 si S3_BUCKET est renseigné, sinon disque local."""
+    settings = get_settings()
+    if settings.uses_object_storage:
+        from app.shared.storage.s3 import S3EncryptedStorage
+
+        return S3EncryptedStorage(
+            bucket=settings.s3_bucket or "",
+            cipher=get_cipher(),
+            endpoint_url=settings.s3_endpoint_url,
+            region=settings.s3_region,
+            access_key_id=settings.s3_access_key_id or "",
+            secret_access_key=settings.s3_secret_access_key or "",
+            prefix=settings.s3_prefix,
+        )
+    return LocalEncryptedStorage(settings.storage_dir, get_cipher())

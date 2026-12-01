@@ -15,12 +15,14 @@ from app.modules.kyc.models import KycDocumentCoverage, KycJourney
 
 def ensure_platform_defaults(db: Session, *, validate_coverage: bool = False) -> KycJourney:
     """Crée le parcours plateforme et la matrice de couverture initiale si absents (idempotent)."""
-    journey = db.scalar(
-        select(KycJourney).where(KycJourney.organization_id.is_(None), KycJourney.code == defaults.DEFAULT_JOURNEY["code"])
-    )
-    if journey is None:
-        journey = KycJourney(organization_id=None, **defaults.DEFAULT_JOURNEY)
-        db.add(journey)
+    journey = None
+    for config in defaults.PLATFORM_JOURNEYS:
+        row = db.scalar(select(KycJourney).where(KycJourney.organization_id.is_(None), KycJourney.code == config["code"]))
+        if row is None:
+            row = KycJourney(organization_id=None, **config)
+            db.add(row)
+        if config["code"] == defaults.DEFAULT_JOURNEY["code"]:
+            journey = row
     for entry in defaults.DEFAULT_COVERAGE:
         row = db.scalar(
             select(KycDocumentCoverage).where(

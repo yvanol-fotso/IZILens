@@ -1,4 +1,4 @@
-from app.common.enums import PLATFORM_ROLES, CaseStatus, CheckType, UserRole
+from app.common.enums import PLATFORM_ROLES, CaseStatus, CheckType, DocumentSide, UserRole
 from app.modules.kyc.models import KycCase
 from app.modules.kyc.schemas import (
     AttemptQuota,
@@ -79,6 +79,12 @@ def allowed_actions(case: KycCase, role: UserRole) -> list[str]:
         actions.append("view_documents")
     if role in REVIEW_ROLES | {UserRole.INTEGRATION} and case.status in UPLOADABLE:
         actions += ["upload_documents", "update_declared_identity"]
+    processed = any(c.check_type == CheckType.OCR_EXTRACTION.value for c in case.checks)
+    if role in REVIEW_ROLES | {UserRole.INTEGRATION} and processed and case.status in (
+        CaseStatus.IN_PROGRESS,
+        CaseStatus.MANUAL_REVIEW,
+    ):
+        actions.append("start_liveness")
     if role in REVIEW_ROLES:
         if case.status == CaseStatus.MANUAL_REVIEW:
             actions += ["assign", "decide", "request_action"]
@@ -113,11 +119,12 @@ def detail(case: KycCase, role: UserRole, lang: str | None = None) -> CaseDetail
         for f in case.flags or []
     ]
     current_attempt = {}
-    for document in sorted(case.documents, key=lambda d: next((a.number for a in case.attempts if a.id == d.attempt_id), 0)):
+    uploaded = [d for d in case.documents if d.side != DocumentSide.PORTRAIT]  # la photo recadrée est exposée à part
+    for document in sorted(uploaded, key=lambda d: next((a.number for a in case.attempts if a.id == d.attempt_id), 0)):
         current_attempt[document.side] = document.id
     documents = [
         DocumentRead.model_validate(d).model_copy(update={"is_current": current_attempt.get(d.side) == d.id})
-        for d in case.documents
+        for d in uploaded
     ]
     base = summarize(case, lang).model_dump()
     return CaseDetail(
@@ -149,7 +156,32 @@ def detail(case: KycCase, role: UserRole, lang: str | None = None) -> CaseDetail
         decided_by_user_id=case.decided_by_user_id,
         decided_at=case.decided_at,
         decision_reason=case.decision_reason,
+        portrait=_portrait(case, role),
+        biometrics_required=any(t in case.journey.required_checks for t in ("liveness", "face_match")),
+        liveness=_liveness(case, role),
     )
+
+
+def _portrait(case: KycCase, role: UserRole) -> dict | None:
+    from app.modules.biometrics.liveness import service as liveness
+
+    portrait = (case.extracted_data or {}).get("portrait")
+    if not portrait:
+        return None
+    return {
+        "status": portrait.get("status"),
+        "score": portrait.get("score"),
+        "image": liveness.portrait_image(case) if role in DOCUMENT_ROLES and portrait.get("status") == "found" else None,
+    }
+
+
+def _liveness(case: KycCase, role: UserRole) -> dict | None:
+    from app.modules.biometrics.liveness import service as liveness
+
+    sessions = getattr(case, "liveness_sessions", None) or []
+    if not sessions:
+        return None
+    return liveness.summarize(sessions[-1], with_images=role in DOCUMENT_ROLES)
 
 
 def biometric_unsatisfied(case: KycCase) -> list[str]:
