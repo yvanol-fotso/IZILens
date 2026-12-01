@@ -38,7 +38,7 @@
 		{#if processing}
 			<div class="busy"><LoaderCircle size={20} class="spin" /><div><b>{tx.processing}</b><small>{tx.processingHint}</small></div></div>
 		{/if}
-		<ExtractionPanel {kyc} />
+		<ExtractionPanel {kyc} result={data.result} />
 		{#if showLiveness}
 			<LivenessPanel
 				session={kyc.liveness}
@@ -47,6 +47,7 @@
 				canStart={canStartLiveness}
 				required={!!kyc.biometrics_required}
 				portraitImage={kyc.portrait?.image}
+				caseId={kyc.id}
 			/>
 		{/if}
 		<DocumentViewer caseId={kyc.id} documents={kyc.documents} />

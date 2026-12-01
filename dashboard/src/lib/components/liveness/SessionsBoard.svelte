@@ -1,4 +1,5 @@
 <script lang="ts">
+	import type { Snippet } from 'svelte';
 	import { goto } from '$app/navigation';
 	import { page } from '$app/state';
 	import { ChevronLeft, ChevronRight, CircleCheck, CircleAlert, FilePlus2, ScanFace, Search } from '@lucide/svelte';
@@ -23,6 +24,7 @@
 		threshold: number | null;
 		final_result: string;
 		failure_reason: string | null;
+		source?: string;
 	}
 	export interface Stats {
 		total: number;
@@ -44,7 +46,8 @@
 		pageNo,
 		pageSize,
 		stats,
-		error
+		error,
+		children
 	}: {
 		mode: 'liveness' | 'biometrics';
 		items: SessionRow[];
@@ -53,14 +56,15 @@
 		pageSize: number;
 		stats: Stats | null;
 		error?: string | null;
+		children?: Snippet;
 	} = $props();
 
 	const i18n = getI18n();
 	const T = {
 		fr: {
-			liveness: { title: 'Liveness', subtitle: 'Liens envoyés aux personnes vérifiées et résultats de la présence réelle.' },
+			liveness: { title: 'Liveness & détection faciale', subtitle: 'Présence réelle de la personne et comparaison de son visage avec la photo du document.' },
 			biometrics: { title: 'Biométrie faciale', subtitle: 'Comparaison du visage capturé avec la photo extraite du document.' },
-			how: 'Pour lancer un liveness : ouvrez un dossier dont le document est analysé, puis « Générer le lien ». La personne scanne le QR code, se met de face puis tourne la tête à gauche et à droite.',
+			how: 'Deux méthodes : un lien / QR code que la personne ouvre (de face, puis tête à gauche et à droite), ou une vidéo déposée par votre équipe. Dans les deux cas, le visage est comparé à la photo extraite du document.',
 			newCase: 'Nouvelle vérification',
 			stats: { total: 'Sessions', pending: 'En attente', passed: 'Validées', review: 'En revue', failed: 'Échouées', expired: 'Expirées' },
 			engine: 'Moteur',
@@ -70,7 +74,7 @@
 			grey: 'zone grise',
 			all: 'Tous les statuts',
 			search: 'Référence du dossier',
-			cols: { case: 'Dossier', created: 'Créée', status: 'Statut', liveness: 'Liveness', match: 'Comparaison', score: 'Similarité', tries: 'Essais', reason: 'Motif' },
+			cols: { source: 'Méthode', case: 'Dossier', created: 'Créée', status: 'Statut', liveness: 'Liveness', match: 'Comparaison', score: 'Similarité', tries: 'Essais', reason: 'Motif' },
 			empty: 'Aucune session pour le moment.',
 			open: 'Ouvrir',
 			noRef: 'sans réf.',
@@ -90,9 +94,9 @@
 			pageOf: (a: number, b: number) => `Page ${a} / ${b}`
 		},
 		en: {
-			liveness: { title: 'Liveness', subtitle: 'Links sent to verified people and liveness results.' },
+			liveness: { title: 'Liveness & face detection', subtitle: 'Real presence of the person and face match with the document photo.' },
 			biometrics: { title: 'Face biometrics', subtitle: 'Comparison of the captured face with the photo extracted from the document.' },
-			how: 'To run liveness: open a case whose document has been analyzed, then “Generate link”. The person scans the QR code, faces the camera, then turns their head left and right.',
+			how: 'Two methods: a link / QR code the person opens (facing, then head left and right), or a video uploaded by your team. Either way, the face is compared with the photo extracted from the document.',
 			newCase: 'New verification',
 			stats: { total: 'Sessions', pending: 'Pending', passed: 'Passed', review: 'In review', failed: 'Failed', expired: 'Expired' },
 			engine: 'Engine',
@@ -102,7 +106,7 @@
 			grey: 'grey zone',
 			all: 'All statuses',
 			search: 'Case reference',
-			cols: { case: 'Case', created: 'Created', status: 'Status', liveness: 'Liveness', match: 'Face match', score: 'Similarity', tries: 'Tries', reason: 'Reason' },
+			cols: { source: 'Method', case: 'Case', created: 'Created', status: 'Status', liveness: 'Liveness', match: 'Face match', score: 'Similarity', tries: 'Tries', reason: 'Reason' },
 			empty: 'No sessions yet.',
 			open: 'Open',
 			noRef: 'no ref.',
@@ -174,6 +178,8 @@
 	</div>
 {/if}
 
+{@render children?.()}
+
 <p class="how"><ScanFace size={18} />{tx.how}</p>
 
 {#if error}<p class="err" role="alert">{error}</p>{/if}
@@ -200,6 +206,7 @@
 					<tr>
 						<th>{tx.cols.case}</th>
 						<th>{tx.cols.created}</th>
+						<th>{tx.cols.source}</th>
 						<th>{tx.cols.status}</th>
 						<th>{tx.cols.liveness}</th>
 						<th>{tx.cols.match}</th>
@@ -214,6 +221,7 @@
 						<tr>
 							<td class="mono">{row.case_reference ?? `${row.case_id.slice(0, 8)} · ${tx.noRef}`}</td>
 							<td>{date(row.created_at)}</td>
+							<td>{row.source === 'video' ? 'Vidéo' : 'Lien'}</td>
 							<td><span class="pill {tone(row.status)}">{tx.st[row.status] ?? row.status}</span></td>
 							<td>{#if row.liveness_result}<span class="pill {tone(row.liveness_result)}">{tx.st[row.liveness_result] ?? row.liveness_result}</span>{:else}—{/if}</td>
 							<td>{#if row.match_result}<span class="pill {tone(row.match_result)}">{tx.st[row.match_result] ?? row.match_result}</span>{:else}—{/if}</td>

@@ -7,8 +7,12 @@ import type { Actions, PageServerLoad } from './$types';
 
 export const load: PageServerLoad = async (event) => {
 	requirePermission(event, 'cases:read');
-	const kyc = await createApi(event).get<KycCase>(EP.kyc.one(event.params.id));
-	return { kyc };
+	const api = createApi(event);
+	const [kyc, result] = await Promise.all([
+		api.get<KycCase>(EP.kyc.one(event.params.id)),
+		api.safe(api.get<Record<string, unknown>>(EP.kyc.result(event.params.id)), null as Record<string, unknown> | null)
+	]);
+	return { kyc, result };
 };
 
 export const actions: Actions = {

@@ -1,5 +1,5 @@
 <script lang="ts">
-	import { Braces, Check, Copy, UserRound } from '@lucide/svelte';
+	import { Braces, Check, Copy, Download, UserRound } from '@lucide/svelte';
 	import { getI18n } from '$lib/i18n/index.svelte';
 	import { kycText } from './kycText';
 
@@ -30,7 +30,7 @@
 		flags?: { code: string; severity: string; message: string }[];
 	}
 
-	let { kyc }: { kyc: ExtractionCase } = $props();
+	let { kyc, result = null }: { kyc: ExtractionCase; result?: Record<string, unknown> | null } = $props();
 	const i18n = getI18n();
 	const tx = $derived(kycText(i18n.locale));
 	let showJson = $state(false);
@@ -51,8 +51,9 @@
 		for (const c of kyc.checks ?? []) map.set(c.check_type, c);
 		return [...map.values()];
 	});
+	// Sortie officielle du backend (GET /kyc/cases/{id}/result) ; reconstruction locale en secours.
 	const output = $derived(
-		JSON.stringify(
+		result ? JSON.stringify(result, null, 2) : JSON.stringify(
 			{
 				case_id: kyc.id,
 				reference: kyc.reference ?? null,
@@ -74,11 +75,28 @@
 	async function copy() {
 		try {
 			await navigator.clipboard.writeText(output);
-			copied = true;
-			setTimeout(() => (copied = false), 1500);
 		} catch {
-			/* presse-papiers indisponible (http non sécurisé) */
+			// Presse-papiers indisponible (http sur IP du réseau) : méthode de secours.
+			const area = document.createElement('textarea');
+			area.value = output;
+			area.style.position = 'fixed';
+			area.style.opacity = '0';
+			document.body.appendChild(area);
+			area.select();
+			document.execCommand('copy');
+			area.remove();
 		}
+		copied = true;
+		setTimeout(() => (copied = false), 1500);
+	}
+	function download() {
+		const blob = new Blob([output], { type: 'application/json' });
+		const url = URL.createObjectURL(blob);
+		const a = document.createElement('a');
+		a.href = url;
+		a.download = `kyc-${kyc.reference ?? kyc.id}.json`;
+		a.click();
+		setTimeout(() => URL.revokeObjectURL(url), 1000);
 	}
 	const pct = (v: number | null | undefined) => (v == null ? '—' : `${Math.round(v * 100)} %`);
 	const tone = (s: string) => (s === 'passed' ? 'ok' : s === 'failed' || s === 'error' ? 'ko' : s === 'inconclusive' ? 'warn' : 'muted');
@@ -141,9 +159,12 @@
 
 	{#if showJson}
 		<div class="json">
-			<button type="button" class="copy" onclick={copy}>
-				{#if copied}<Check size={14} />{tx.copied}{:else}<Copy size={14} />{tx.copy}{/if}
-			</button>
+			<div class="tools">
+				<button type="button" class="copy" onclick={copy}>
+					{#if copied}<Check size={14} />{tx.copied}{:else}<Copy size={14} />{tx.copy}{/if}
+				</button>
+				<button type="button" class="copy" onclick={download}><Download size={14} />.json</button>
+			</div>
 			<pre>{output}</pre>
 		</div>
 	{/if}
@@ -177,6 +198,7 @@
 	}
 	.json { position: relative;
 		pre { margin: 0; max-height: 420px; overflow: auto; background: #071b35; color: #cfe3ff; padding: 1rem; border-radius: var(--radius); font-size: 0.8rem; line-height: 1.5; }
-		.copy { position: absolute; top: 0.6rem; right: 0.6rem; display: inline-flex; align-items: center; gap: 0.3rem; background: rgb(255 255 255 / 0.1); color: #fff; border: 0; border-radius: var(--radius-xs); padding: 0.3rem 0.6rem; font-size: var(--fs-xs); font-weight: 700; }
+		.tools { position: absolute; top: 0.6rem; right: 0.6rem; display: flex; gap: 0.4rem; }
+		.copy { display: inline-flex; align-items: center; gap: 0.3rem; background: rgb(255 255 255 / 0.1); color: #fff; border: 0; border-radius: var(--radius-xs); padding: 0.3rem 0.6rem; font-size: var(--fs-xs); font-weight: 700; }
 	}
 </style>
