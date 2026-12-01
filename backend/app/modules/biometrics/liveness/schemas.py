@@ -42,6 +42,7 @@ class LivenessSummary(BaseModel):
     threshold: float | None = None
     reason: str | None = None
     selfie_image: str | None = Field(default=None, description="data:image/jpeg;base64,… (rôles autorisés uniquement)")
+    source: str = Field(default="link", description="link (lien / QR code) ou video (vidéo déposée)")
 
 
 class LivenessPublicView(BaseModel):
@@ -84,6 +85,7 @@ class LivenessListItem(BaseModel):
     final_result: str
     failure_reason: str | None = None
     engine: str | None = None
+    source: str = "link"
 
 
 class LivenessStats(BaseModel):

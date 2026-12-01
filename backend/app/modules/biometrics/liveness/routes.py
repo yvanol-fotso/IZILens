@@ -64,6 +64,26 @@ def start(
     )
 
 
+@router.post(
+    "/kyc/cases/{case_id}/liveness/video",
+    response_model=LivenessSummary,
+    status_code=201,
+    summary="Liveness par vidéo : 1 vidéo obligatoire (+1 facultative) où la personne regarde la caméra puis tourne la tête",
+)
+def start_video(
+    case_id: uuid.UUID,
+    background_tasks: BackgroundTasks,
+    video: UploadFile = File(..., description="MP4, MOV, WebM ou AVI, 80 Mo max"),
+    video_2: UploadFile | None = File(None, description="Seconde vidéo facultative (ex. rotation de la tête)"),
+    principal: Principal = Depends(start_access),
+    db: Session = Depends(get_db),
+):
+    case = kyc.scoped_case(db, principal, case_id)
+    session = service.analyze_videos(db, principal, case, [video, video_2])
+    tasks.enqueue(background_tasks, "webhooks.dispatch")
+    return service.summarize(session, with_images=principal.role in DOCUMENT_ROLES)
+
+
 @router.get(
     "/kyc/cases/{case_id}/liveness",
     response_model=list[LivenessSummary],

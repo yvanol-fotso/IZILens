@@ -386,6 +386,30 @@ def submit(db: Session, session: LivenessSession, uploads: list[UploadFile]) -> 
             "details": {"frames": frame_details},
         }
 
+    _finalize(db, case, session, evaluation, frames, frame_details)
+    final_message = {"passed": "passed", "failed": "failed"}.get(session.status, "review")
+    return {
+        "status": session.status,
+        "final": True,
+        "reason": evaluation.liveness_reason or evaluation.face_match_reason,
+        "message": _msg(final_message, lang),
+        "submissions_left": remaining,
+        "details": {},
+    }
+
+
+def _finalize(
+    db: Session,
+    case: KycCase,
+    session: LivenessSession,
+    evaluation: Evaluation,
+    frames: list[bytes],
+    frame_details: list[dict],
+    *,
+    source: str = "link",
+    extra: dict | None = None,
+) -> None:
+    """Enregistre captures, résultat de session et contrôles `liveness` / `face_match` du dossier."""
     storage = get_storage()
     saved: list[str] = []
     try:
@@ -405,6 +429,8 @@ def submit(db: Session, session: LivenessSession, uploads: list[UploadFile]) -> 
             "threshold": settings.face_match_threshold,
             "consistency": evaluation.consistency,
             "frames": frame_details,
+            "source": source,
+            **(extra or {}),
         }
         session.completed_at = utcnow()
         if evaluation.liveness == CheckStatus.PASSED and evaluation.face_match == CheckStatus.PASSED:
@@ -413,7 +439,7 @@ def submit(db: Session, session: LivenessSession, uploads: list[UploadFile]) -> 
             session.status = "failed"
         else:
             session.status = "review"
-        common = {"session_id": str(session.id), "engine": faces.ENGINE}
+        common = {"session_id": str(session.id), "engine": faces.ENGINE, "source": source}
         results = [
             CheckResult(
                 CheckType.LIVENESS,
@@ -453,15 +479,152 @@ def submit(db: Session, session: LivenessSession, uploads: list[UploadFile]) -> 
         db.rollback()
         kyc.discard_files(saved)
         raise
-    final_message = {"passed": "passed", "failed": "failed"}.get(session.status, "review")
-    return {
-        "status": session.status,
-        "final": True,
-        "reason": evaluation.liveness_reason or evaluation.face_match_reason,
-        "message": _msg(final_message, lang),
-        "submissions_left": remaining,
-        "details": {},
-    }
+
+
+# ----------------------------------------------------------------------------- liveness par vidéo (upload)
+
+VIDEO_SIGNATURES = (
+    (4, b"ftyp", ".mp4"),  # MP4 / MOV / 3GP
+    (0, b"\x1a\x45\xdf\xa3", ".webm"),  # WebM / MKV
+    (0, b"RIFF", ".avi"),
+)
+MAX_VIDEO_MB = 80
+VIDEO_SAMPLES = 36
+MAX_FRAME_SIDE = 960
+
+
+def _video_suffix(data: bytes) -> str:
+    for offset, signature, suffix in VIDEO_SIGNATURES:
+        if data[offset : offset + len(signature)] == signature:
+            return suffix
+    raise ValidationFailed("Format vidéo non supporté (MP4, MOV, WebM ou AVI)", code="UNSUPPORTED_VIDEO_FORMAT")
+
+
+def _sample_video(data: bytes) -> list[np.ndarray]:
+    """Extrait jusqu'à VIDEO_SAMPLES images réparties sur toute la durée (orientation du téléphone respectée)."""
+    import os
+    import tempfile
+
+    import cv2
+
+    suffix = _video_suffix(data)
+    handle, path = tempfile.mkstemp(suffix=suffix)  # Windows : fichier fermé avant lecture par OpenCV
+    try:
+        with os.fdopen(handle, "wb") as out:
+            out.write(data)
+        capture = cv2.VideoCapture(path)
+        if not capture.isOpened():
+            raise ValidationFailed("Vidéo illisible", code="INVALID_VIDEO")
+        total = int(capture.get(cv2.CAP_PROP_FRAME_COUNT) or 0)
+        images: list[np.ndarray] = []
+        if total > 0:
+            for index in sorted({int(i * (total - 1) / max(VIDEO_SAMPLES - 1, 1)) for i in range(VIDEO_SAMPLES)}):
+                capture.set(cv2.CAP_PROP_POS_FRAMES, index)
+                ok, frame = capture.read()
+                if ok and frame is not None:
+                    images.append(frame)
+        if len(images) < 3:  # conteneur sans index fiable (WebM de navigateur) : lecture séquentielle
+            capture.set(cv2.CAP_PROP_POS_FRAMES, 0)
+            frames = []
+            while len(frames) < 900:
+                ok, frame = capture.read()
+                if not ok:
+                    break
+                frames.append(frame)
+            step = max(1, len(frames) // VIDEO_SAMPLES)
+            images = frames[::step][:VIDEO_SAMPLES]
+        capture.release()
+    finally:
+        try:
+            os.remove(path)
+        except OSError:
+            pass
+    resized = []
+    for image in images:
+        height, width = image.shape[:2]
+        scale = min(1.0, MAX_FRAME_SIDE / max(height, width))
+        resized.append(cv2.resize(image, (round(width * scale), round(height * scale))) if scale < 1 else image)
+    return resized
+
+
+def _best_poses(images: list[np.ndarray]) -> tuple[list[bytes], dict]:
+    """Choisit dans la vidéo l'image la plus de face et les deux rotations les plus marquées (gauche, droite)."""
+    import cv2
+
+    engine = faces.get_face_engine()
+    candidates: list[tuple[float, np.ndarray]] = []
+    multiple = 0
+    for rotation in (None, cv2.ROTATE_90_CLOCKWISE, cv2.ROTATE_90_COUNTERCLOCKWISE):
+        for image in images:
+            frame = image if rotation is None else cv2.rotate(image, rotation)
+            found = engine.detect(frame)
+            if not found:
+                continue
+            if len(found) > 1 and found[1].area > found[0].area * 0.25:
+                multiple += 1
+                continue
+            if found[0].box[2] >= MIN_FACE_PX:
+                candidates.append((found[0].yaw_ratio, frame))
+        if candidates:
+            break
+    stats = {"sampled": len(images), "with_face": len(candidates), "multiple_faces": multiple}
+    if not candidates:
+        reason = "MULTIPLE_FACES" if multiple else "NO_FACE"
+        raise ValidationFailed(_msg(reason, "fr"), code=reason)
+    center = min(candidates, key=lambda c: abs(c[0]))
+    left = max(candidates, key=lambda c: c[0])
+    right = min(candidates, key=lambda c: c[0])
+    yaws = [round(c[0], 3) for c in candidates]
+    stats.update({"yaw_min": min(yaws), "yaw_max": max(yaws), "yaw_span": round(max(yaws) - min(yaws), 3)})
+    return [faces.encode_jpeg(center[1]), faces.encode_jpeg(left[1]), faces.encode_jpeg(right[1])], stats
+
+
+def analyze_videos(db: Session, principal: Principal, case: KycCase, uploads: list[UploadFile]) -> LivenessSession:
+    """Liveness sans lien : l'opérateur dépose 1 ou 2 vidéos où la personne regarde la caméra puis tourne la tête.
+
+    Mêmes contrôles que le parcours par lien : un seul visage, rotation gauche ET droite, même personne,
+    puis comparaison du visage de face avec la photo du document.
+    """
+    if case.status == CaseStatus.PROCESSING:
+        raise Conflict("Le document est encore en cours d'analyse, réessayez dans quelques secondes", code="CASE_PROCESSING")
+    if case.status not in STARTABLE:
+        raise Conflict("Le liveness n'est pas possible dans ce statut", code="INVALID_STATE")
+    uploads = [u for u in uploads if u is not None and u.filename]
+    if not uploads:
+        raise ValidationFailed("Ajoutez au moins une vidéo", code="VIDEO_REQUIRED")
+    images: list[np.ndarray] = []
+    for upload in uploads[:2]:
+        images += _sample_video(read_upload(upload, MAX_VIDEO_MB * 1024 * 1024))
+    if not images:
+        raise ValidationFailed("Aucune image exploitable dans la vidéo", code="INVALID_VIDEO")
+    frames, stats = _best_poses(images)
+    challenge = ["center", "left", "right"]
+    evaluation = evaluate_frames(case, challenge, frames)
+
+    for previous in getattr(case, "liveness_sessions", []):
+        if previous.status == "pending":
+            previous.status = "cancelled"
+    _, token_hash = _new_token()  # aucune URL publique : jeton jamais communiqué
+    session = LivenessSession(
+        case_id=case.id,
+        organization_id=case.organization_id,
+        token_hash=token_hash,
+        status="pending",
+        challenge=challenge,
+        expires_at=utcnow(),
+        submissions=1,
+        max_submissions=1,
+        created_by=principal.label[:80],
+        sent_by_email=False,
+        frame_keys=[],
+    )
+    db.add(session)
+    db.flush()
+    kyc.record_event(
+        db, case, "liveness_video_uploaded", actor=kyc.Actor.of(principal), details={"session_id": str(session.id), "videos": len(uploads)}
+    )
+    _finalize(db, case, session, evaluation, frames, [a.__dict__ for a in evaluation.frames], source="video", extra={"video": stats})
+    return session
 
 
 # ----------------------------------------------------------------------------- lecture côté tableau de bord
@@ -495,6 +658,7 @@ def summarize(session: LivenessSession, *, with_images: bool) -> dict:
         "threshold": result.get("threshold"),
         "reason": result.get("liveness_reason") or result.get("face_match_reason") or result.get("last_reason"),
         "selfie_image": _data_url(session.selfie_key) if with_images else None,
+        "source": result.get("source", "link"),
     }
 
 
@@ -544,6 +708,7 @@ def list_item(session: LivenessSession) -> dict:
         "final_result": FINAL_RESULTS.get(session.status, session.status),
         "failure_reason": result.get("liveness_reason") or result.get("face_match_reason") or result.get("last_reason"),
         "engine": faces.ENGINE if result else None,
+        "source": result.get("source", "link"),
     }
 
 
