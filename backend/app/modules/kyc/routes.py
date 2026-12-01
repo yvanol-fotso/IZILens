@@ -207,6 +207,20 @@ def get_case(
     return visibility.detail(case, principal.role, lang)
 
 
+@router.get(
+    "/cases/{case_id}/result",
+    summary="Résultat structuré (JSON) : identité lue, document, contrôles, photo, liveness, décision",
+)
+def get_result(
+    case_id: uuid.UUID,
+    lang: str | None = Query(None, pattern=r"^(fr|en)$"),
+    principal: Principal = Depends(read_access),
+    db: Session = Depends(get_db),
+):
+    case = service.scoped_case(db, principal, case_id)
+    return visibility.result_json(visibility.detail(case, principal.role, lang))
+
+
 @router.get("/cases/{case_id}/timeline", response_model=list[EventRead], summary="Historique complet du dossier")
 def timeline(case_id: uuid.UUID, principal: Principal = Depends(read_access), db: Session = Depends(get_db)):
     return service.scoped_case(db, principal, case_id).events

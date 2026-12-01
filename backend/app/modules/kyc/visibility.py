@@ -191,3 +191,57 @@ def biometric_unsatisfied(case: KycCase) -> list[str]:
         for t in (CheckType.FACE_MATCH, CheckType.LIVENESS)
         if t.value in case.journey.required_checks and checks.get(t.value, {}).get("status") != "passed"
     ]
+
+
+def result_json(detail: CaseDetail) -> dict:
+    """Sortie JSON stable pour les intégrateurs : valeurs normalisées, sans images ni empreinte biométrique."""
+    data = detail.model_dump(mode="json")
+    fields = data.get("extracted") or {}
+    latest: dict[str, dict] = {}
+    for check in data.get("checks") or []:
+        latest[check.get("check_type")] = check
+    liveness = data.get("liveness") or None
+    portrait = data.get("portrait") or None
+    return {
+        "case_id": data["id"],
+        "reference": data.get("reference"),
+        "status": data.get("status"),
+        "status_reason": data.get("status_reason"),
+        "risk": {"level": data.get("risk_level"), "score": data.get("risk_score")},
+        "document": {
+            "country": data.get("country_code"),
+            "type": data.get("document_type"),
+            "ocr_confidence": data.get("ocr_confidence"),
+        },
+        "identity": {name: (f.get("normalized") or f.get("value")) for name, f in fields.items()},
+        "fields": {
+            name: {
+                "value": f.get("value"),
+                "normalized": f.get("normalized"),
+                "confidence": f.get("score"),
+                "valid": f.get("valid"),
+            }
+            for name, f in fields.items()
+        },
+        "portrait": {"status": portrait.get("status"), "score": portrait.get("score")} if portrait else None,
+        "checks": {name: {"status": c.get("status"), "required": c.get("is_required")} for name, c in latest.items()},
+        "flags": [{"code": f.get("code"), "severity": f.get("severity"), "message": f.get("message")} for f in data.get("flags") or []],
+        "liveness": {
+            "status": liveness.get("status"),
+            "source": liveness.get("source"),
+            "liveness": liveness.get("liveness_status"),
+            "face_match": liveness.get("face_match_status"),
+            "similarity": liveness.get("similarity"),
+            "threshold": liveness.get("threshold"),
+            "completed_at": liveness.get("completed_at"),
+        }
+        if liveness
+        else None,
+        "decision": {
+            "decided_at": data.get("decided_at"),
+            "reason": data.get("decision_reason"),
+        }
+        if data.get("decided_at")
+        else None,
+        "created_at": data.get("created_at"),
+    }

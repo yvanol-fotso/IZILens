@@ -4,7 +4,7 @@ import uuid
 from sqlalchemy import func, select
 from sqlalchemy.orm import Session
 
-from app.common.constants import DEFAULT_MODULES
+from app.common.constants import default_modules
 from app.common.enums import UserRole
 from app.core.config import get_settings
 from app.core.exceptions import Conflict, NotFound, ValidationFailed
@@ -106,7 +106,7 @@ def decide(db: Session, principal: Principal, request_id: uuid.UUID, payload: Ac
             organization = Organization(
                 name=request.company_name,
                 slug=_slug_for(db, payload.organization_slug, request.company_name),
-                enabled_modules=list(DEFAULT_MODULES),
+                enabled_modules=default_modules(),
                 production_enabled=False,
             )
             db.add(organization)

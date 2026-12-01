@@ -3,7 +3,7 @@ from datetime import datetime
 
 from pydantic import BaseModel, ConfigDict, EmailStr, Field, field_validator
 
-from app.common.constants import DEFAULT_MODULES, KNOWN_MODULES
+from app.common.constants import KNOWN_MODULES, default_modules
 
 
 def _check_modules(value: list[str]) -> list[str]:
@@ -16,7 +16,7 @@ def _check_modules(value: list[str]) -> list[str]:
 class OrganizationCreate(BaseModel):
     name: str = Field(min_length=2, max_length=120)
     slug: str = Field(pattern=r"^[a-z0-9](?:[a-z0-9-]{1,48})[a-z0-9]$")
-    enabled_modules: list[str] = DEFAULT_MODULES
+    enabled_modules: list[str] = Field(default_factory=default_modules)
     admin_email: EmailStr | None = None
     admin_full_name: str | None = Field(default=None, min_length=2, max_length=120)
     production_enabled: bool = True
