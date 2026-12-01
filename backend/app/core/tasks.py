@@ -26,6 +26,12 @@ def _kyc_pipeline(case_id: str, attempt_id: str) -> None:
     service.run_pipeline(uuid.UUID(case_id), uuid.UUID(attempt_id))
 
 
+def _kyb_analyze(case_id: str) -> None:
+    from app.modules.kyb import service
+
+    service.run_analysis(uuid.UUID(case_id))
+
+
 def _webhooks_dispatch() -> None:
     from app.modules.webhooks import service
 
@@ -40,6 +46,7 @@ def _emails_dispatch() -> None:
 
 TASKS: dict[str, Callable[..., None]] = {
     "kyc.pipeline": _kyc_pipeline,
+    "kyb.analyze": _kyb_analyze,
     "webhooks.dispatch": _webhooks_dispatch,
     "emails.dispatch": _emails_dispatch,
 }

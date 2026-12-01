@@ -90,7 +90,19 @@ class Settings(BaseSettings):
     mfa_issuer: str = "IZI LENS"
     public_request_limit_per_10min: int = Field(default=10, ge=1, le=1000)
 
+    # Modules activés à la création d'une organisation (inscription ou back-office). Le back-office peut ensuite
+    # activer / désactiver chaque module par organisation (Admin → Organisations).
+    default_modules: Annotated[list[str], NoDecode] = ["kyc", "kyb", "liveness", "api"]
+    # Accès à l'espace d'administration Kafintech par e-mail, sans passer par la base de données :
+    # toute personne connectée avec une adresse listée (ou du domaine listé) devient super administrateur.
+    # Ex. ADMIN_EMAILS=admin@kafintech.com,admin1@kafintech.com   ADMIN_EMAIL_DOMAINS=kafintech.com
+    admin_emails: Annotated[list[str], NoDecode] = []
+    admin_email_domains: Annotated[list[str], NoDecode] = []
+    # Inscription libre : l'organisation est créée immédiatement et la personne en devient administratrice.
+    self_signup_enabled: bool = True
+
     oidc_enabled: bool = False
+    oidc_auto_signup: bool = True  # première connexion Google : création du compte et de l'organisation
     google_client_id: str | None = None
     google_client_secret: str | None = None
     oidc_allowed_redirect_uris: Annotated[list[str], NoDecode] = []
@@ -106,6 +118,22 @@ class Settings(BaseSettings):
         if isinstance(value, str):
             return [item.strip() for item in value.split(",") if item.strip()]
         return value
+
+    @field_validator("admin_emails", "admin_email_domains", "default_modules", mode="before")
+    @classmethod
+    def _split_lower(cls, value: object) -> object:
+        if isinstance(value, str):
+            value = value.split(",")
+        if isinstance(value, list):
+            return [str(item).strip().lower().lstrip("@") for item in value if str(item).strip()]
+        return value
+
+    def is_platform_admin_email(self, email: str | None) -> bool:
+        if not email:
+            return False
+        email = email.strip().lower()
+        domain = email.rsplit("@", 1)[-1]
+        return email in self.admin_emails or domain in self.admin_email_domains
 
     @property
     def encryption_keys(self) -> list[str]:

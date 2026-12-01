@@ -1,6 +1,13 @@
 API_PREFIX = "/api/v1"
 KNOWN_MODULES = frozenset({"kyc", "kyb", "liveness", "biometrics", "aml", "api"})
-DEFAULT_MODULES = ["kyc", "api"]
+# Valeur de repli ; la liste effective vient de DEFAULT_MODULES (.env), voir default_modules().
+DEFAULT_MODULES = ["kyc", "kyb", "liveness", "api"]
+
+
+def default_modules() -> list[str]:
+    from app.core.config import get_settings
+
+    return [m for m in get_settings().default_modules if m in KNOWN_MODULES] or list(DEFAULT_MODULES)
 CURRENCIES = frozenset({"XAF", "XOF", "EUR", "USD", "CAD", "NGN", "GHS", "CDF"})
 ALLOWED_IMAGE_FORMATS = {"JPEG": "image/jpeg", "PNG": "image/png"}
 IMAGE_SIGNATURES = (b"\xff\xd8\xff", b"\x89PNG\r\n\x1a\n")

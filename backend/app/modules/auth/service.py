@@ -88,6 +88,8 @@ def authenticate(db: Session, email: str, password: str, ip: str | None, mfa_cod
     user.failed_login_attempts = 0
     user.locked_until = None
     user.last_login_at = now
+    _promote_platform_admin(db, user)
+    ensure_organization(db, user)
     if password_needs_rehash(user.password_hash):
         user.password_hash = hash_password(password)
     audit.record(
@@ -122,32 +124,135 @@ def change_password(db: Session, principal: Principal, current_password: str, ne
     db.commit()
 
 
-def register(db: Session, *, full_name: str, email: str, password: str, ip: str | None) -> None:
-    """Inscription libre : compte sans organisation ni droits tant qu'une demande d'accès n'est pas approuvée.
+def _promote_platform_admin(db: Session, user: User) -> None:
+    """E-mail listé dans ADMIN_EMAILS / ADMIN_EMAIL_DOMAINS : accès à l'espace d'administration Kafintech."""
+    from app.common.enums import PLATFORM_ROLES, UserRole
 
-    La réponse est identique si l'adresse existe déjà, pour ne pas révéler les comptes existants.
+    if not get_settings().is_platform_admin_email(user.email) or user.role in PLATFORM_ROLES:
+        return
+    previous = user.role
+    user.role = UserRole.SUPER_ADMIN
+    user.organization_id = None
+    user.token_version += 1
+    audit.record(
+        db,
+        action="auth.promoted_platform_admin",
+        resource_type="user",
+        resource_id=user.id,
+        details={"from": str(previous), "reason": "ADMIN_EMAILS"},
+    )
+
+
+def ensure_organization(db: Session, user: User) -> None:
+    """Compte tenant sans organisation (anciennes inscriptions) : on la crée maintenant, active."""
+    from app.common.constants import default_modules
+    from app.common.enums import PLATFORM_ROLES, UserRole
+    from app.modules.developers.service import _slug_for
+
+    if user.organization_id is not None or user.role in PLATFORM_ROLES or user.role == UserRole.INTEGRATION:
+        return
+    name = _default_org_name(user.full_name, user.email)
+    organization = Organization(name=name, slug=_slug_for(db, None, name), is_active=True, enabled_modules=default_modules())
+    db.add(organization)
+    db.flush()
+    user.organization_id, user.role = organization.id, UserRole.ADMIN
+    user.token_version += 1
+    audit.record(
+        db,
+        action="organization.created",
+        resource_type="organization",
+        resource_id=organization.id,
+        organization_id=organization.id,
+        details={"modules": organization.enabled_modules, "via": "login_without_organization"},
+    )
+
+
+def create_account(
+    db: Session, *, full_name: str, email: str, password_hash: str | None, organization_name: str | None, ip: str | None
+) -> User:
+    """Crée le compte ET son organisation (active, modules par défaut) ; la personne en devient administratrice.
+
+    Une adresse de l'équipe Kafintech (ADMIN_EMAILS / ADMIN_EMAIL_DOMAINS) crée un super administrateur sans organisation.
     """
     from sqlalchemy.exc import IntegrityError
 
+    from app.common.constants import default_modules
     from app.common.enums import UserRole
+    from app.core.exceptions import Conflict
+    from app.modules.developers.service import _slug_for
 
+    email = email.strip().lower()
+    if db.scalar(select(User.id).where(User.email == email)):
+        raise Conflict("Un compte existe déjà avec cette adresse. Connectez-vous.", code="EMAIL_ALREADY_USED")
+    organization = None
+    if get_settings().is_platform_admin_email(email):
+        role = UserRole.SUPER_ADMIN
+    else:
+        role = UserRole.ADMIN
+        name = (organization_name or "").strip() or _default_org_name(full_name, email)
+        organization = Organization(
+            name=name[:120], slug=_slug_for(db, None, name), is_active=True, enabled_modules=default_modules()
+        )
+        db.add(organization)
+        db.flush()
     user = User(
-        email=email.lower(),
-        full_name=full_name,
-        role=UserRole.VIEWER,
-        organization_id=None,
-        password_hash=hash_password(password),
+        email=email,
+        full_name=full_name.strip(),
+        role=role,
+        organization_id=organization.id if organization else None,
+        password_hash=password_hash,
     )
     db.add(user)
     try:
         db.flush()
-    except IntegrityError:
+    except IntegrityError as exc:
         db.rollback()
-        audit.record(db, action="auth.register_duplicate", resource_type="user", details={"ip": ip})
-        db.commit()
-        return
-    audit.record(db, action="auth.registered", resource_type="user", resource_id=user.id, details={"ip": ip})
+        raise Conflict("Un compte existe déjà avec cette adresse. Connectez-vous.", code="EMAIL_ALREADY_USED") from exc
+    if organization is not None:
+        audit.record(
+            db,
+            action="organization.created",
+            resource_type="organization",
+            resource_id=organization.id,
+            organization_id=organization.id,
+            details={"modules": organization.enabled_modules, "via": "self_signup"},
+        )
+    audit.record(
+        db,
+        action="auth.registered",
+        resource_type="user",
+        resource_id=user.id,
+        organization_id=user.organization_id,
+        details={"ip": ip, "role": str(role)},
+    )
+    return user
+
+
+def _default_org_name(full_name: str, email: str) -> str:
+    domain = email.rsplit("@", 1)[-1].split(".")[0]
+    public = {"gmail", "yahoo", "hotmail", "outlook", "live", "icloud", "proton", "protonmail", "aol", "gmx", "yandex"}
+    return domain.capitalize() if domain and domain not in public else f"Organisation de {full_name.strip()}"
+
+
+def register(
+    db: Session, *, full_name: str, email: str, password: str, ip: str | None, organization_name: str | None = None
+) -> TokenPair:
+    """Inscription libre : compte + organisation créés immédiatement, la personne est connectée tout de suite."""
+    from app.core.exceptions import Forbidden
+
+    if not get_settings().self_signup_enabled and not get_settings().is_platform_admin_email(email):
+        raise Forbidden("Les inscriptions sont fermées. Contactez Kafintech.", code="SIGNUP_DISABLED")
+    user = create_account(
+        db,
+        full_name=full_name,
+        email=email,
+        password_hash=hash_password(password),
+        organization_name=organization_name,
+        ip=ip,
+    )
+    user.last_login_at = utcnow()
     db.commit()
+    return issue_tokens(user)
 
 
 def logout(db: Session, principal: Principal) -> None:

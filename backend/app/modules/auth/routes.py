@@ -100,13 +100,20 @@ def google_callback(payload: GoogleCodeRequest, request: Request, db: Session = 
 
 @router.post(
     "/register",
-    status_code=202,
+    status_code=201,
+    response_model=TokenPair,
     dependencies=[login_limit],
-    summary="Créer un compte (sans accès tant qu'une demande n'est pas approuvée)",
+    summary="Créer un compte et son organisation (active immédiatement) ; renvoie les jetons de session",
 )
 def register(payload: RegisterRequest, request: Request, db: Session = Depends(get_db)):
-    service.register(db, full_name=payload.full_name, email=payload.email, password=payload.password, ip=client_ip(request))
-    return {"status": "registered"}
+    return service.register(
+        db,
+        full_name=payload.full_name,
+        email=payload.email,
+        password=payload.password,
+        ip=client_ip(request),
+        organization_name=payload.organization_name,
+    )
 
 
 @router.post("/logout", status_code=204, summary="Fermer la session")

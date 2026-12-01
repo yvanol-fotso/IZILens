@@ -13,6 +13,9 @@ class RegisterRequest(BaseModel):
     full_name: str = Field(min_length=2, max_length=120)
     email: EmailStr
     password: str
+    organization_name: str | None = Field(
+        default=None, max_length=120, description="Nom de l'entreprise ; à défaut, déduit du domaine de l'e-mail"
+    )
 
     _strength = field_validator("password")(validate_password_strength)
 

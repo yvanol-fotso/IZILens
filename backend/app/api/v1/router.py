@@ -11,6 +11,8 @@ from app.modules.cms.routes import admin_router as cms_admin_router
 from app.modules.cms.routes import public_router as cms_public_router
 from app.modules.developers.routes import admin_router as developers_admin_router
 from app.modules.developers.routes import router as developers_router
+from app.modules.kyb.routes import admin_router as kyb_admin_router
+from app.modules.kyb.routes import router as kyb_router
 from app.modules.kyc.routes import router as kyc_router
 from app.modules.kyc.session_routes import router as session_router
 from app.modules.organizations.routes import router as organizations_router
@@ -29,6 +31,8 @@ for module_router in (
     session_router,
     kyc_router,
     liveness_router,
+    kyb_router,
+    kyb_admin_router,
     webhooks_router,
     backoffice_router,
     billing_router,

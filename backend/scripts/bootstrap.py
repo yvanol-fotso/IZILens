@@ -64,7 +64,7 @@ def main() -> None:
         if args.demo:
             organization = db.scalar(select(Organization).where(Organization.slug == "demo-bank"))
             if organization is None:
-                organization = Organization(name="Demo Bank", slug="demo-bank", enabled_modules=["kyc", "api"])
+                organization = Organization(name="Demo Bank", slug="demo-bank", enabled_modules=["kyc", "kyb", "liveness", "api"])
                 db.add(organization)
                 db.flush()
             created: dict[str, tuple[User | None, str]] = {}

@@ -23,12 +23,9 @@ logger = logging.getLogger("app")
 async def lifespan(app: FastAPI):
     settings = get_settings()
     if settings.environment != "test":
-        try:
-            from app.modules.biometrics.liveness.bootstrap import ensure_liveness_schema
+        from app.core import startup
 
-            ensure_liveness_schema()
-        except Exception:  # noqa: BLE001  # l'API démarre quand même ; l'erreur est visible dans les logs
-            logger.exception("Mise à niveau liveness impossible au démarrage")
+        startup.run()
 
         def _preload_faces() -> None:
             from app.shared.image_processing.faces import FaceEngineUnavailable, get_face_engine

@@ -7,6 +7,7 @@ from app.modules.biometrics.liveness.models import LivenessSession
 from app.modules.billing.models import BillingEvent, BillingPlan, CreditNote, DocumentCounter, Invoice, Subscription
 from app.modules.cms.models import CmsEntry
 from app.modules.developers.models import DeveloperAccessRequest
+from app.modules.kyb.models import KybCase, KybDocument
 from app.modules.kyc.models import KycAttempt, KycCase, KycCheck, KycDocument, KycDocumentCoverage, KycEvent, KycJourney
 from app.modules.notifications.models import EmailOutbox
 from app.modules.organizations.models import Organization
@@ -26,6 +27,8 @@ __all__ = [
     "DocumentCounter",
     "EmailOutbox",
     "Invoice",
+    "KybCase",
+    "KybDocument",
     "KycAttempt",
     "KycCase",
     "KycCheck",

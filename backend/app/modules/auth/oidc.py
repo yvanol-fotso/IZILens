@@ -82,10 +82,21 @@ def verify_id_token(id_token: str, nonce: str | None) -> dict[str, Any]:
 
 
 def login_with_claims(db: Session, claims: dict[str, Any], ip: str | None) -> TokenPair:
-    """Connecte un utilisateur déjà invité ; aucun compte n'est créé automatiquement (pas de fuite entre organisations)."""
+    """Connecte un utilisateur Google ; à la première connexion (OIDC_AUTO_SIGNUP), crée le compte et son organisation."""
     subject, email = str(claims["sub"]), str(claims["email"]).lower()
     identity = db.scalar(select(UserIdentity).where(UserIdentity.provider == "google", UserIdentity.subject == subject))
     user = db.get(User, identity.user_id) if identity else db.scalar(select(User).where(User.email == email))
+    if user is None and get_settings().oidc_auto_signup:
+        from app.modules.auth.service import create_account
+
+        user = create_account(
+            db,
+            full_name=str(claims.get("name") or email.split("@")[0]),
+            email=email,
+            password_hash=None,
+            organization_name=None,
+            ip=ip,
+        )
     if user is None:
         raise Forbidden(
             "Aucun compte n'est associé à cette adresse. Demandez une invitation à votre administrateur.",
@@ -109,6 +120,10 @@ def login_with_claims(db: Session, claims: dict[str, Any], ip: str | None) -> To
         raise Unauthorized("Connexion refusée", code="INVALID_CREDENTIALS")
     user.last_login_at = utcnow()
     user.failed_login_attempts = 0
+    from app.modules.auth.service import _promote_platform_admin, ensure_organization
+
+    _promote_platform_admin(db, user)
+    ensure_organization(db, user)
     audit.record(
         db,
         action="auth.oidc_login_succeeded",
