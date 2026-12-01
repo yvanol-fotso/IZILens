@@ -105,6 +105,8 @@ const en: Dictionary = {
 			title: 'Create an account',
 			subtitle: 'Get started in under two minutes.',
 			fullName: 'Full name',
+			company: 'Company / organization',
+			companyHint: 'Your organization is created immediately; you are its administrator.',
 			email: 'Email address',
 			password: 'Password',
 			passwordHint: 'At least 12 characters.',
@@ -143,7 +145,8 @@ const en: Dictionary = {
 			billing: 'Billing',
 			verifications: 'Verifications',
 			newVerification: 'New verification',
-			liveness: 'Liveness',
+			kyb: 'Business verification (KYB)',
+			liveness: 'Liveness & face',
 			biometrics: 'Biometrics',
 			aml: 'AML screening',
 			analytics: 'Analytics',
@@ -310,8 +313,9 @@ const en: Dictionary = {
 	modules: {
 		status: { live: 'Active', soon: 'Soon', disabled: 'Not enabled' },
 		kyc: { title: 'Document verification', desc: 'OCR, quality checks, risk signals and human review.' },
-		liveness: { title: 'Liveness detection', desc: 'Prove the person is really present, live.' },
-		biometrics: { title: 'Facial biometrics', desc: 'Compare the face with the document portrait.' },
+		kyb: { title: 'Business verification (KYB)', desc: 'Registry, articles, directors and beneficial owners.' },
+		liveness: { title: 'Liveness & face detection', desc: 'Real presence (link / QR code or video) and match with the document photo.' },
+		biometrics: { title: 'Biometrics (fingerprint)', desc: 'Fingerprint capture and matching.' },
 		aml: { title: 'AML screening', desc: 'Sanctions, PEP and adverse media.' },
 		api: { title: 'API & keys', desc: 'Embed verification in your products.' },
 		soon: {
@@ -320,12 +324,12 @@ const en: Dictionary = {
 			planned: 'Planned'
 		},
 		biometrics_page: {
-			title: 'Facial biometrics',
-			subtitle: 'Face-to-document comparison and similarity score.',
+			title: 'Biometrics (fingerprint)',
+			subtitle: 'Fingerprint capture and matching. Face detection lives in the Liveness module.',
 			features: {
-				match: 'Selfie comparison with the document portrait',
-				score: 'Similarity score with configurable thresholds',
-				quality: 'Face quality control',
+				match: 'Fingerprint capture from a compatible reader',
+				score: '1:1 matching and match score',
+				quality: 'Fingerprint quality control',
 				link: 'Result attached to the KYC case'
 			}
 		},

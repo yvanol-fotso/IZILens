@@ -3,7 +3,7 @@ import { BackendError, backendJson } from '$lib/server/backend';
 import { EPX } from '$lib/server/endpoints';
 import { clearMfaChallenge, getMfaChallenge } from '$lib/server/auth/mfa';
 import { postLoginPath } from '$lib/server/auth/policy';
-import { setSession } from '$lib/server/auth/session';
+import { roleFromToken, setSession } from '$lib/server/auth/session';
 import type { TokenPair } from '$lib/types';
 import type { Actions, PageServerLoad } from './$types';
 
@@ -28,6 +28,9 @@ export const actions: Actions = {
 		}
 		clearMfaChallenge(cookies);
 		setSession(cookies, tokens);
-		redirect(303, postLoginPath(null, challenge.next || null));
+		{
+		const role = roleFromToken(tokens.access_token);
+		redirect(303, postLoginPath(role ? ({ role } as any) : null, role === 'super_admin' ? null : challenge.next || null));
+	}
 	}
 };

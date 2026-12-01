@@ -2,7 +2,7 @@ import { fail, redirect } from '@sveltejs/kit';
 import { BackendError } from '$lib/server/backend';
 import { loginWithPassword } from '$lib/server/auth/service';
 import { postLoginPath } from '$lib/server/auth/policy';
-import { setSession } from '$lib/server/auth/session';
+import { roleFromToken, setSession } from '$lib/server/auth/session';
 import type { Actions, PageServerLoad } from './$types';
 
 export const load: PageServerLoad = ({ url }) => {
@@ -29,8 +29,11 @@ export const actions: Actions = {
 		if (!password) errors.password = 'auth.errors.required';
 		if (Object.keys(errors).length) return fail(400, { ok: false, errors, values: { email } });
 
+		let role: string | null = null;
 		try {
-			setSession(cookies, await loginWithPassword(email, password, mfaCode || undefined));
+			const tokens = await loginWithPassword(email, password, mfaCode || undefined);
+			setSession(cookies, tokens);
+			role = roleFromToken(tokens.access_token);
 		} catch (e) {
 			const backendCode = e instanceof BackendError ? ((e.data as { error?: { code?: string } } | undefined)?.error?.code ?? '') : '';
 			if (backendCode === 'MFA_REQUIRED' || backendCode === 'INVALID_MFA_CODE') {
@@ -40,6 +43,7 @@ export const actions: Actions = {
 			const message = status === 423 || status === 429 ? 'auth.errors.locked' : status === 503 ? 'auth.errors.unreachable' : status === 401 || status === 400 || status === 422 ? 'auth.errors.invalid' : 'auth.errors.generic';
 			return fail(status === 503 ? 503 : 400, { ok: false, message, values: { email } });
 		}
-		redirect(303, postLoginPath(null, next || null));
+		// Équipe Kafintech (super admin) → espace d'administration ; organisation → espace applicatif.
+		redirect(303, postLoginPath(role ? ({ role } as any) : null, role === 'super_admin' ? null : next || null));
 	}
 };

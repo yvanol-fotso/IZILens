@@ -11,7 +11,7 @@ export type CaseStatus =
 	| 'failed'
 	| 'expired';
 export type RiskLevel = 'low' | 'medium' | 'high';
-export type ModuleId = 'kyc' | 'liveness' | 'biometrics' | 'aml' | 'api';
+export type ModuleId = 'kyc' | 'kyb' | 'liveness' | 'biometrics' | 'aml' | 'api';
 
 
 

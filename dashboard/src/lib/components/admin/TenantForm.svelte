@@ -12,7 +12,7 @@
 	let name = $state('');
 	let slug = $state('');
 	let touched = false;
-	let checked = $state<Record<string, boolean>>({ kyc: true, api: true, liveness: false, biometrics: false, aml: false });
+	let checked = $state<Record<string, boolean>>({ kyc: true, kyb: true, liveness: true, api: true, biometrics: false, aml: false });
 	$effect(() => {
 		if (!touched) slug = name.toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g, '').replace(/[^a-z0-9]+/g, '-').replace(/(^-|-$)/g, '');
 	});

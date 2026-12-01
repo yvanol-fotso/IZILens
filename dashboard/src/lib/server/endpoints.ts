@@ -31,6 +31,7 @@ export const EP = {
 	kyc: {
 		cases: '/kyc/cases',
 		one: (id: string) => `/kyc/cases/${id}`,
+		result: (id: string) => `/kyc/cases/${id}/result`,
 		decision: (id: string) => `/kyc/cases/${id}/decision`,
 		content: (id: string, docId: string) => `/kyc/cases/${id}/documents/${docId}/content`
 	},
@@ -38,10 +39,21 @@ export const EP = {
 		sessions: '/liveness/sessions',
 		stats: '/liveness/stats',
 		start: (caseId: string) => `/kyc/cases/${caseId}/liveness`,
+		video: (caseId: string) => `/kyc/cases/${caseId}/liveness/video`,
 		caseSessions: (caseId: string) => `/kyc/cases/${caseId}/liveness`
 	},
 	biometrics: {
 		sessions: '/biometrics/sessions'
+	},
+	kyb: {
+		cases: '/kyb/cases',
+		stats: '/kyb/stats',
+		one: (id: string) => `/kyb/cases/${id}`,
+		decision: (id: string) => `/kyb/cases/${id}/decision`,
+		requestInfo: (id: string) => `/kyb/cases/${id}/request-info`,
+		documents: (id: string) => `/kyb/cases/${id}/documents`,
+		content: (id: string, docId: string) => `/kyb/cases/${id}/documents/${docId}/content`,
+		reanalyze: (id: string) => `/kyb/cases/${id}/reanalyze`
 	},
 	/** Demandes publiques (contact, devis, démonstration) → back-office. */
 	public: { contact: '/public/contact-requests' },

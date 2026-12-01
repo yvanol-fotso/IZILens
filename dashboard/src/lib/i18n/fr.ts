@@ -108,6 +108,8 @@ const fr = {
 			title: 'Créer un compte',
 			subtitle: 'Commencez en moins de deux minutes.',
 			fullName: 'Nom complet',
+			company: 'Entreprise / organisation',
+			companyHint: 'Votre organisation est créée immédiatement ; vous en êtes l’administrateur.',
 			email: 'Adresse e-mail',
 			password: 'Mot de passe',
 			passwordHint: '12 caractères minimum.',
@@ -140,7 +142,8 @@ const fr = {
 			billing: 'Facturation',
 			verifications: 'Vérifications',
 			newVerification: 'Nouvelle vérification',
-			liveness: 'Vivacité',
+			kyb: 'Vérification entreprise (KYB)',
+			liveness: 'Liveness & visage',
 			biometrics: 'Biométrie',
 			aml: 'Filtrage AML',
 			analytics: 'Analyses',
@@ -307,8 +310,9 @@ const fr = {
 	modules: {
 		status: { live: 'Actif', soon: 'Bientôt', disabled: 'Non activé' },
 		kyc: { title: 'Vérification de documents', desc: 'OCR, contrôles de qualité, signaux de risque et revue humaine.' },
-		liveness: { title: 'Détection de vivacité', desc: "Prouvez que la personne est bien présente, en direct." },
-		biometrics: { title: 'Biométrie faciale', desc: 'Comparez le visage au portrait du document.' },
+		kyb: { title: 'Vérification entreprise (KYB)', desc: 'Registre, statuts, dirigeants et bénéficiaires effectifs.' },
+		liveness: { title: 'Liveness & détection faciale', desc: 'Présence réelle (lien / QR code ou vidéo) et comparaison avec la photo du document.' },
+		biometrics: { title: 'Biométrie (empreinte digitale)', desc: "Capture et comparaison d'empreintes digitales." },
 		aml: { title: 'Filtrage AML', desc: 'Sanctions, PEP et presse défavorable.' },
 		api: { title: 'API et clés', desc: 'Intégrez la vérification à vos produits.' },
 		soon: {
@@ -317,12 +321,12 @@ const fr = {
 			planned: 'Prévu'
 		},
 		biometrics_page: {
-			title: 'Biométrie faciale',
-			subtitle: 'Comparaison visage / document et score de similarité.',
+			title: 'Biométrie (empreinte digitale)',
+			subtitle: "Capture et comparaison d'empreintes digitales. La détection faciale est dans le module Liveness.",
 			features: {
-				match: 'Comparaison du selfie avec le portrait du document',
-				score: 'Score de similarité et seuils configurables',
-				quality: 'Contrôle de la qualité du visage',
+				match: "Capture d'empreinte depuis un lecteur compatible",
+				score: 'Comparaison 1:1 et score de correspondance',
+				quality: "Contrôle de la qualité de l'empreinte",
 				link: 'Résultat rattaché au dossier KYC'
 			}
 		},

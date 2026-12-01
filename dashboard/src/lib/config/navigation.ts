@@ -2,7 +2,7 @@ import type { Component } from 'svelte';
 import {
 	LayoutDashboard, FileCheck2, FilePlus2, ScanFace, Fingerprint, ShieldAlert, ChartColumn,
 	KeyRound, Users, ScrollText, Settings, Code, Building2, Megaphone, Server, UserCog, Gauge,
-	CreditCard
+	CreditCard, Building
 } from '@lucide/svelte';
 import type { ModuleId, Role } from '$lib/types';
 import { can, type Permission } from './permissions';
@@ -35,10 +35,11 @@ export const appNav: NavGroup[] = [
 	{
 		key: 'modules',
 		items: [
-			// Liveness opérationnel : il se lance depuis le détail d'un dossier (après lecture du document).
-			{ key: 'liveness', href: '/app/liveness', icon: ScanFace, module: 'liveness' },
-			// Résultats de comparaison faciale : alimentés par le liveness, donc visibles avec le même module.
-			{ key: 'biometrics', href: '/app/biometrics', icon: Fingerprint, module: 'liveness' },
+			// KYB et Liveness : fonctionnels, affichés « Bientôt » (retirez `soon` pour les annoncer).
+			{ key: 'kyb', href: '/app/kyb', icon: Building, module: 'kyb', soon: true },
+			{ key: 'liveness', href: '/app/liveness', icon: ScanFace, module: 'liveness', soon: true },
+			// Biométrie = empreinte digitale (module à venir, distinct du liveness / détection faciale).
+			{ key: 'biometrics', href: '/app/biometrics', icon: Fingerprint, module: 'biometrics', soon: true },
 			{ key: 'aml', href: '/app/aml', icon: ShieldAlert, module: 'aml', soon: true }
 		]
 	},

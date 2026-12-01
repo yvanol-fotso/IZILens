@@ -42,3 +42,14 @@ export function clearSession(cookies: Cookies) {
 }
 
 export const oauthCookieOptions = () => ({ ...base(), path: authConfig.paths.oauth, maxAge: 600 });
+
+
+/** Rôle porté par le jeton d'accès (lecture seule, pour l'aiguillage après connexion ; les gardes revérifient côté serveur). */
+export function roleFromToken(token: string | null | undefined): string | null {
+	try {
+		const payload = JSON.parse(Buffer.from((token ?? '').split('.')[1] ?? '', 'base64url').toString('utf8'));
+		return typeof payload?.role === 'string' ? payload.role : null;
+	} catch {
+		return null;
+	}
+}

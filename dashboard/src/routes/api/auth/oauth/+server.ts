@@ -3,7 +3,7 @@ import { BackendError, backendJson } from '$lib/server/backend';
 import { EP } from '$lib/server/endpoints';
 import { createPkce, exchangeCode, getProvider, idTokenClaims, randomToken } from '$lib/server/auth/google';
 import { postLoginPath, safeNext } from '$lib/server/auth/policy';
-import { OAUTH_COOKIE, oauthCookieOptions, setSession } from '$lib/server/auth/session';
+import { OAUTH_COOKIE, oauthCookieOptions, roleFromToken, setSession } from '$lib/server/auth/session';
 import type { TokenPair } from '$lib/types/auth';
 
 /**
@@ -71,5 +71,8 @@ async function callback({ url, cookies }: RequestEvent): Promise<never> {
 	}
 
 	setSession(cookies, tokens);
-	redirect(303, postLoginPath(null, saved.next || null));
+	{
+		const role = roleFromToken(tokens.access_token);
+		redirect(303, postLoginPath(role ? ({ role } as any) : null, role === 'super_admin' ? null : saved.next || null));
+	}
 }
