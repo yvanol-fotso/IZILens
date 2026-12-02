@@ -468,7 +468,7 @@ const fr = {
 		in_progress: 'En cours',
 		action_required: 'Action requise',
 		processing: 'Traitement',
-		manual_review: 'À examiner',
+		manual_review: 'En cours de vérification',
 		verified: 'Vérifiée',
 		not_verified: 'Non vérifiée',
 		failed: 'Incident technique',

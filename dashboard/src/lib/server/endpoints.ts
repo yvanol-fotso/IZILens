@@ -55,6 +55,28 @@ export const EP = {
 		content: (id: string, docId: string) => `/kyb/cases/${id}/documents/${docId}/content`,
 		reanalyze: (id: string) => `/kyb/cases/${id}/reanalyze`
 	},
+	webhooks: { list: '/webhooks', one: (id: string) => `/webhooks/${id}`, deliveries: (id: string) => `/webhooks/${id}/deliveries` },
+	/** Espace Kafintech : files de traitement de toutes les organisations. */
+	admin: {
+		summary: '/admin/summary',
+		notifications: '/admin/notifications',
+		kycCases: '/admin/kyc/cases',
+		kycOne: (id: string) => `/admin/kyc/cases/${id}`,
+		kycDecision: (id: string) => `/admin/kyc/cases/${id}/decision`,
+		kycRequestAction: (id: string) => `/admin/kyc/cases/${id}/request-action`,
+		kybCases: '/admin/kyb/cases',
+		kybStats: '/admin/kyb/stats',
+		kybOne: (id: string) => `/admin/kyb/cases/${id}`,
+		kybDecision: (id: string) => `/admin/kyb/cases/${id}/decision`,
+		kybRequestInfo: (id: string) => `/admin/kyb/cases/${id}/request-info`,
+		livenessSessions: '/admin/liveness/sessions',
+		livenessStats: '/admin/liveness/stats',
+		members: '/admin/members',
+		subscriptions: '/admin/subscriptions',
+		developersUsage: '/admin/developers/usage',
+		accessRequests: '/admin/developers/access-requests',
+		audit: '/admin/audit'
+	},
 	/** Demandes publiques (contact, devis, démonstration) → back-office. */
 	public: { contact: '/public/contact-requests' },
 	audit: '/audit-logs',
@@ -98,6 +120,6 @@ export const EPX: any = {
 		payments: '/billing/payments',
 		usage: '/billing/usage',
 		subscription: '/billing/subscription',
-		billingSummary: '/billing/summary' 
+		consumption: '/billing/consumption'
 	}
 };

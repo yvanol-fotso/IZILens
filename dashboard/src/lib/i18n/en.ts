@@ -471,7 +471,7 @@ const en: Dictionary = {
 		in_progress: 'In progress',
 		action_required: 'Action required',
 		processing: 'Processing',
-		manual_review: 'Manual review',
+		manual_review: 'Under review',
 		verified: 'Verified',
 		not_verified: 'Not verified',
 		failed: 'Technical incident',

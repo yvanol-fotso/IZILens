@@ -1,26 +1,30 @@
 import type { Component } from 'svelte';
 import { FileCheck2, Building2, ScanFace, Fingerprint, ShieldAlert, KeyRound } from '@lucide/svelte';
 import type { ModuleId, SessionUser } from '$lib/types';
+import { FEATURES, type FeatureKey } from './features';
 
 export interface ModuleDef {
 	id: ModuleId;
-	/**
-	 * Affichage uniquement : live = « Actif », soon = badge « Bientôt ».
-	 * KYB et Liveness sont fonctionnels (backend + écrans) mais affichés « Bientôt » : pour les présenter comme
-	 * disponibles, passez simplement leur status à 'live' ici (et retirez `soon` dans navigation.ts).
-	 */
+	/** Dérivé de lib/config/features.ts (le seul fichier à modifier pour ouvrir une fonctionnalité). */
 	status: 'live' | 'soon';
 	icon: Component<any>;
 	href: string;
 }
 
+const def = (id: ModuleId, feature: FeatureKey, icon: Component<any>, href: string): ModuleDef => ({
+	id,
+	status: FEATURES[feature] === 'live' ? 'live' : 'soon',
+	icon,
+	href
+});
+
 export const MODULES: ModuleDef[] = [
-	{ id: 'kyc', status: 'live', icon: FileCheck2, href: '/app/verifications' },
-	{ id: 'kyb', status: 'soon', icon: Building2, href: '/app/kyb' },
-	{ id: 'liveness', status: 'soon', icon: ScanFace, href: '/app/liveness' },
-	{ id: 'api', status: 'live', icon: KeyRound, href: '/app/api-keys' },
-	{ id: 'biometrics', status: 'soon', icon: Fingerprint, href: '/app/biometrics' },
-	{ id: 'aml', status: 'soon', icon: ShieldAlert, href: '/app/aml' }
+	def('kyc', 'verifications', FileCheck2, '/app/verifications'),
+	def('kyb', 'kyb', Building2, '/app/kyb'),
+	def('liveness', 'liveness', ScanFace, '/app/liveness'),
+	def('api', 'apiKeys', KeyRound, '/app/api-keys'),
+	def('biometrics', 'biometrics', Fingerprint, '/app/biometrics'),
+	def('aml', 'aml', ShieldAlert, '/app/aml')
 ];
 
 export function moduleEnabled(user: SessionUser | null | undefined, id: ModuleId): boolean {

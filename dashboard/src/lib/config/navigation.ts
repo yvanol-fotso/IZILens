@@ -2,8 +2,9 @@ import type { Component } from 'svelte';
 import {
 	LayoutDashboard, FileCheck2, FilePlus2, ScanFace, Fingerprint, ShieldAlert, ChartColumn,
 	KeyRound, Users, ScrollText, Settings, Code, Building2, Megaphone, Server, UserCog, Gauge,
-	CreditCard, Building
+	CreditCard, Building, Bell
 } from '@lucide/svelte';
+import { isSoon, type FeatureKey } from './features';
 import type { ModuleId, Role } from '$lib/types';
 import { can, type Permission } from './permissions';
 
@@ -13,7 +14,10 @@ export interface NavItem {
 	icon: Component<any>;
 	permission?: Permission;
 	module?: ModuleId;
-	soon?: boolean;
+	/** Clé de lib/config/features.ts : « soon » = verrouillé (badge + clic bloqué). */
+	feature?: FeatureKey;
+	/** Libellés propres (sinon app.nav.<key>). */
+	labels?: { fr: string; en: string };
 	exact?: boolean;
 }
 export interface NavGroup {
@@ -21,55 +25,67 @@ export interface NavGroup {
 	items: NavItem[];
 }
 
-/** Navigation du tableau de bord (utilisateur / organisation). */
+export const isLocked = (item: NavItem): boolean => isSoon(item.feature);
+
+/** Navigation du tableau de bord client (organisation). */
 export const appNav: NavGroup[] = [
 	{
 		key: 'main',
 		items: [
-			{ key: 'overview', href: '/app', icon: LayoutDashboard, exact: true },
-			{ key: 'verifications', href: '/app/verifications', icon: FileCheck2, permission: 'cases:read', exact: true },
-			{ key: 'newVerification', href: '/app/verifications/new', icon: FilePlus2, permission: 'cases:create' },
-			{ key: 'analytics', href: '/app/analytics', icon: ChartColumn, permission: 'cases:read' }
+			{ key: 'overview', href: '/app', icon: LayoutDashboard, exact: true, feature: 'overview' },
+			{ key: 'verifications', href: '/app/verifications', icon: FileCheck2, permission: 'cases:read', exact: true, feature: 'verifications' },
+			{ key: 'newVerification', href: '/app/verifications/new', icon: FilePlus2, permission: 'cases:create', feature: 'verifications' },
+			{ key: 'analytics', href: '/app/analytics', icon: ChartColumn, permission: 'cases:read', feature: 'analytics' }
 		]
 	},
 	{
 		key: 'modules',
 		items: [
-			// KYB et Liveness : fonctionnels, affichés « Bientôt » (retirez `soon` pour les annoncer).
-			{ key: 'kyb', href: '/app/kyb', icon: Building, module: 'kyb', soon: true },
-			{ key: 'liveness', href: '/app/liveness', icon: ScanFace, module: 'liveness', soon: true },
-			// Biométrie = empreinte digitale (module à venir, distinct du liveness / détection faciale).
-			{ key: 'biometrics', href: '/app/biometrics', icon: Fingerprint, module: 'biometrics', soon: true },
-			{ key: 'aml', href: '/app/aml', icon: ShieldAlert, module: 'aml', soon: true }
+			{ key: 'kyb', href: '/app/kyb', icon: Building, module: 'kyb', feature: 'kyb' },
+			{ key: 'liveness', href: '/app/liveness', icon: ScanFace, module: 'liveness', feature: 'liveness' },
+			// Biométrie = empreinte digitale (distinct du liveness / détection faciale).
+			{ key: 'biometrics', href: '/app/biometrics', icon: Fingerprint, module: 'biometrics', feature: 'biometrics' },
+			{ key: 'aml', href: '/app/aml', icon: ShieldAlert, module: 'aml', feature: 'aml' }
 		]
 	},
 	{
 		key: 'workspace',
 		items: [
-			{ key: 'apiKeys', href: '/app/api-keys', icon: KeyRound, permission: 'keys:manage' },
-			{ key: 'developers', href: '/app/developers', icon: Code },
-			{ key: 'team', href: '/app/team', icon: Users, permission: 'users:manage' },
-			{ key: 'audit', href: '/app/audit', icon: ScrollText, permission: 'audit:read' },
-			{ key: 'settings', href: '/app/settings', icon: Settings }
+			{ key: 'apiKeys', href: '/app/api-keys', icon: KeyRound, permission: 'keys:manage', feature: 'apiKeys' },
+			{ key: 'developers', href: '/app/developers', icon: Code, feature: 'developers' },
+			{ key: 'team', href: '/app/team', icon: Users, permission: 'users:manage', feature: 'team' },
+			{ key: 'audit', href: '/app/audit', icon: ScrollText, permission: 'audit:read', feature: 'audit' },
+			{ key: 'settings', href: '/app/settings', icon: Settings, feature: 'settings' }
 		]
 	},
 	{
-		key: 'billing_group', // Clé du groupe
-		items: [
-			{ key: 'billing', href: '/app/billing', icon: CreditCard, permission: 'billing:read' }
-		]
+		key: 'billing_group',
+		items: [{ key: 'billing', href: '/app/billing', icon: CreditCard, permission: 'billing:read', feature: 'billing' }]
 	}
 ];
 
-/** Navigation de l'espace Kafintech (super_admin uniquement) — /app/admin/* */
+/** Navigation de l'espace Kafintech (super_admin) : une seule liste, sans sections. */
 export const adminNav: NavItem[] = [
-	{ key: 'adminOverview', href: '/app/admin', icon: Gauge, exact: true },
-	{ key: 'tenants', href: '/app/admin/tenants', icon: Building2 },
-	{ key: 'members', href: '/app/admin/members', icon: UserCog },
-	{ key: 'pricing', href: '/app/admin/pricing', icon: CreditCard },
-	{ key: 'announcements', href: '/app/admin/announcements', icon: Megaphone, soon: true },
-	{ key: 'system', href: '/app/admin/system', icon: Server }
+	{ key: 'adminSummary', href: '/app/admin', icon: Gauge, exact: true, feature: 'adminSummary', labels: { fr: 'Synthèse', en: 'Summary' } },
+	{ key: 'adminOrganizations', href: '/app/admin/tenants', icon: Building2, feature: 'adminOrganizations', labels: { fr: 'Organisations', en: 'Organizations' } },
+	{ key: 'adminKyc', href: '/app/admin/kyc', icon: FileCheck2, feature: 'adminKyc', labels: { fr: 'KYC · Vérifications', en: 'KYC · Verifications' } },
+	{ key: 'adminKyb', href: '/app/admin/kyb', icon: Building, feature: 'adminKyb', labels: { fr: 'KYB · Entreprises', en: 'KYB · Companies' } },
+	{ key: 'adminLiveness', href: '/app/admin/liveness', icon: ScanFace, feature: 'adminLiveness', labels: { fr: 'Liveness & visage', en: 'Liveness & face' } },
+	{ key: 'adminDevelopers', href: '/app/admin/developers', icon: Code, feature: 'adminDevelopers', labels: { fr: 'Développeurs', en: 'Developers' } },
+	{ key: 'adminPricing', href: '/app/admin/pricing', icon: CreditCard, feature: 'adminPricing', labels: { fr: 'Abonnements', en: 'Subscriptions' } },
+	{ key: 'adminMembers', href: '/app/admin/members', icon: UserCog, feature: 'adminMembers', labels: { fr: 'Membres Kafintech', en: 'Kafintech members' } },
+	{ key: 'adminNotifications', href: '/app/admin/notifications', icon: Bell, feature: 'adminNotifications', labels: { fr: 'Notifications', en: 'Notifications' } },
+	{ key: 'adminAnnouncements', href: '/app/admin/announcements', icon: Megaphone, feature: 'adminAnnouncements', labels: { fr: 'Annonces', en: 'Announcements' } },
+	{ key: 'adminAudit', href: '/app/admin/audit', icon: ScrollText, feature: 'adminAudit', labels: { fr: 'Journal d’audit', en: 'Audit log' } },
+	{ key: 'adminSystem', href: '/app/admin/system', icon: Server, feature: 'adminSystem', labels: { fr: 'Système', en: 'System' } },
+	{ key: 'adminSettings', href: '/app/settings', icon: Settings, labels: { fr: 'Paramètres', en: 'Settings' } }
 ];
+
+/** Verrouillage côté serveur : une adresse « Bientôt » ouverte directement est refusée. */
+export function lockedPath(pathname: string): boolean {
+	const all = [...appNav.flatMap((g) => g.items), ...adminNav];
+	return all.some((i) => isLocked(i) && !all.some((o) => !isLocked(o) && o.href === i.href) && (pathname === i.href || pathname.startsWith(i.href + '/')));
+}
 
 export function visibleGroups(
 	nav: NavGroup[] | NavItem[],
