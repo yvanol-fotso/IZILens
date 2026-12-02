@@ -4,15 +4,16 @@
 	import type { KycCase } from '$lib/types';
 	import { Card, RiskBadge, StatusBadge } from '$lib/components/shared';
 
-	let { kyc }: { kyc: KycCase } = $props();
+	/** `staff` : équipe Kafintech (voit le niveau de risque). Le client ne voit jamais le risque interne. */
+	let { kyc, staff = false }: { kyc: KycCase; staff?: boolean } = $props();
 	const i18n = getI18n();
 	const { t } = i18n;
 </script>
 
 <Card>
 	<dl>
-		<div><dt>{t('verifications.columns.status')}</dt><dd><StatusBadge status={kyc.status} /></dd></div>
-		<div><dt>{t('verifications.detail.risk')}</dt><dd><RiskBadge level={kyc.risk_level} /></dd></div>
+		<div><dt>{t('verifications.columns.status')}</dt><dd><StatusBadge status={kyc.status} {staff} /></dd></div>
+		{#if staff}<div><dt>{t('verifications.detail.risk')}</dt><dd><RiskBadge level={kyc.risk_level} /></dd></div>{/if}
 		<div><dt>{t('verifications.detail.ocr')}</dt><dd class="big">{formatPercent(kyc.ocr_confidence, i18n.locale)}</dd></div>
 		<div><dt>{t('verifications.detail.created')}</dt><dd>{formatDate(kyc.created_at, i18n.locale, true)}</dd></div>
 		<div><dt>{t('verifications.detail.processed')}</dt><dd>{formatDate(kyc.processed_at, i18n.locale, true)}</dd></div>

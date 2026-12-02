@@ -4,7 +4,7 @@
 	import { getI18n } from '$lib/i18n/index.svelte';
 	import { can } from '$lib/config/permissions';
 	import { moduleEnabled } from '$lib/config/modules';
-	import { CaseSummary, DecisionPanel, DocumentViewer } from '$lib/components/verifications';
+	import { CaseSummary, DocumentViewer, ReviewStatusNote } from '$lib/components/verifications';
 	import { ExtractionPanel, LivenessPanel, kycText } from '$lib/components/kyc';
 	import { Button, PageHeader } from '$lib/components/shared';
 
@@ -53,7 +53,7 @@
 		<DocumentViewer caseId={kyc.id} documents={kyc.documents} />
 	</div>
 	<aside>
-		<DecisionPanel {form} canDecide={can(data.user.role, 'cases:decide')} pending={kyc.allowed_actions?.includes('decide') ?? kyc.status === 'manual_review'} canLiveness={false} />
+		<ReviewStatusNote status={kyc.status} reason={kyc.decision_reason ?? kyc.status_reason} />
 	</aside>
 </div>
 

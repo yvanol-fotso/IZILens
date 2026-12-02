@@ -5,7 +5,7 @@
 	import { Card, EmptyState } from '$lib/components/shared';
 	import { ImageOff } from '@lucide/svelte';
 
-	let { caseId, documents = [] }: { caseId: string; documents?: KycDocument[] } = $props();
+	let { caseId, documents = [], base = '/api/v1/kyc/cases' }: { caseId: string; documents?: KycDocument[]; base?: string } = $props();
 	const i18n = getI18n();
 	const { t } = i18n;
 	let failed = $state<Record<string, boolean>>({});
@@ -22,7 +22,7 @@
 						<EmptyState icon={ImageOff} title={t('errors.generic')} />
 					{:else}
 						<!-- Servi via le proxy /api/v1 : le jeton reste côté serveur -->
-						<img src="/api/v1/kyc/cases/{caseId}/documents/{d.id}/content" alt={t(`verifications.detail.${d.side}`)} loading="lazy" onerror={() => (failed[d.id] = true)} />
+						<img src="{base}/{caseId}/documents/{d.id}/content" alt={t(`verifications.detail.${d.side}`)} loading="lazy" onerror={() => (failed[d.id] = true)} />
 					{/if}
 					<figcaption>
 						<b>{t(`verifications.detail.${d.side}`)}</b>

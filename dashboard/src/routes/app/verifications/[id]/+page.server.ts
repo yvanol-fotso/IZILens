@@ -16,22 +16,6 @@ export const load: PageServerLoad = async (event) => {
 };
 
 export const actions: Actions = {
-	decide: async (event) => {
-		requirePermission(event, 'cases:decide');
-		const d = await event.request.formData();
-		const decision = String(d.get('decision'));
-		const reason = String(d.get('reason') ?? '').trim();
-		if (!['approved', 'rejected'].includes(decision)) return fail(400, { ok: false, message: 'errors.generic' });
-		if (decision === 'rejected' && !reason) return fail(400, { ok: false, message: 'verifications.detail.reasonRequired' });
-		try {
-			await createApi(event).post(EP.kyc.decision(event.params.id), { decision, reason });
-		} catch (e) {
-			const err = actionError(e);
-			return fail(err.status === 409 ? 409 : 400, { ok: false, message: err.status === 409 ? 'verifications.detail.alreadyDecided' : err.message });
-		}
-		return { ok: true };
-	},
-
 	/** Génère le lien de liveness (QR code + e-mail facultatif). Le lien n'est renvoyé qu'une fois. */
 	liveness: async (event) => {
 		// Le backend vérifie le rôle (admin, reviewer, intégration) et le module « liveness » de l'organisation.
