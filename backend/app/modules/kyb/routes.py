@@ -20,7 +20,8 @@ admin_router = APIRouter(prefix="/admin/kyb", tags=["Back-office KYB"])
 
 read_access = require_access(UserRole.ADMIN, UserRole.REVIEWER, UserRole.VIEWER, UserRole.INTEGRATION, module="kyb")
 write_access = require_access(UserRole.ADMIN, UserRole.REVIEWER, UserRole.INTEGRATION, module="kyb")
-decide_access = require_access(UserRole.ADMIN, UserRole.REVIEWER, module="kyb")
+# Les décisions KYB sont réservées à l'équipe Kafintech (le client dépose, Kafintech vérifie).
+decide_access = require_access(*PLATFORM_ROLES, tenant=False)
 platform = require_access(*PLATFORM_ROLES, tenant=False)
 
 STATUS_PATTERN = r"^(processing|manual_review|action_required|approved|rejected)$"

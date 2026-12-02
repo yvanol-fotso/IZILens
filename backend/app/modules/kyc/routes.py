@@ -10,6 +10,7 @@ from app.common.schemas import Page
 from app.core import tasks
 from app.core.config import get_settings
 from app.core.database import get_db
+from app.common.enums import PLATFORM_ROLES
 from app.core.dependencies import require_access
 from app.core.exceptions import ValidationFailed
 from app.core.principal import Principal
@@ -290,7 +291,7 @@ def decide(
     case_id: uuid.UUID,
     payload: DecisionRequest,
     background_tasks: BackgroundTasks,
-    principal: Principal = Depends(review_access),
+    principal: Principal = Depends(require_access(*PLATFORM_ROLES, tenant=False)),
     db: Session = Depends(get_db),
 ):
     case = service.decide(db, principal, service.scoped_case(db, principal, case_id), payload)

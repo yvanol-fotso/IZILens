@@ -403,7 +403,7 @@ def request_info(db: Session, principal: Principal, case: KybCase, message: str)
 
 def allowed_actions(case: KybCase, role: UserRole) -> list[str]:
     actions = []
-    if case.status in DECIDABLE and role in (UserRole.ADMIN, UserRole.REVIEWER, *PLATFORM_ROLES):
+    if case.status in DECIDABLE and role in PLATFORM_ROLES:
         actions += ["approve", "reject", "request_info"]
     if case.status in OPEN_STATUSES and role in (UserRole.ADMIN, UserRole.REVIEWER, UserRole.INTEGRATION, *PLATFORM_ROLES):
         actions += ["add_documents", "reanalyze"]
