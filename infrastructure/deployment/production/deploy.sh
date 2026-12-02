@@ -21,7 +21,9 @@ set -a
 . /etc/izilens/backend.env
 set +a
 "$VENV/bin/alembic" upgrade head          # migrations avant redémarrage
-"$VENV/bin/python" -m pytest -q tests/unit  # contrôle rapide ; les tests d'intégration tournent en CI
+if [ "${SKIP_TESTS:-0}" != "1" ]; then
+  "$VENV/bin/python" -m pytest -q tests/unit  # contrôle rapide ; SKIP_TESTS=1 bash deploy.sh pour l'ignorer
+fi
 
 sudo systemctl restart izilens-backend
 sleep 5
