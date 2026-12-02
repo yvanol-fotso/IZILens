@@ -11,6 +11,12 @@
   -F "reference=ORDER-1042" \\
   -F "front=@recto.jpg" \\
   -F "back=@verso.jpg"`);
+	const kyb = $derived(`curl -X POST ${apiBase}/kyb/cases \\
+  -H "X-API-Key: izi_XXXXXXXX..." \\
+  -F "company_name=Acme SARL" \\
+  -F "registration_number=RC/DLA/2020/B/1234" \\
+  -F "country_code=CM" \\
+  -F "registration_certificate=@rccm.pdf"`);
 	const read = $derived(`curl ${apiBase}/kyc/cases/<case_id> \\
   -H "X-API-Key: izi_XXXXXXXX..."`);
 </script>
@@ -22,6 +28,7 @@
 	<Card title="1 · {t('developers.step1')}"><p class="muted">{t('developers.step1Text')}</p><div class="gap"><Button href="/app/api-keys" variant="outline" size="sm">{t('app.nav.apiKeys')}</Button></div></Card>
 	<Card title="2 · {t('developers.step2')}"><CodeBlock code={create} /></Card>
 	<Card title="3 · {t('developers.step3')}"><CodeBlock code={read} /></Card>
+	<Card title="KYB · {t('developers.step2')}"><CodeBlock code={kyb} /></Card>
 	{#if env.PUBLIC_DOCS_URL}<Button href={env.PUBLIC_DOCS_URL} variant="brand">{t('developers.docs')}</Button>{/if}
 </div>
 

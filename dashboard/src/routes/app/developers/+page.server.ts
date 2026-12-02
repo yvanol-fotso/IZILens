@@ -1,8 +1,39 @@
+import { fail } from '@sveltejs/kit';
+import { actionError, createApi } from '$lib/server/api';
 import { backendBase, apiPrefix, backendRequest } from '$lib/server/backend';
 import { EP } from '$lib/server/endpoints';
-import type { PageServerLoad } from './$types';
+import type { Actions, PageServerLoad } from './$types';
 
-export const load: PageServerLoad = async ({ url }) => {
+export const load: PageServerLoad = async (event) => {
 	const res = await backendRequest(EP.health).catch(() => null);
-	return { healthy: !!res?.ok, apiBase: `${backendBase()}${apiPrefix()}`, origin: url.origin };
+	const api = createApi(event);
+	const hooks = await api.safe(api.get<Record<string, any>[]>(EP.webhooks.list), [] as Record<string, any>[]);
+	const open = event.url.searchParams.get('deliveries');
+	const deliveries = open ? await api.safe(api.get<Record<string, any>[]>(EP.webhooks.deliveries(open)), []) : [];
+	return { healthy: !!res?.ok, apiBase: `${backendBase()}${apiPrefix()}`, origin: event.url.origin, hooks, deliveries, open };
+};
+
+export const actions: Actions = {
+	create: async (event) => {
+		const d = await event.request.formData();
+		const url = String(d.get('url') ?? '').trim();
+		const description = String(d.get('description') ?? '').trim();
+		const events = d.getAll('events').map(String);
+		if (!url.startsWith('https://') && !url.startsWith('http://')) return fail(400, { error: 'L’adresse doit commencer par https://' });
+		try {
+			const created = await createApi(event).post<{ secret: string; url: string }>(EP.webhooks.list, { url, description: description || null, events: events.length ? events : ['*'] });
+			return { created: { url: created.url, secret: created.secret } };
+		} catch (e) {
+			return fail(400, { error: actionError(e).message });
+		}
+	},
+	remove: async (event) => {
+		const id = String((await event.request.formData()).get('id') ?? '');
+		try {
+			await createApi(event).del(EP.webhooks.one(id));
+			return { removed: true };
+		} catch (e) {
+			return fail(400, { error: actionError(e).message });
+		}
+	}
 };
