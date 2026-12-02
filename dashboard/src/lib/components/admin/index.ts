@@ -8,4 +8,5 @@ export { default as ProviderStatus } from './ProviderStatus.svelte';
 export { default as ReviewPanel } from './ReviewPanel.svelte';
 export { default as TenantForm } from './TenantForm.svelte';
 export { default as TenantModules } from './TenantModules.svelte';
-export { default as TenantsTable } from './TenantsTable.svelte';
+export { default as TenantsTable } from './TenantsTable.svelte';export { default as AdminFilter } from './AdminFilter.svelte';
+export { default as KycDecisionPanel } from './KycDecisionPanel.svelte';

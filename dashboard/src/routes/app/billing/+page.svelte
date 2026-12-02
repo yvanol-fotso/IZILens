@@ -1,65 +1,71 @@
 <script lang="ts">
+	import { CreditCard, FileText, Gauge } from '@lucide/svelte';
 	import { getI18n } from '$lib/i18n/index.svelte';
-	import { PageHeader, Card, Button } from '$lib/components/shared';
-	// On importe tout depuis l'index
-	import { UsageMeter, InvoiceTable, PricingTables } from '$lib/components/billing';
-	import { DEFAULT_PRICING_GRID } from '$lib/config/pricing';
+	import { formatDate } from '$lib/utils/format';
+	import { Badge, Card, EmptyState, PageHeader } from '$lib/components/shared';
 
-	// MOCK DATA
-	const mockSubscription = {
-		plan: 'business',
-		status: 'active',
-		period_end: '2026-12-01',
-		usage: {
-			kyc: { count: 45, quota: 100 },
-			kyb: { count: 2, quota: 10 },
-			biometrics: { count: 55, quota: 50 }
-		}
-	};
-
-	const mockInvoices = [
-		{ id: 'INV-2026-001', amount: 583.00, currency: 'CAD', status: 'paid', date: '2026-10-01' },
-		{ id: 'INV-2026-002', amount: 299.00, currency: 'CAD', status: 'open', date: '2026-11-01' }
-	];
-	
-	const { t } = getI18n();
+	let { data } = $props();
+	const i18n = getI18n();
+	const en = $derived(i18n.locale === 'en');
+	const L = (fr: string, e: string) => (en ? e : fr);
+	const money = (v: number | string | null | undefined, cur?: string | null) =>
+		v == null ? '—' : new Intl.NumberFormat(en ? 'en-GB' : 'fr-FR', { style: 'currency', currency: cur || 'EUR' }).format(Number(v));
+	const svc = (k: string) =>
+		({ 'kyc.case': 'KYC', 'kyb.case': 'KYB', 'liveness.session': 'Liveness', 'ocr.page': 'OCR' })[k] ?? k;
+	const stName = (s: string) => ({ paid: L('Payée', 'Paid'), issued: L('Émise', 'Issued'), open: L('À payer', 'Due'), void: L('Annulée', 'Void') })[s] ?? s;
+	const tone = (s: string) => (s === 'paid' ? 'success' : s === 'issued' || s === 'open' ? 'warning' : 'neutral') as 'success' | 'warning' | 'neutral';
+	const sub = $derived(data.subscription);
+	const cons = $derived(data.consumption);
 </script>
 
-<PageHeader title={t('cli.billing.title')} subtitle={t('cli.billing.subtitle')} />
+<svelte:head><title>{L('Facturation', 'Billing')} · IZI LENS</title></svelte:head>
+<PageHeader title={L('Facturation', 'Billing')} subtitle={L('Votre abonnement, la consommation du mois en cours et vos factures.', 'Your subscription, this month’s usage and your invoices.')} />
 
-<div class="dashboard-grid">
-	<div class="col-main">
-		<Card title={t('cli.billing.plan') || 'Votre Plan'} class="plan-card">
-			<div class="plan-header">
-				<div>
-					<h3 class="plan-name">{t(`rx.o.${mockSubscription.plan}`)}</h3>
-					<p class="plan-status">{t('rx.o.active')} · {t('cli.billing.next')} : {mockSubscription.period_end}</p>
-				</div>
-				<Button variant="outline" size="sm" href="#pricing">{t('cli.billing.changePlan') || 'Changer de plan'}</Button>
+<div class="stack">
+	<Card title={L('Abonnement', 'Subscription')}>
+		{#if sub}
+			<div class="row">
+				<div><CreditCard size={20} /> <b>{L('Abonnement actif', 'Active subscription')}</b></div>
+				<Badge tone="success" dot>{L('Actif', 'Active')}</Badge>
+				<span class="muted">{L('Depuis le', 'Since')} {sub.started_at} · {L('Devise', 'Currency')} {sub.currency}</span>
 			</div>
-		</Card>
+		{:else}
+			<p class="muted">{L('Aucun abonnement actif pour le moment : l’équipe Kafintech configurera votre formule. Vous pouvez déjà utiliser la plateforme.', 'No active subscription yet: the Kafintech team will set up your plan. You can already use the platform.')}</p>
+		{/if}
+	</Card>
 
-		<Card title={t('cli.billing.consumption') || 'Consommation du mois'} class="usage-section">
-			<UsageMeter usage={mockSubscription.usage} />
-		</Card>
+	<Card title={L('Consommation du mois', 'This month’s usage')} description={cons ? `${cons.period_start} → ${cons.period_end}` : undefined}>
+		{#if cons && cons.lines?.length}
+			<ul class="use">
+				{#each cons.lines as l (l.event_type)}<li><Gauge size={16} /><span>{svc(l.event_type)}</span><b>{l.quantity}</b></li>{/each}
+			</ul>
+			{#if cons.estimated_total != null}<p class="est">{L('Estimation', 'Estimate')} : <b>{money(cons.estimated_total, cons.currency)}</b></p>{/if}
+		{:else}
+			<p class="muted">{L('Aucune consommation ce mois-ci.', 'No usage this month.')}</p>
+		{/if}
+	</Card>
 
-		<Card title={t('rx.r.invoices.title') || 'Historique des factures'} padded={false}>
-			<InvoiceTable invoices={mockInvoices} />
-		</Card>
-	</div>
-</div>
-
-<div id="pricing" style="margin-top: 4rem;">
-	<PageHeader title={t('marketing.pricing.title')} subtitle={t('marketing.pricing.subtitle')} />
-	<PricingTables data={DEFAULT_PRICING_GRID} currentPlan={mockSubscription.plan} showSimulator={false} />
+	<Card title={L('Factures', 'Invoices')} padded={false}>
+		{#if data.error}<p class="err" role="alert">{data.error}</p>{/if}
+		{#if data.invoices.length === 0}
+			<EmptyState icon={FileText} title={L('Aucune facture', 'No invoice')} description={L('Vos factures apparaîtront ici dès leur émission.', 'Your invoices will appear here once issued.')} />
+		{:else}
+			<div class="scroll"><table>
+				<thead><tr><th>{L('N°', 'No.')}</th><th>{L('Période', 'Period')}</th><th class="n">{L('Total', 'Total')}</th><th>{L('Statut', 'Status')}</th></tr></thead>
+				<tbody>
+					{#each data.invoices as inv (inv.id)}
+						<tr><td class="mono">{inv.number ?? '—'}</td><td>{formatDate(inv.period_start, i18n.locale)} → {formatDate(inv.period_end, i18n.locale)}</td><td class="n">{money(inv.total, inv.currency)}</td><td><Badge tone={tone(inv.status)} dot>{stName(inv.status)}</Badge></td></tr>
+					{/each}
+				</tbody>
+			</table></div>
+		{/if}
+	</Card>
 </div>
 
 <style lang="scss">
-	.dashboard-grid { display: flex; flex-direction: column; gap: 1.5rem; }
-	.col-main { display: grid; gap: 1.5rem; }
-	
-	.plan-card { background: linear-gradient(135deg, var(--surface) 0%, var(--surface-2) 100%); border: 1px solid var(--primary); }
-	.plan-header { display: flex; justify-content: space-between; align-items: center; }
-	.plan-name { font-size: var(--fs-2xl); font-weight: 800; margin: 0; color: var(--primary); }
-	.plan-status { color: var(--fg-muted); font-size: var(--fs-sm); margin-top: 0.2rem; }
+	.row { display: flex; gap: 1rem; align-items: center; flex-wrap: wrap; font-size: var(--fs-sm); }
+	.use { list-style: none; margin: 0; padding: 0; display: grid; gap: 0.5rem; li { display: flex; align-items: center; gap: 0.6rem; padding: 0.55rem 0.8rem; border-radius: var(--radius-sm); background: var(--surface-2); span { flex: 1; } } }
+	.est { margin: 0.8rem 0 0; font-size: var(--fs-sm); }
+	.scroll { overflow-x: auto; } table { width: 100%; border-collapse: collapse; font-size: var(--fs-sm); min-width: 520px; th { text-align: left; font-size: var(--fs-xs); color: var(--fg-muted); padding: 0.8rem 1rem; border-bottom: 1px solid var(--border); } td { padding: 0.8rem 1rem; border-bottom: 1px solid var(--border); } .n { text-align: right; } .mono { font-family: var(--font-mono); } }
+	.err { color: var(--danger); padding: 0.8rem 1rem; }
 </style>
