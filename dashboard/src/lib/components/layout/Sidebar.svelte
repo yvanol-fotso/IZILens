@@ -2,7 +2,7 @@
 	import { X } from '@lucide/svelte';
 	import { page } from '$app/state';
 	import { focusTrap } from '$lib/actions/focusTrap';
-	import { adminNav, appNav, type NavItem } from '$lib/config/navigation';
+	import { adminNav, appNav, isLocked, type NavItem } from '$lib/config/navigation';
 	import { moduleEnabled } from '$lib/config/modules';
 	import { can } from '$lib/config/permissions';
 	import { getI18n } from '$lib/i18n/index.svelte';
@@ -11,7 +11,8 @@
 	import { Badge, Logo } from '$lib/components/shared';
 
 	let { user }: { user: SessionUser } = $props();
-	const { t } = getI18n();
+	const i18n = getI18n();
+	const { t } = i18n;
 	const path = $derived(page.url.pathname);
 
 	const visible = (item: NavItem) => (!item.permission || can(user.role, item.permission)) && (!item.module || moduleEnabled(user, item.module));
@@ -26,27 +27,37 @@
 
 {#snippet link(item: NavItem)}
 	{@const Icon = item.icon}
-	<a href={item.href} class:active={isActive(item)} aria-current={isActive(item) ? 'page' : undefined}>
-		<Icon size={19} />
-		<span>{t(`app.nav.${item.key}`)}</span>
-		{#if item.soon}<Badge tone="neutral">{t('app.soonBadge')}</Badge>{/if}
-	</a>
+	{@const label = item.labels ? item.labels[i18n.locale === 'en' ? 'en' : 'fr'] : t(`app.nav.${item.key}`)}
+	{#if isLocked(item)}
+		<!-- Fonctionnalité développée mais verrouillée (lib/config/features.ts) : aucun lien, clic bloqué. -->
+		<span class="item locked" aria-disabled="true" title={t('app.soonBadge')}>
+			<Icon size={19} />
+			<span>{label}</span>
+			<Badge tone="neutral">{t('app.soonBadge')}</Badge>
+		</span>
+	{:else}
+		<a href={item.href} class:active={isActive(item)} aria-current={isActive(item) ? 'page' : undefined}>
+			<Icon size={19} />
+			<span>{label}</span>
+		</a>
+	{/if}
 {/snippet}
 
 {#snippet content()}
 	<div class="head"><Logo tone="light" size={36} byline={false} href="/app" /></div>
 	<nav aria-label="App">
-		{#each groups as g (g.key)}
-			<div class="group">
-				<h3>{t(`app.groups.${g.key}`)}</h3>
-				{#each g.items as item (item.href)}{@render link(item)}{/each}
-			</div>
-		{/each}
 		{#if user.role === 'super_admin'}
-			<div class="group admin">
-				<h3>{t('app.groups.admin')}</h3>
+			<!-- Équipe Kafintech : une seule liste, sans sections client. -->
+			<div class="group">
 				{#each adminNav as item (item.href)}{@render link(item)}{/each}
 			</div>
+		{:else}
+			{#each groups as g (g.key)}
+				<div class="group">
+					<h3>{t(`app.groups.${g.key}`)}</h3>
+					{#each g.items as item (item.href)}{@render link(item)}{/each}
+				</div>
+			{/each}
 		{/if}
 	</nav>
 	<div class="org">
@@ -70,9 +81,10 @@
 	nav { flex: 1; overflow-y: auto; padding: 0.25rem 0.8rem 1rem; display: grid; gap: 1.1rem; align-content: start; }
 	.group { display: grid; gap: 0.15rem; }
 	h3 { font-size: 0.72rem; font-weight: 700; color: #6f89ab; padding: 0 0.7rem; margin-bottom: 0.3rem; }
-	a { display: flex; align-items: center; gap: 0.7rem; padding: 0.62rem 0.75rem; border-radius: var(--radius-sm); font-size: var(--fs-sm); font-weight: 600; color: #c2d3ea; span { flex: 1; } :global(.badge) { background: rgb(255 255 255 / 0.1); color: #9db4d1; font-size: 0.66rem; padding: 0.1rem 0.45rem; }
+	a, .item { display: flex; align-items: center; gap: 0.7rem; padding: 0.62rem 0.75rem; border-radius: var(--radius-sm); font-size: var(--fs-sm); font-weight: 600; color: #c2d3ea; span { flex: 1; } :global(.badge) { background: rgb(255 255 255 / 0.1); color: #9db4d1; font-size: 0.66rem; padding: 0.1rem 0.45rem; }
 		&:hover { background: rgb(255 255 255 / 0.07); color: #fff; text-decoration: none; }
 		&.active { background: linear-gradient(90deg, rgb(34 199 242 / 0.2), rgb(34 199 242 / 0.04)); color: #fff; box-shadow: inset 3px 0 0 var(--brand-cyan); :global(svg) { color: var(--brand-cyan); } } }
+	.locked { opacity: 0.55; cursor: not-allowed; user-select: none; &:hover { background: none; color: #c2d3ea; } }
 	.admin { padding-top: 0.9rem; border-top: 1px dashed rgb(255 255 255 / 0.12); h3 { color: var(--accent-orange); } }
 	.org { padding: 0.9rem 1.3rem; border-top: 1px solid rgb(255 255 255 / 0.07); font-size: var(--fs-xs); font-weight: 700; color: #8aa4c4; }
 	.scrim { position: fixed; inset: 0; background: var(--scrim); z-index: var(--z-drawer); }

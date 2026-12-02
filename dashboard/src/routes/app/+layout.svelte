@@ -3,7 +3,7 @@
 	import { Sidebar, Topbar } from '$lib/components/layout';
 	import { getI18n } from '$lib/i18n/index.svelte';
 
-	let { data, children }: { data: { user: import('$lib/types').SessionUser }; children: Snippet } = $props();
+	let { data, children }: { data: { user: import('$lib/types').SessionUser; pending?: number }; children: Snippet } = $props();
 	const { t } = getI18n();
 </script>
 
@@ -12,7 +12,7 @@
 <div class="app">
 	<Sidebar user={data.user} />
 	<div class="col">
-		<Topbar user={data.user} />
+		<Topbar user={data.user} pending={data.pending ?? 0} />
 		<main id="main">{@render children()}</main>
 	</div>
 </div>
