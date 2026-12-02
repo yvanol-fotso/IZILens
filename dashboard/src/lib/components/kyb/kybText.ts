@@ -10,8 +10,8 @@ const fr = {
 	all: 'Tous les statuts',
 	empty: 'Aucun dossier KYB pour le moment.',
 	cols: { company: 'Entreprise', number: 'N° d’immatriculation', country: 'Pays', status: 'Statut', risk: 'Risque', docs: 'Docs', created: 'Créé' },
-	stats: { total: 'Dossiers', manual_review: 'À revoir', action_required: 'Action requise', approved: 'Validés', rejected: 'Refusés' },
-	st: { processing: 'Analyse en cours', manual_review: 'À revoir', action_required: 'Action requise', approved: 'Validé', rejected: 'Refusé' } as Record<string, string>,
+	stats: { total: 'Dossiers', manual_review: 'En vérification', action_required: 'Complément demandé', approved: 'Validés', rejected: 'Refusés' },
+	st: { processing: 'Analyse en cours', manual_review: 'En cours de vérification', action_required: 'Complément demandé', approved: 'Validé', rejected: 'Refusé' } as Record<string, string>,
 	risk: { low: 'Faible', medium: 'Moyen', high: 'Élevé' } as Record<string, string>,
 	company: 'Entreprise',
 	fields: {
@@ -74,6 +74,7 @@ const fr = {
 	reasonRequired: 'Indiquez le motif du refus.',
 	decided: 'Décision enregistrée',
 	decidedOn: 'Décidé le',
+	reviewing: 'Votre dossier est vérifié par l’équipe Kafintech. Le statut sera mis à jour ici dès le traitement.',
 	addDocs: 'Compléter le dossier',
 	addDocsBtn: 'Ajouter et relancer l’analyse',
 	missing: 'Document manquant',
@@ -100,8 +101,8 @@ const en: typeof fr = {
 	all: 'All statuses',
 	empty: 'No KYB case yet.',
 	cols: { company: 'Company', number: 'Registration no.', country: 'Country', status: 'Status', risk: 'Risk', docs: 'Docs', created: 'Created' },
-	stats: { total: 'Cases', manual_review: 'To review', action_required: 'Action required', approved: 'Approved', rejected: 'Rejected' },
-	st: { processing: 'Analyzing', manual_review: 'To review', action_required: 'Action required', approved: 'Approved', rejected: 'Rejected' },
+	stats: { total: 'Cases', manual_review: 'Under review', action_required: 'Information requested', approved: 'Approved', rejected: 'Rejected' },
+	st: { processing: 'Analyzing', manual_review: 'Under review', action_required: 'Information requested', approved: 'Approved', rejected: 'Rejected' },
 	risk: { low: 'Low', medium: 'Medium', high: 'High' },
 	company: 'Company',
 	fields: {
@@ -164,6 +165,7 @@ const en: typeof fr = {
 	reasonRequired: 'Give the reason for rejection.',
 	decided: 'Decision recorded',
 	decidedOn: 'Decided on',
+	reviewing: 'Your file is verified by the Kafintech team. The status will update here once processed.',
 	addDocs: 'Complete the case',
 	addDocsBtn: 'Add and re-run analysis',
 	missing: 'Missing document',
@@ -178,7 +180,17 @@ const en: typeof fr = {
 	}
 };
 
-export const kybText = (locale: string) => (locale === 'en' ? en : fr);
+/** `staff` : libellés de l'équipe Kafintech (« À traiter ») ; le client voit « En cours de vérification ». */
+export const kybText = (locale: string, staff = false) => {
+	const base = locale === 'en' ? en : fr;
+	if (!staff) return base;
+	const e = locale === 'en';
+	return {
+		...base,
+		st: { ...base.st, manual_review: e ? 'To review' : 'À traiter', action_required: e ? 'Awaiting client' : 'En attente du client' },
+		stats: { ...base.stats, manual_review: e ? 'To review' : 'À traiter', action_required: e ? 'Awaiting client' : 'En attente du client' }
+	};
+};
 export const DOC_TYPES = [
 	'registration_certificate',
 	'articles_of_association',

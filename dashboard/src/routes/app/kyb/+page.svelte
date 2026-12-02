@@ -58,7 +58,7 @@
 		<div class="scroll">
 			<table>
 				<thead>
-					<tr><th>{tx.cols.company}</th><th>{tx.cols.number}</th><th>{tx.cols.country}</th><th>{tx.cols.status}</th><th>{tx.cols.risk}</th><th class="r">{tx.cols.docs}</th><th>{tx.cols.created}</th></tr>
+					<tr><th>{tx.cols.company}</th><th>{tx.cols.number}</th><th>{tx.cols.country}</th><th>{tx.cols.status}</th><th class="r">{tx.cols.docs}</th><th>{tx.cols.created}</th></tr>
 				</thead>
 				<tbody>
 					{#each data.items as row (row.id)}
@@ -67,7 +67,6 @@
 							<td class="mono">{row.registration_number}</td>
 							<td>{row.country_code}</td>
 							<td><span class="pill {tone(row.status)}">{tx.st[row.status] ?? row.status}</span></td>
-							<td>{#if row.risk_level}<span class="pill {row.risk_level === 'high' ? 'ko' : row.risk_level === 'medium' ? 'warn' : 'ok'}">{tx.risk[row.risk_level]}</span>{:else}—{/if}</td>
 							<td class="r">{row.documents_count}</td>
 							<td>{date(row.created_at)}</td>
 						</tr>

@@ -48,7 +48,6 @@
 	</div>
 	<div class="badges">
 		<span class="pill {tone(c.status)}">{tx.st[c.status] ?? c.status}</span>
-		{#if c.risk_level}<span class="pill {c.risk_level === 'high' ? 'ko' : c.risk_level === 'medium' ? 'warn' : 'ok'}">{tx.cols.risk} : {tx.risk[c.risk_level]}{#if c.risk_score != null} ({c.risk_score}){/if}</span>{/if}
 	</div>
 </header>
 
@@ -148,7 +147,9 @@
 				<p class="muted hint">{tx.decidedOn} {dt(c.decided_at)}</p>
 				{#if c.decision_reason}<blockquote>{c.decision_reason}</blockquote>{/if}
 			{:else}
-				<p class="muted hint">{tx.st[c.status]}</p>
+				<p><span class="pill {tone(c.status)}">{tx.st[c.status]}</span></p>
+				<p class="muted hint">{tx.reviewing}</p>
+				{#if c.decision_reason}<blockquote>{c.decision_reason}</blockquote>{/if}
 			{/if}
 		</section>
 
