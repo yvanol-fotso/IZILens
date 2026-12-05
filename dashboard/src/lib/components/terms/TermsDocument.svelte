@@ -4,4 +4,4 @@
 	let { doc }: { doc: LegalDoc } = $props();
 </script>
 
-<LegalDocument {doc} />
+<LegalDocument {doc} photo="business" gallery={['airport', 'scanId', 'night', 'faceScan', 'payment', 'verify']} />

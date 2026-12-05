@@ -3,7 +3,7 @@
 	import { reveal } from '$lib/actions/reveal';
 	import { getI18n } from '$lib/i18n/index.svelte';
 	import { BulletList } from '$lib/components/shared';
-	import Img from '$lib/components/shared/Img.svelte';
+	import { Photo } from '$lib/components/marketing';
 	const { t, list } = getI18n();
 </script>
 
@@ -15,7 +15,7 @@
 			<p class="lead">{t('home.security.lead')}</p>
 			<p>{t('home.security.text')}</p>
 			<div class="media">
-				<Img src="/marketing/home/team-review" alt={t('home.images.team')} ratio="16/10" />
+				<Photo id="fingerprint" ratio="16/10" fx="zoom" alt={t('home.images.team')} />
 			</div>
 		</div>
 		<div class="list" use:reveal={{ delay: 100 }}>

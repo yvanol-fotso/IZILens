@@ -4,6 +4,7 @@
 	import { InternationalBand, ModuleComposer, SectorsGrid, TechBand, WhyModules } from '$lib/components/solutions';
 	import { BulletList, Button, CtaBand, PageHero } from '$lib/components/shared';
 	import { quoteHref } from '$lib/config/services';
+	import { Photo, PhotoBanner, PhotoMarquee, PhotoStrip } from '$lib/components/marketing';
 	const { t, list } = getI18n();
 </script>
 
@@ -11,6 +12,9 @@
 
 <PageHero kicker={t('sol.hero.kicker')} title={t('sol.hero.title')}>
 	<p>{t('sol.hero.text1')}</p><p>{t('sol.hero.text2')}</p>
+	{#snippet media()}
+		<Photo id="business" ratio="8/7" fx="zoom" loading="eager" />
+	{/snippet}
 	{#snippet actions()}
 		<Button href="#sectors" size="lg">{t('sol.hero.primary')}</Button>
 		<Button href={demoHref} size="lg" variant="outline" class="ghost-light">{t('sol.hero.secondary')}</Button>
@@ -24,11 +28,14 @@
 	</div>
 </section>
 
+<PhotoStrip ids={['payment', 'verify', 'passport']} />
 <SectorsGrid />
+<PhotoBanner id="faceScan" scan />
 <ModuleComposer />
 <InternationalBand />
 <TechBand title={t('sol.tech.title')} text={t('sol.tech.text')} intro={t('sol.tech.intro')} items={list('sol.tech.list')} note={t('sol.tech.note')} primary={t('sol.tech.primary')} secondary={t('sol.tech.secondary')} />
 <WhyModules />
+<PhotoMarquee ids={['fingerprint', 'developer', 'scanId', 'night', 'flow']} />
 
 <CtaBand title={t('sol.final.title')}>
 	<p>{t('sol.final.text')}</p>

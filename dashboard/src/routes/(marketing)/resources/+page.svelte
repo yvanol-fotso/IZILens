@@ -3,7 +3,7 @@
 	import { getI18n } from '$lib/i18n/index.svelte';
 	import { ResourceCenter } from '$lib/components/resources';
 	import { Button, CtaBand, PageHero } from '$lib/components/shared';
-	import Img from '$lib/components/shared/Img.svelte';
+	import { Photo, PhotoMarquee, PhotoStrip } from '$lib/components/marketing';
 	const { t } = getI18n();
 </script>
 
@@ -12,15 +12,17 @@
 <PageHero title={t('res.hero.title')}>
 	<p>{t('res.hero.subtitle')}</p>
 	{#snippet media()}
-		<Img src="/marketing/resources/hero" alt={t('res.images.hero')} ratio="8/7" loading="eager" />
+		<Photo id="verify" ratio="8/7" fx="zoom" loading="eager" alt={t('res.images.hero')} />
 	{/snippet}
 </PageHero>
+<PhotoMarquee ids={['payment', 'fingerprint', 'airport', 'scanId', 'passport', 'night']} />
 <ResourceCenter />
+<PhotoStrip ids={['flow', 'faceScan', 'business']} />
 
 <section class="dev">
 	<div class="container">
 		<div class="box">
-			<div class="thumb"><Img src="/marketing/resources/developers" alt={t('res.images.developers')} ratio="4/3" /></div>
+			<div class="thumb"><Photo id="developer" ratio="4/3" alt={t('res.images.developers')} /></div>
 			<div class="txt"><h2>{t('res.dev.title')}</h2><p>{t('res.dev.text')}</p></div>
 			<Button href="/developers" variant="brand">{t('res.dev.primary')}</Button>
 		</div>

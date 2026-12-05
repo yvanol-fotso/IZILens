@@ -55,6 +55,7 @@ const pages: PagesDict = {
 		monitoring: 'Monitoring & Tracking — Verification oversight'
 	},
 	home: {
+		images: { presentation: "A professional using IZI LENS from her phone", services: "IZI LENS verification modules", how: "The four-step verification journey", kyb: "Business verification: two professionals with a tablet", api: "IZI LENS API call example", team: "Secure biometric authentication" },
 		hero: {
 			title: 'Verify identities. Strengthen digital trust.',
 			text1: 'IZI LENS is an international identity and business verification platform designed to help organizations secure their digital interactions.',
@@ -330,6 +331,7 @@ const pages: PagesDict = {
 		support: { title: 'Need support?', text: 'Do you have a specific integration project? Our team can talk with your developers to understand your technical needs and identify the right integration approach.', primary: 'Request developer access', secondary: 'Contact our technical team' }
 	},
 	res: {
+		images: { hero: "A customer completes her identity check on her phone", developers: "A developer integrating the IZI LENS API", faq: "An adviser supports a customer with a tablet" },
 		hero: { title: 'Explore the IZI LENS Resource Center', subtitle: 'Insights, guides and resources to help you build secure digital experiences and strengthen trust.' },
 		searchLabel: 'Search resources', searchPlaceholder: 'Search a question, a guide, a topic…',
 		rubriques: {
@@ -415,7 +417,9 @@ const pages: PagesDict = {
 			ctaTitle: 'Ready to secure your verifications?',
 			ctaText: 'Create your account in 2 minutes and test the platform today.'
 		}
-	}
+	},
+	photos: { alt: { payment: "Mobile payment: a person holds a phone and a bank card", fingerprint: "Fingerprint biometric authentication on a touch screen", airport: "A traveller verifies their identity from their phone in an airport", developer: "A developer integrates identity verification from a laptop", night: "A business leader checks her phone facing the city at night", business: "Two professionals review a file on a tablet", faceScan: "Facial analysis of a face for biometric verification", verify: "Successful identity check: authentic document, matching face, liveness detected", flow: "Four-step journey: collection, analysis, review, result", scanId: "A customer photographs their ID document with their phone", passport: "Successful passport verification from a smartphone" } }
 };
+
 
 export default pages;

@@ -53,6 +53,7 @@ const pages = {
 		monitoring: 'Monitoring & Suivi — Supervision des vérifications'
 	},
 	home: {
+		images: { presentation: "Une professionnelle utilise IZI LENS depuis son téléphone", services: "Modules de vérification IZI LENS", how: "Le parcours de vérification en quatre étapes", kyb: "Vérification d'entreprise : deux professionnels face à une tablette", api: "Exemple d'appel API IZI LENS", team: "Authentification biométrique sécurisée" },
 		hero: {
 			title: 'Vérifiez les identités. Renforcez la confiance numérique.',
 			text1: "IZI LENS est une plateforme internationale de vérification d'identité et d'entreprise conçue pour accompagner les organisations dans la sécurisation de leurs interactions numériques.",
@@ -328,6 +329,7 @@ const pages = {
 		support: { title: 'Besoin d’accompagnement ?', text: "Vous avez un projet d'intégration spécifique ? Notre équipe peut échanger avec vos développeurs afin de comprendre vos besoins techniques et identifier l'approche d'intégration adaptée.", primary: 'Demander un accès développeur', secondary: 'Contacter notre équipe technique' }
 	},
 	res: {
+		images: { hero: "Une cliente termine sa vérification d'identité sur son téléphone", developers: "Un développeur intègre l'API IZI LENS", faq: "Un conseiller accompagne un client avec une tablette" },
 		hero: { title: 'Explorez le centre de ressources IZI LENS', subtitle: 'Analyses, guides et ressources pour vous aider à bâtir des expériences numériques sûres et à renforcer la confiance.' },
 		searchLabel: 'Rechercher dans les ressources', searchPlaceholder: 'Rechercher une question, un guide, un sujet…',
 		rubriques: {
@@ -406,7 +408,8 @@ const pages = {
 			ctaTitle: 'Prêt à sécuriser vos vérifications ?',
 			ctaText: 'Créez votre compte en 2 minutes et testez la plateforme dès aujourd\'hui.'
 		}
-	}
+	},
+	photos: { alt: { payment: "Paiement mobile : une personne tient un téléphone et une carte bancaire", fingerprint: "Authentification biométrique par empreinte digitale sur un écran tactile", airport: "Un voyageur vérifie son identité depuis son téléphone dans un aéroport", developer: "Un développeur intègre la vérification d'identité depuis son ordinateur portable", night: "Une cheffe d'entreprise consulte son téléphone face à la ville, de nuit", business: "Deux professionnels examinent un dossier sur une tablette", faceScan: "Analyse faciale d'un visage pour la vérification biométrique", verify: "Vérification d'identité réussie : document authentique, visage concordant, vivacité détectée", flow: "Parcours en quatre étapes : collecte, analyse, revue, résultat", scanId: "Un client photographie sa pièce d'identité avec son téléphone", passport: "Vérification d'un passeport réussie depuis un smartphone" } }
 };
 
 

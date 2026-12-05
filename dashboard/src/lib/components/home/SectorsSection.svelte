@@ -3,7 +3,7 @@
 	import { reveal } from '$lib/actions/reveal';
 	import { getI18n } from '$lib/i18n/index.svelte';
 	import { Button, SectionHeader } from '$lib/components/shared';
-	import Img from '$lib/components/shared/Img.svelte';
+	import { Photo } from '$lib/components/marketing';
 
 	const { t } = getI18n();
 	const sectors = [
@@ -17,7 +17,7 @@
 		<SectionHeader title={t('home.sectors.title')}><p>{t('home.sectors.text')}</p></SectionHeader>
 		<div class="layout">
 			<div class="media" use:reveal>
-				<Img src="/marketing/home/business-kyb" alt={t('home.images.kyb')} ratio="8/7" />
+				<Photo id="business" ratio="8/7" fx="zoom" alt={t('home.images.kyb')} />
 			</div>
 			<ul>
 				{#each sectors as s, i (s.k)}

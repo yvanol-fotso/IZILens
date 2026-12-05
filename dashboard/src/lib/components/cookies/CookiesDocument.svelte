@@ -9,7 +9,7 @@
 	const { t } = getI18n();
 </script>
 
-<LegalDocument {doc}>
+<LegalDocument {doc} photo="developer" gallery={['night', 'passport', 'fingerprint', 'flow', 'airport', 'scanId']}>
 	{#snippet extra()}
 		<Button variant="brand" onclick={openConsentCentre}>
 			{#snippet icon()}<Cookie size={18} />{/snippet}

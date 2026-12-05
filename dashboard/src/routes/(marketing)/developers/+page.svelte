@@ -2,6 +2,7 @@
 	import { getI18n } from '$lib/i18n/index.svelte';
 	import { AccessProcess, ApiCards, EnvironmentsBand, TechSections } from '$lib/components/developers';
 	import { BulletList, Button, CtaBand, PageHero } from '$lib/components/shared';
+	import { Photo, PhotoBanner, PhotoMarquee, PhotoStrip } from '$lib/components/marketing';
 	const { t, list } = getI18n();
 </script>
 
@@ -9,6 +10,9 @@
 
 <PageHero kicker={t('dev.hero.kicker')} title={t('dev.hero.title')}>
 	<p>{t('dev.hero.text1')}</p><p>{t('dev.hero.text2')}</p>
+	{#snippet media()}
+		<Photo id="developer" ratio="8/7" fx="zoom" loading="eager" />
+	{/snippet}
 	{#snippet actions()}
 		<Button href="/contact?type=developer#form" size="lg">{t('dev.hero.primary')}</Button>
 		<Button href="/login" size="lg" variant="outline" class="ghost-light">{t('dev.hero.secondary')}</Button>
@@ -22,9 +26,12 @@
 	</div>
 </section>
 
+<PhotoStrip ids={['verify', 'scanId', 'payment']} />
 <ApiCards />
 <TechSections />
+<PhotoBanner id="faceScan" scan />
 <AccessProcess />
+<PhotoMarquee ids={['flow', 'night', 'fingerprint', 'passport', 'airport']} />
 <EnvironmentsBand />
 
 <CtaBand title={t('dev.support.title')}>
