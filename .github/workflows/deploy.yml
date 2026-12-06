@@ -1,0 +1,47 @@
+name: Deploy (main → VPS)
+
+# Backend + dashboard sont construits et lancés en Docker sur le VPS.
+on:
+  push:
+    branches: [main]
+    paths:
+      - "backend/**"
+      - "dashboard/**"
+      - "infrastructure/deployment/production/**"
+      - ".github/workflows/**"
+  workflow_dispatch:
+
+concurrency:
+  group: deploy-production
+  cancel-in-progress: false
+
+permissions:
+  contents: read
+
+jobs:
+  ci:
+    uses: ./.github/workflows/ci.yml
+
+  deploy:
+    name: deploy
+    needs: ci
+    runs-on: ubuntu-latest
+    timeout-minutes: 45
+    environment: izilens-production
+    steps:
+      - name: Préparer SSH
+        env:
+          SSH_KEY: ${{ secrets.VPS_SSH_KEY }}
+          KNOWN_HOSTS: ${{ secrets.VPS_KNOWN_HOSTS }}
+        run: |
+          install -m 700 -d ~/.ssh
+          printf '%s\n' "$SSH_KEY" > ~/.ssh/id_ed25519
+          chmod 600 ~/.ssh/id_ed25519
+          printf '%s\n' "$KNOWN_HOSTS" > ~/.ssh/known_hosts
+
+      - name: Déployer sur le VPS
+        env:
+          SSH_TARGET: ${{ secrets.VPS_USER }}@${{ secrets.VPS_HOST }}
+        run: |
+          ssh -o BatchMode=yes -o ServerAliveInterval=30 -o ServerAliveCountMax=40 "$SSH_TARGET" \
+            "set -e; cd /opt/izilens && git fetch --prune origin && git reset --hard ${GITHUB_SHA} && bash infrastructure/deployment/production/deploy.sh"

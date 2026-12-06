@@ -1,0 +1,72 @@
+name: izilens
+
+services:
+  postgres:
+    image: postgres:16-alpine
+    container_name: izilens-postgres
+    restart: unless-stopped
+    env_file: /etc/izilens/postgres.env
+    volumes:
+      - pgdata:/var/lib/postgresql/data
+    networks: [internal]
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U $$POSTGRES_USER -d $$POSTGRES_DB"]
+      interval: 5s
+      timeout: 3s
+      retries: 20
+
+  backend:
+    image: izilens-backend:${IZILENS_TAG:-latest}
+    container_name: izilens-backend
+    build:
+      context: ../../..
+      dockerfile: infrastructure/deployment/production/Dockerfile.backend
+    restart: unless-stopped
+    env_file: /etc/izilens/backend.env
+    depends_on:
+      postgres:
+        condition: service_healthy
+    ports:
+      - "127.0.0.1:18000:8000"
+    volumes:
+      - /var/lib/izilens/storage:/var/lib/izilens/storage
+      - /var/lib/izilens/models:/var/lib/izilens/models
+      - paddle_cache:/home/izilens/.paddlex
+    networks: [internal]
+
+  # Remplace l'ancien timer systemd : exécute scripts/maintenance.py chaque minute.
+  maintenance:
+    image: izilens-backend:${IZILENS_TAG:-latest}
+    container_name: izilens-maintenance
+    restart: unless-stopped
+    env_file: /etc/izilens/backend.env
+    depends_on:
+      postgres:
+        condition: service_healthy
+    volumes:
+      - /var/lib/izilens/storage:/var/lib/izilens/storage
+    networks: [internal]
+    healthcheck:
+      disable: true
+    command: ["sh", "-c", "while true; do python scripts/maintenance.py || true; sleep 60; done"]
+
+  dashboard:
+    image: izilens-dashboard:${IZILENS_TAG:-latest}
+    container_name: izilens-dashboard
+    build:
+      context: ../../..
+      dockerfile: infrastructure/deployment/production/Dockerfile.dashboard
+    restart: unless-stopped
+    env_file: /etc/izilens/dashboard.env
+    depends_on:
+      - backend
+    ports:
+      - "127.0.0.1:13000:3000"
+    networks: [internal]
+
+networks:
+  internal:
+
+volumes:
+  pgdata:
+  paddle_cache:

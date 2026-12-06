@@ -1,3 +1,2 @@
 # Spécification KYB
 
-À compléter.
