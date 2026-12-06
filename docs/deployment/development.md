@@ -1,6 +1,6 @@
-# Développement local (Windows, PostgreSQL dans Docker)
+# Développement PostgreSQL /  Docker
 
-PostgreSQL tourne dans Docker pour éviter toute installation locale. **La production n'utilise pas Docker** : voir `production.md`.
+Use directement PostgreSQL tourne dans Docker pour éviter toute installation locale. **La production n'utilise pas Docker** : voir `production.md`.
 
 ```powershell
 # 1. Base de données
@@ -13,7 +13,7 @@ cd backend
 pip install -r requirements.txt
 pip install -r requirements.additions.txt
 copy .env.example .env
-python scripts/generate_secrets.py     # coller les 3 lignes dans .env
+python scripts/generate_secrets.py     # put les 3 lignes dans .env
 
 # 3. Schéma et comptes de démonstration
 alembic upgrade head

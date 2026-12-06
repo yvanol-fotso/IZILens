@@ -1,3 +1,2 @@
 # Spécification KYC
 
-À compléter.

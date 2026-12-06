@@ -1,0 +1,112 @@
+name: CI
+
+# Push sur toute branche sauf main (feature/*, dev…) et pull request vers main.
+# Sur main, c'est deploy.yml qui rappelle ce workflow avant de déployer.
+on:
+  push:
+    branches-ignore: [main]
+  pull_request:
+    branches: [main]
+  workflow_call:
+
+concurrency:
+  group: ci-${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: true
+
+permissions:
+  contents: read
+
+jobs:
+  backend:
+    name: backend
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    services:
+      postgres:
+        image: postgres:16
+        env:
+          POSTGRES_USER: izilens
+          POSTGRES_PASSWORD: izilens
+          POSTGRES_DB: izilens_test
+        ports: ["5432:5432"]
+        options: >-
+          --health-cmd "pg_isready -U izilens"
+          --health-interval 5s --health-timeout 5s --health-retries 10
+    env:
+      # Adaptez si vos tests lisent d'autres variables (voir backend/tests/conftest.py).
+      ENVIRONMENT: test
+      DATABASE_URL: postgresql+psycopg://izilens:izilens@localhost:5432/izilens_test
+      TEST_DATABASE_URL: postgresql+psycopg://izilens:izilens@localhost:5432/izilens_test
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+          cache: pip
+          cache-dependency-path: backend/requirements*.txt
+      - name: Installer les dépendances
+        working-directory: backend
+        run: |
+          python -m pip install --upgrade pip
+          if [ -f requirements.lock.txt ]; then
+            pip install -r requirements.lock.txt
+          else
+            pip install -r requirements.txt
+          fi
+          if [ -f requirements.additions.txt ]; then pip install -r requirements.additions.txt; fi
+          pip install pytest
+      - name: Vérification de syntaxe
+        run: python -m compileall -q backend/app
+      - name: Tests
+        run: |
+          if [ -d backend/tests/unit ]; then
+            cd backend && python -m pytest -q tests/unit
+          elif [ -d tests ]; then
+            PYTHONPATH=backend python -m pytest -q tests
+          else
+            echo "Aucun dossier de tests trouvé"
+          fi
+
+  frontend:
+    name: frontend
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    defaults:
+      run:
+        working-directory: dashboard
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+          cache-dependency-path: dashboard/package-lock.json
+      - run: npm ci
+      - run: npm run check --if-present
+      - run: npm run build
+
+  # Vérifie que les images Docker se construisent avant de fusionner vers main.
+  docker:
+    name: docker-build
+    if: github.event_name == 'pull_request'
+    runs-on: ubuntu-latest
+    timeout-minutes: 40
+    steps:
+      - uses: actions/checkout@v4
+      - uses: docker/setup-buildx-action@v3
+      - name: Image backend
+        uses: docker/build-push-action@v6
+        with:
+          context: .
+          file: infrastructure/deployment/production/Dockerfile.backend
+          push: false
+          cache-from: type=gha,scope=backend
+          cache-to: type=gha,scope=backend,mode=max
+      - name: Image dashboard
+        uses: docker/build-push-action@v6
+        with:
+          context: .
+          file: infrastructure/deployment/production/Dockerfile.dashboard
+          push: false
+          cache-from: type=gha,scope=dashboard
+          cache-to: type=gha,scope=dashboard,mode=max

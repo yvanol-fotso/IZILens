@@ -1,3 +1,2 @@
 # Spécification biométrie
 
-À compléter.
