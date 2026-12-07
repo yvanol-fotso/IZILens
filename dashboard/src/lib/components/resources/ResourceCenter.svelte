@@ -3,7 +3,7 @@
 	import { getI18n } from '$lib/i18n/index.svelte';
 	import { translate } from '$lib/i18n/translate';
 	import { Badge, Input } from '$lib/components/shared';
-	import { Photo } from '$lib/components/marketing';
+	import Img from '$lib/components/shared/Img.svelte';
 
 	const i18n = getI18n();
 	const { t, list } = i18n;
@@ -58,7 +58,7 @@
 					{:else}<p class="muted">{t('res.faq.empty')}</p>{/if}
 				</div>
 				<aside class="faq-media">
-					<Photo id="business" ratio="8/7" fx="zoom" alt={t('res.images.faq')} />
+					<Img src="/marketing/resources/faq-support" alt={t('res.images.faq')} ratio="8/7" />
 				</aside>
 			</div>
 		</section>

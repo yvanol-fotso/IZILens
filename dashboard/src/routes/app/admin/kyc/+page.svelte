@@ -37,7 +37,7 @@
 			<tbody>
 				{#each data.cases.items as c (c.id)}
 					<tr>
-						<td><a class="cell-link" href="/app/admin/kyc/{c.id}">{c.reference || c.id.slice(0, 8)}</a></td>
+						<td><a class="cell-link" href="/app/admin/kyc/{c.id}">{c.reference || c.id.slice(0, 8)}</a>{#if c.is_onboarding} <span class="golive">{en ? 'Go-live · client identity' : 'Go-live · identité du client'}</span>{/if}</td>
 						<td>{orgName(c.organization_id)}</td>
 						<td>{c.document_type}</td>
 						<td><StatusBadge status={c.status} staff /></td>
@@ -53,6 +53,7 @@
 </Card>
 
 <style lang="scss">
+	.golive { font-size: var(--fs-xs); font-weight: 700; color: var(--primary); background: var(--primary-soft); padding: 0.1rem 0.5rem; border-radius: var(--radius-pill); white-space: nowrap; }
 	.tabs { display: flex; gap: 0.4rem; margin-bottom: 1rem; flex-wrap: wrap; a { padding: 0.45rem 0.9rem; border-radius: var(--radius-pill); border: 1px solid var(--border-strong); font-size: var(--fs-sm); font-weight: 700; color: var(--fg-muted); text-decoration: none; &.on { background: var(--primary); border-color: var(--primary); color: var(--primary-fg); } } }
 	.err { color: var(--danger); background: var(--danger-bg); padding: 0.7rem 0.9rem; border-radius: var(--radius-sm); font-weight: 600; margin-bottom: 1rem; }
 </style>

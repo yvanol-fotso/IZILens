@@ -41,7 +41,7 @@ def _filtered(
 ):
     query = select(KycCase)
     if organization_id is not None:
-        query = query.where(KycCase.organization_id == organization_id)
+        query = query.where(KycCase.organization_id == organization_id, KycCase.is_onboarding.is_(False))
     if status:
         query = query.where(KycCase.status == status)
     if reference:
@@ -75,7 +75,7 @@ def list_cases(
 def status_counts(db: Session, organization_id: uuid.UUID | None) -> dict[str, int]:
     query = select(KycCase.status, func.count(KycCase.id)).group_by(KycCase.status)
     if organization_id is not None:
-        query = query.where(KycCase.organization_id == organization_id)
+        query = query.where(KycCase.organization_id == organization_id, KycCase.is_onboarding.is_(False))
     return {status.value: count for status, count in db.execute(query).all()}
 
 

@@ -1,7 +1,7 @@
 <script lang="ts">
 	import { reveal } from '$lib/actions/reveal';
 	import { getI18n } from '$lib/i18n/index.svelte';
-	import { Photo } from '$lib/components/marketing';
+	import Img from '$lib/components/shared/Img.svelte';
 	const { t } = getI18n();
 </script>
 
@@ -10,7 +10,7 @@
 		<div class="left">
 			<h2 use:reveal>{t('home.intro.title')}</h2>
 			<div class="media" use:reveal={{ delay: 120 }}>
-				<Photo id="night" ratio="8/7" fx="zoom" alt={t('home.images.presentation')} />
+				<Img src="/marketing/home/presentation" alt={t('home.images.presentation')} ratio="8/7" />
 			</div>
 		</div>
 		<div class="cols" use:reveal={{ delay: 80 }}>

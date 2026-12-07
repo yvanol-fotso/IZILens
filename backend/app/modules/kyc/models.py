@@ -107,6 +107,8 @@ class KycCase(UUIDPrimaryKeyMixin, TimestampMixin, Base):
 
     created_by: Mapped[str] = mapped_column(String(80))
     is_sandbox: Mapped[bool] = mapped_column(Boolean, default=False)
+    # Dossier d'identité du client lui-même (go-live) : validé uniquement par Kafintech, invisible dans ses listes.
+    is_onboarding: Mapped[bool] = mapped_column(Boolean, default=False, server_default="0")
     processed_at: Mapped[datetime | None] = mapped_column(DateTime(timezone=True))
     completed_at: Mapped[datetime | None] = mapped_column(DateTime(timezone=True))
     decided_by_user_id: Mapped[uuid.UUID | None] = mapped_column(Uuid, ForeignKey("users.id", ondelete="SET NULL"))

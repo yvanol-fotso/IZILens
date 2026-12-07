@@ -4,7 +4,7 @@ from typing import Any
 
 from pydantic import BaseModel, ConfigDict, EmailStr, Field, field_validator, model_validator
 
-KINDS = ("contact", "demo")
+KINDS = ("contact",)  # la demande de démo a été retirée
 REQUEST_TYPES = ("sales", "demo", "partnership", "integration", "institutional", "quote", "developer", "other")
 SERVICES = ("kyc", "kyb", "liveness", "monitoring", "api", "other")
 STATUSES = ("new", "in_review", "contacted", "qualified", "closed")

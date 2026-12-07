@@ -150,6 +150,9 @@ def start_session(
         raise Conflict("Le document est encore en cours d'analyse, réessayez dans quelques secondes", code="CASE_PROCESSING")
     if case.status not in STARTABLE:
         raise Conflict("Le liveness n'est pas possible dans ce statut", code="INVALID_STATE")
+    from app.modules.credits import service as credits
+
+    credits.consume(db, principal, "liveness", case=case)
     settings = get_settings()
     for previous in getattr(case, "liveness_sessions", []):
         if previous.status == "pending":
@@ -592,6 +595,9 @@ def analyze_videos(db: Session, principal: Principal, case: KycCase, uploads: li
     uploads = [u for u in uploads if u is not None and u.filename]
     if not uploads:
         raise ValidationFailed("Ajoutez au moins une vidéo", code="VIDEO_REQUIRED")
+    from app.modules.credits import service as credits
+
+    credits.consume(db, principal, "liveness", case=case)
     images: list[np.ndarray] = []
     for upload in uploads[:2]:
         images += _sample_video(read_upload(upload, MAX_VIDEO_MB * 1024 * 1024))

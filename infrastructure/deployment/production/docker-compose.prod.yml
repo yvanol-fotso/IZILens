@@ -1,3 +1,12 @@
+# Production IZI LENS : PostgreSQL + API + dashboard (+ tâche de maintenance) dans Docker.
+# Lancé par deploy.sh, avec le Docker « rootless » de l'utilisateur izilenz (aucun droit root nécessaire).
+# Les fichiers /home/izilenz/izilens-config/*.env contiennent les secrets (hors git).
+#
+# SÉCURITÉ : aucun port n'est ouvert sur Internet.
+#  - postgres n'a pas de "ports:" -> joignable uniquement par les autres conteneurs ;
+#  - backend et dashboard ne sont publiés que sur 127.0.0.1 -> seul Nginx (même machine) peut les atteindre.
+#  Ne jamais écrire "18000:8000" sans "127.0.0.1:" : Docker contourne le pare-feu ufw.
+# Serveur partagé : ports hôte 18000/13000 choisis pour ne pas entrer en conflit avec une autre application.
 name: izilens
 
 services:
@@ -5,7 +14,7 @@ services:
     image: postgres:16-alpine
     container_name: izilens-postgres
     restart: unless-stopped
-    env_file: /etc/izilens/postgres.env
+    env_file: /home/izilenz/izilens-config/postgres.env
     volumes:
       - pgdata:/var/lib/postgresql/data
     networks: [internal]
@@ -22,15 +31,15 @@ services:
       context: ../../..
       dockerfile: infrastructure/deployment/production/Dockerfile.backend
     restart: unless-stopped
-    env_file: /etc/izilens/backend.env
+    env_file: /home/izilenz/izilens-config/backend.env
     depends_on:
       postgres:
         condition: service_healthy
     ports:
       - "127.0.0.1:18000:8000"
     volumes:
-      - /var/lib/izilens/storage:/var/lib/izilens/storage
-      - /var/lib/izilens/models:/var/lib/izilens/models
+      - storage:/var/lib/izilens/storage
+      - models:/var/lib/izilens/models
       - paddle_cache:/home/izilens/.paddlex
     networks: [internal]
 
@@ -39,12 +48,12 @@ services:
     image: izilens-backend:${IZILENS_TAG:-latest}
     container_name: izilens-maintenance
     restart: unless-stopped
-    env_file: /etc/izilens/backend.env
+    env_file: /home/izilenz/izilens-config/backend.env
     depends_on:
       postgres:
         condition: service_healthy
     volumes:
-      - /var/lib/izilens/storage:/var/lib/izilens/storage
+      - storage:/var/lib/izilens/storage
     networks: [internal]
     healthcheck:
       disable: true
@@ -57,7 +66,7 @@ services:
       context: ../../..
       dockerfile: infrastructure/deployment/production/Dockerfile.dashboard
     restart: unless-stopped
-    env_file: /etc/izilens/dashboard.env
+    env_file: /home/izilenz/izilens-config/dashboard.env
     depends_on:
       - backend
     ports:
@@ -69,4 +78,6 @@ networks:
 
 volumes:
   pgdata:
+  storage:
+  models:
   paddle_cache:

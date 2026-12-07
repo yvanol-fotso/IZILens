@@ -1,8 +1,15 @@
+#!/usr/bin/env bash
+# Déploiement production (Docker) : build, migrations, redémarrage, health check, rollback automatique.
+# Appelé par GitHub Actions (deploy.yml) après un `git reset --hard <sha>`. Utilisable à la main : bash deploy.sh
 set -Eeuo pipefail
 
-APP_DIR="${APP_DIR:-/opt/izilens}"
+# Docker « rootless » : le démon de l'utilisateur écoute sur ce socket (utile aussi en SSH non interactif)
+SOCK="/run/user/$(id -u)/docker.sock"
+[ -S "$SOCK" ] && export DOCKER_HOST="${DOCKER_HOST:-unix://$SOCK}"
+
+APP_DIR="${APP_DIR:-$HOME/izilens}"
 COMPOSE_FILE="$APP_DIR/infrastructure/deployment/production/docker-compose.prod.yml"
-STATE_FILE="${STATE_FILE:-/var/lib/izilens/.deployed_tag}"
+STATE_FILE="${STATE_FILE:-$HOME/izilens-data/deployed_tag}"
 API_HEALTH="${API_HEALTH:-http://127.0.0.1:18000/health/ready}"
 APP_HEALTH="${APP_HEALTH:-http://127.0.0.1:13000/login}"
 HEALTH_TRIES="${HEALTH_TRIES:-100}"     # 100 x 3 s : le premier démarrage charge les modèles OCR

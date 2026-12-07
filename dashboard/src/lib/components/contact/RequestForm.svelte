@@ -15,7 +15,7 @@
 	let services = $state<string[]>(presetServices);
 	let sector = $state(v('sector', ''));
 	let volume = $state(v('volume', ''));
-	const types = ['sales', 'demo', 'partnership', 'integration', 'institutional', 'quote', 'developer', 'other'];
+	const types = ['sales', 'partnership', 'integration', 'institutional', 'quote', 'developer', 'other'];
 	const svc = ['kyc', 'kyb', 'liveness', 'monitoring', 'api', 'other'];
 	const sectors = ['banks', 'fintech', 'micro', 'insurance', 'telecom', 'ecommerce', 'platforms'];
 	const volumes = ['< 1 000', '1 000 – 10 000', '10 000 – 100 000', '> 100 000'];

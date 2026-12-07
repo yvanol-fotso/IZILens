@@ -1,5 +1,6 @@
 <script lang="ts">
 	import { enhance } from '$app/forms';
+	import { page } from '$app/state';
 	import { ImageUp, ScanFace, X } from '@lucide/svelte';
 	import { getI18n } from '$lib/i18n/index.svelte';
 	import { kycText } from './kycText';
@@ -25,7 +26,13 @@
 	const MAX = 8 * 1024 * 1024;
 
 	let documentValue = $state('');
-	let withLiveness = $state(false);
+	const q = page.url.searchParams.get('liveness');
+	let liveMode = $state<'none' | 'link' | 'video'>(q === 'link' || q === 'video' ? q : 'none');
+	const L = {
+		fr: { optional: 'facultatif', hint: 'La vérification du document suffit. Vous pouvez y ajouter une preuve de présence réelle, sans que l’un dépende de l’autre.', none: { t: 'Document seul', d: 'Recto / verso, puis validation.' }, link: { t: 'Lien / QR code', d: 'La personne se filme depuis son téléphone.' }, video: { t: 'Vidéo(s) déposée(s)', d: 'Vous importez la vidéo de la personne.' } },
+		en: { optional: 'optional', hint: 'Document verification is enough. You can add proof of presence; neither depends on the other.', none: { t: 'Document only', d: 'Front / back, then review.' }, link: { t: 'Link / QR code', d: 'The person films themselves on their phone.' }, video: { t: 'Uploaded video(s)', d: 'You upload the person’s video.' } }
+	};
+	const lx = $derived(L[i18n.locale === 'en' ? 'en' : 'fr']);
 	let sending = $state(false);
 	let localError = $state<string | null>(null);
 	let previews = $state<Record<'front' | 'back', string | null>>({ front: null, back: null });
@@ -139,14 +146,18 @@
 		{/each}
 	</div>
 
-	<label class="opt" class:off={!livenessAvailable}>
-		<input type="checkbox" name="liveness" value="1" bind:checked={withLiveness} disabled={!livenessAvailable} />
-		<span class="ic"><ScanFace size={20} /></span>
-		<span class="tx">
-			<b>{tx.withLiveness}</b>
-			<small>{livenessAvailable ? tx.withLivenessHint : tx.livenessDisabled}</small>
-		</span>
-	</label>
+	<fieldset class="live" disabled={!livenessAvailable}>
+		<legend><ScanFace size={18} />{tx.withLiveness} <em>({lx.optional})</em></legend>
+		<p class="muted">{livenessAvailable ? lx.hint : tx.livenessDisabled}</p>
+		<div class="choices">
+			{#each ['none', 'link', 'video'] as const as m (m)}
+				<label class="choice" class:on={liveMode === m}>
+					<input type="radio" name="liveness" value={m} bind:group={liveMode} />
+					<b>{lx[m].t}</b><small>{lx[m].d}</small>
+				</label>
+			{/each}
+		</div>
+	</fieldset>
 
 	{#if message}<p class="err" role="alert">{message}</p>{/if}
 
@@ -172,6 +183,12 @@
 		.chg { position: absolute; bottom: 0.6rem; right: 0.6rem; background: rgb(7 27 53 / 0.8); color: #fff; font-size: var(--fs-xs); font-weight: 700; padding: 0.25rem 0.6rem; border-radius: var(--radius-pill); }
 	}
 	.rm { justify-self: start; display: inline-flex; align-items: center; gap: 0.3rem; background: none; border: 0; color: var(--danger); font-size: var(--fs-xs); font-weight: 700; padding: 0; }
+	.live { border: 1px solid var(--border); border-radius: var(--radius); background: var(--surface-2); padding: 1rem; display: grid; gap: 0.7rem; min-width: 0;
+		legend { display: inline-flex; gap: 0.4rem; align-items: center; font-weight: 700; padding: 0 0.4rem; em { font-weight: 400; color: var(--fg-muted); font-style: normal; } }
+		.muted { font-size: var(--fs-sm); color: var(--fg-muted); }
+		.choices { display: grid; grid-template-columns: repeat(3, 1fr); gap: 0.6rem; @media (max-width: 720px) { grid-template-columns: 1fr; } }
+		.choice { display: grid; gap: 0.15rem; padding: 0.75rem; border: 1px solid var(--border-strong); border-radius: var(--radius-sm); background: var(--surface); cursor: pointer; &.on { border-color: var(--primary); outline: 2px solid var(--primary-soft); } input { position: absolute; opacity: 0; } }
+	}
 	.opt { display: flex; gap: 0.85rem; align-items: flex-start; padding: 1rem; border: 1px solid var(--border); border-radius: var(--radius); background: var(--surface-2); cursor: pointer;
 		input { margin-top: 0.3rem; width: 18px; height: 18px; accent-color: var(--primary); }
 		.ic { display: grid; place-items: center; width: 38px; height: 38px; border-radius: 10px; background: var(--primary-soft); color: var(--primary); flex-shrink: 0; }

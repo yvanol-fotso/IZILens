@@ -3,7 +3,7 @@ import { randomBytes } from 'node:crypto';
 import { BackendError, backendJson } from './backend';
 import { EP } from './endpoints';
 
-export type RequestKind = 'contact' | 'demo';
+export type RequestKind = 'contact';
 export interface ContactPayload { kind: RequestKind; locale: string; fields: Record<string, unknown> }
 
 const hits = new Map<string, number[]>();

@@ -1,10 +1,10 @@
 import type { Component } from 'svelte';
 import {
-	LayoutDashboard, FileCheck2, FilePlus2, ScanFace, Fingerprint, ShieldAlert, ChartColumn,
+	LayoutDashboard, FileCheck2, FilePlus2, ScanFace, Fingerprint, ShieldAlert, 
 	KeyRound, Users, ScrollText, Settings, Code, Building2, Megaphone, Server, UserCog, Gauge,
 	CreditCard, Building, Bell
 } from '@lucide/svelte';
-import { isSoon, type FeatureKey } from './features';
+import { isHidden, isSoon, type FeatureKey } from './features';
 import type { ModuleId, Role } from '$lib/types';
 import { can, type Permission } from './permissions';
 
@@ -26,6 +26,7 @@ export interface NavGroup {
 }
 
 export const isLocked = (item: NavItem): boolean => isSoon(item.feature);
+export const isHiddenItem = (item: NavItem): boolean => isHidden(item.feature);
 
 /** Navigation du tableau de bord client (organisation). */
 export const appNav: NavGroup[] = [
@@ -34,15 +35,13 @@ export const appNav: NavGroup[] = [
 		items: [
 			{ key: 'overview', href: '/app', icon: LayoutDashboard, exact: true, feature: 'overview' },
 			{ key: 'verifications', href: '/app/verifications', icon: FileCheck2, permission: 'cases:read', exact: true, feature: 'verifications' },
-			{ key: 'newVerification', href: '/app/verifications/new', icon: FilePlus2, permission: 'cases:create', feature: 'verifications' },
-			{ key: 'analytics', href: '/app/analytics', icon: ChartColumn, permission: 'cases:read', feature: 'analytics' }
+			{ key: 'newVerification', href: '/app/verifications/new', icon: FilePlus2, permission: 'cases:create', feature: 'verifications' }
 		]
 	},
 	{
 		key: 'modules',
 		items: [
 			{ key: 'kyb', href: '/app/kyb', icon: Building, module: 'kyb', feature: 'kyb' },
-			{ key: 'liveness', href: '/app/liveness', icon: ScanFace, module: 'liveness', feature: 'liveness' },
 			// Biométrie = empreinte digitale (distinct du liveness / détection faciale).
 			{ key: 'biometrics', href: '/app/biometrics', icon: Fingerprint, module: 'biometrics', feature: 'biometrics' },
 			{ key: 'aml', href: '/app/aml', icon: ShieldAlert, module: 'aml', feature: 'aml' }
@@ -84,7 +83,7 @@ export const adminNav: NavItem[] = [
 /** Verrouillage côté serveur : une adresse « Bientôt » ouverte directement est refusée. */
 export function lockedPath(pathname: string): boolean {
 	const all = [...appNav.flatMap((g) => g.items), ...adminNav];
-	return all.some((i) => isLocked(i) && !all.some((o) => !isLocked(o) && o.href === i.href) && (pathname === i.href || pathname.startsWith(i.href + '/')));
+	return all.some((i) => (isLocked(i) || isHiddenItem(i)) && !all.some((o) => !isLocked(o) && !isHiddenItem(o) && o.href === i.href) && (pathname === i.href || pathname.startsWith(i.href + '/')));
 }
 
 export function visibleGroups(
@@ -99,7 +98,7 @@ export function visibleGroups(
 	return groups
 		.map((g) => ({
 			...g,
-			items: g.items.filter((i) => !i.permission || can(user?.role, i.permission))
+			items: g.items.filter((i) => !isHiddenItem(i) && (!i.permission || can(user?.role, i.permission)))
 		}))
 		.filter((g) => g.items.length > 0);
 }

@@ -4,6 +4,8 @@ from app.modules.api_keys.routes import router as api_keys_router
 from app.modules.audit.routes import router as audit_router
 from app.modules.auth.routes import router as auth_router
 from app.modules.backoffice.platform import router as platform_router
+from app.modules.credits.routes import admin_router as credits_admin_router
+from app.modules.credits.routes import router as credits_router
 from app.modules.backoffice.routes import router as backoffice_router
 from app.modules.billing.routes import admin_router as billing_admin_router
 from app.modules.biometrics.liveness.routes import router as liveness_router
@@ -37,6 +39,8 @@ for module_router in (
     webhooks_router,
     backoffice_router,
     platform_router,
+    credits_router,
+    credits_admin_router,
     billing_router,
     billing_admin_router,
     cms_public_router,

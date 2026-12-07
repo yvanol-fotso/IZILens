@@ -1,6 +1,6 @@
 <script lang="ts">
 	import { SITE } from '$lib/config/site';
-	import { demoHref } from '$lib/config/services';
+	import { signupHref } from '$lib/config/services';
 	import { getI18n } from '$lib/i18n/index.svelte';
 	import { Logo, LanguageSwitcher } from '$lib/components/shared';
 	import { openConsentCentre } from '$lib/stores/consent';
@@ -43,7 +43,7 @@
 				<h3>{t('footer.columns.company')}</h3>
 				<a href="/about">{t('footer.links.about')}</a>
 				<a href="/contact">{t('footer.links.contact')}</a>
-				<a href={demoHref}>{t('footer.links.demo')}</a>
+				<a href={signupHref}>{t('footer.links.demo')}</a>
 			</div>
 			<div>
 				<h3>{t('footer.columns.legal')}</h3>

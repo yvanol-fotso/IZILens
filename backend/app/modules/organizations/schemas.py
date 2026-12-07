@@ -20,6 +20,7 @@ class OrganizationCreate(BaseModel):
     admin_email: EmailStr | None = None
     admin_full_name: str | None = Field(default=None, min_length=2, max_length=120)
     production_enabled: bool = True
+    initial_credits: int = Field(default=100, ge=0, le=1_000_000)
 
     _modules = field_validator("enabled_modules")(_check_modules)
 
@@ -45,4 +46,7 @@ class OrganizationRead(BaseModel):
     is_active: bool
     enabled_modules: list[str]
     production_enabled: bool = True
+    credits_balance: int = 0
+    live_status: str = "live"
+    plan_code: str | None = None
     created_at: datetime

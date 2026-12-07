@@ -1,0 +1,13 @@
+# À copier à la RACINE du dépôt sous le nom ".dockerignore"
+**/.git
+**/node_modules
+**/.venv
+**/__pycache__
+**/.svelte-kit
+**/build
+**/.env
+**/.env.*
+backend/tests
+backend/var
+infrastructure
+!infrastructure/deployment/docker/backend-entrypoint.sh

@@ -5,7 +5,7 @@ from sqlalchemy import select
 from sqlalchemy.orm import Session
 
 from app.common.enums import UserRole
-from app.core.exceptions import Forbidden, NotFound, Unauthorized
+from app.core.exceptions import Conflict, Forbidden, NotFound, Unauthorized
 from app.core.principal import Principal
 from app.core.security import digests_match, generate_api_key, keyed_digest, parse_api_key_prefix
 from app.core.time import as_utc, utcnow
@@ -21,9 +21,23 @@ def create_api_key(db: Session, principal: Principal, payload: ApiKeyCreate) -> 
     if principal.organization_id is None:
         raise Forbidden("Une organisation est requise", code="ORGANIZATION_REQUIRED")
     organization = db.get(Organization, principal.organization_id)
-    environment = payload.environment or ("production" if organization.production_enabled else "sandbox")
+    environment = payload.environment or "sandbox"
     if environment == "production" and not organization.production_enabled:
         raise Forbidden("L'accès Production n'est pas encore activé pour votre organisation", code="PRODUCTION_ACCESS_REQUIRED")
+    if environment == "production" and organization.live_status not in ("live",) and not organization.production_enabled:
+        raise Forbidden("Passez en Live (Facturation) pour obtenir une clé de production", code="PRODUCTION_ACCESS_REQUIRED")
+    existing = db.scalar(
+        select(ApiKey.id).where(
+            ApiKey.organization_id == organization.id,
+            ApiKey.environment == environment,
+            ApiKey.revoked_at.is_(None),
+        )
+    )
+    if existing is not None:
+        raise Conflict(
+            "Une clé active existe déjà pour cet environnement : révoquez-la pour en générer une nouvelle",
+            code="API_KEY_ALREADY_EXISTS",
+        )
     full_key, prefix, key_hash = generate_api_key(environment)
     api_key = ApiKey(
         environment=environment,

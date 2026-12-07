@@ -38,6 +38,7 @@ read_access = require_access(UserRole.ADMIN, UserRole.REVIEWER, UserRole.VIEWER,
 submit_access = require_access(UserRole.ADMIN, UserRole.REVIEWER, UserRole.INTEGRATION, module="kyc")
 review_access = require_access(UserRole.ADMIN, UserRole.REVIEWER, module="kyc")
 admin_access = require_access(UserRole.ADMIN, module="kyc")
+review_access_or_platform = require_access(UserRole.ADMIN, UserRole.REVIEWER, *PLATFORM_ROLES, module="kyc")
 PLATFORM = (UserRole.SUPER_ADMIN, UserRole.PLATFORM_COMPLIANCE)
 
 
@@ -291,7 +292,7 @@ def decide(
     case_id: uuid.UUID,
     payload: DecisionRequest,
     background_tasks: BackgroundTasks,
-    principal: Principal = Depends(require_access(*PLATFORM_ROLES, tenant=False)),
+    principal: Principal = Depends(review_access_or_platform),
     db: Session = Depends(get_db),
 ):
     case = service.decide(db, principal, service.scoped_case(db, principal, case_id), payload)

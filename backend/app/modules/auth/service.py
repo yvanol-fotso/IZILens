@@ -155,6 +155,9 @@ def ensure_organization(db: Session, user: User) -> None:
     organization = Organization(name=name, slug=_slug_for(db, None, name), is_active=True, enabled_modules=default_modules())
     db.add(organization)
     db.flush()
+    from app.modules.credits.service import start_trial
+
+    start_trial(db, organization)
     user.organization_id, user.role = organization.id, UserRole.ADMIN
     user.token_version += 1
     audit.record(
@@ -195,6 +198,9 @@ def create_account(
         )
         db.add(organization)
         db.flush()
+        from app.modules.credits.service import start_trial
+
+        start_trial(db, organization)
     user = User(
         email=email,
         full_name=full_name.strip(),

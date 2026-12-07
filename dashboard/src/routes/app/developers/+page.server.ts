@@ -1,7 +1,7 @@
 import { fail } from '@sveltejs/kit';
 import { actionError, createApi } from '$lib/server/api';
 import { backendBase, apiPrefix, backendRequest } from '$lib/server/backend';
-import { EP } from '$lib/server/endpoints';
+import { EP, EPX } from '$lib/server/endpoints';
 import type { Actions, PageServerLoad } from './$types';
 
 export const load: PageServerLoad = async (event) => {
@@ -10,7 +10,9 @@ export const load: PageServerLoad = async (event) => {
 	const hooks = await api.safe(api.get<Record<string, any>[]>(EP.webhooks.list), [] as Record<string, any>[]);
 	const open = event.url.searchParams.get('deliveries');
 	const deliveries = open ? await api.safe(api.get<Record<string, any>[]>(EP.webhooks.deliveries(open)), []) : [];
-	return { healthy: !!res?.ok, apiBase: `${backendBase()}${apiPrefix()}`, origin: event.url.origin, hooks, deliveries, open };
+	const credits = await api.safe(api.get<Record<string, any>>(EPX.credits.overview), null as Record<string, any> | null);
+	const cov = await api.safe(api.get<{ supported?: Record<string, any>[] }>('/kyc/coverage'), { supported: [] });
+	return { credits, coverage: cov?.supported ?? [], healthy: !!res?.ok, apiBase: `${backendBase()}${apiPrefix()}`, origin: event.url.origin, hooks, deliveries, open };
 };
 
 export const actions: Actions = {
