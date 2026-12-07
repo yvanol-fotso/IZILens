@@ -33,6 +33,8 @@ def ensure_platform_defaults(db: Session, *, validate_coverage: bool = False) ->
         if row is None:
             row = KycDocumentCoverage(**entry)
             db.add(row)
+        elif row.status == "testing" and entry["status"] == "supported":
+            row.status, row.validated_at = "supported", utcnow()  # ancienne valeur par défaut : on ouvre la CNI Cameroun
         if validate_coverage and row.status != "supported":
             row.status = "supported"
             row.validated_at = utcnow()

@@ -57,7 +57,7 @@ def create_request(db: Session, payload: ContactRequestIn, ip: str | None) -> Pu
     email_hash = keyed_digest("email:" + fields.email)
     limiter.check(f"public-ip:{ip}", settings.public_request_limit_per_10min, 600)
     limiter.check(f"public-email:{email_hash}", 5, 3600)
-    request_type = "demo" if payload.kind == "demo" else fields.type
+    request_type = fields.type
     team = TEAM_BY_TYPE.get(request_type, "sales")
     reference = f"IZL-{utcnow().year}-{next_value(db, f'REQ-{utcnow().year}'):06d}"
     contact = fields.model_dump(include={"full_name", "company", "email", "role", "phone", "subject", "message"})

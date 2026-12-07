@@ -10,7 +10,7 @@ L'application fonctionne même si `alembic upgrade head` n'a pas été lancé :
 
 import logging
 
-from sqlalchemy import Column, DateTime, MetaData, String, Table, inspect, select
+from sqlalchemy import Column, DateTime, MetaData, String, Table, inspect, select, text
 
 from app.core.database import get_engine, get_sessionmaker
 from app.core.time import utcnow
@@ -34,15 +34,47 @@ def _flag_applied(connection, key: str) -> bool:
 
 def _create_missing_tables() -> None:
     from app.modules.biometrics.liveness.models import LivenessSession
+    from app.modules.credits.models import CreditTransaction
     from app.modules.kyb.models import KybCase, KybDocument
 
     engine = get_engine()
     existing = set(inspect(engine).get_table_names())
     platform_flags.create(bind=engine, checkfirst=True)
-    for table in (LivenessSession.__table__, KybCase.__table__, KybDocument.__table__):
+    for table in (LivenessSession.__table__, KybCase.__table__, KybDocument.__table__, CreditTransaction.__table__):
         if table.name not in existing:
             table.create(bind=engine, checkfirst=True)
             logger.warning("Table %s créée automatiquement (pensez à `alembic upgrade head`)", table.name)
+
+
+_NEW_COLUMNS = [
+    ("organizations", "credits_balance", "INTEGER NOT NULL DEFAULT 0"),
+    ("organizations", "live_status", "VARCHAR(20) NOT NULL DEFAULT 'live'"),
+    ("organizations", "plan_code", "VARCHAR(40)"),
+    ("organizations", "onboarding_case_id", "VARCHAR(36)"),
+    ("kyc_cases", "is_onboarding", "BOOLEAN NOT NULL DEFAULT FALSE"),
+]
+LEGACY_CREDITS = 100  # organisations déjà existantes : crédits de départ, accès Live conservé
+
+
+def _ensure_columns() -> None:
+    """Ajoute les colonnes apparues depuis la dernière version (équivalent de la migration Alembic 0006)."""
+    engine = get_engine()
+    inspector = inspect(engine)
+    tables = set(inspector.get_table_names())
+    added: set[tuple[str, str]] = set()
+    for table, column, ddl in _NEW_COLUMNS:
+        if table not in tables or column in {c["name"] for c in inspector.get_columns(table)}:
+            continue
+        with engine.begin() as connection:
+            connection.execute(text(f"ALTER TABLE {table} ADD COLUMN {column} {ddl}"))
+        added.add((table, column))
+        logger.warning("Colonne %s.%s ajoutée automatiquement", table, column)
+    if ("organizations", "live_status") in added:
+        with engine.begin() as connection:
+            connection.execute(text("UPDATE organizations SET live_status = 'sandbox' WHERE production_enabled = FALSE"))
+    if ("organizations", "credits_balance") in added:
+        with engine.begin() as connection:
+            connection.execute(text(f"UPDATE organizations SET credits_balance = {LEGACY_CREDITS}"))
 
 
 def _enable_default_modules_once() -> None:
@@ -74,7 +106,7 @@ def _enable_default_modules_once() -> None:
 def run() -> None:
     from app.modules.biometrics.liveness.bootstrap import ensure_liveness_schema
 
-    for step in (_create_missing_tables, ensure_liveness_schema, _enable_default_modules_once):
+    for step in (_create_missing_tables, _ensure_columns, ensure_liveness_schema, _enable_default_modules_once):
         try:
             step()
         except Exception:  # noqa: BLE001 - l'API démarre quand même ; l'erreur est dans les logs

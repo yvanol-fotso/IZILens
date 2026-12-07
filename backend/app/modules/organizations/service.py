@@ -66,6 +66,8 @@ def create_organization(db: Session, principal: Principal, payload: Organization
         slug=payload.slug,
         enabled_modules=payload.enabled_modules,
         production_enabled=payload.production_enabled,
+        credits_balance=payload.initial_credits,
+        live_status="live" if payload.production_enabled else "sandbox",
     )
     db.add(organization)
     try:

@@ -42,7 +42,7 @@ def create_contact_request(
 @admin_router.get("", response_model=Page[RequestSummary], summary="Lister les demandes publiques")
 def list_requests(
     status: str | None = Query(None, pattern=r"^(new|in_review|contacted|qualified|closed)$"),
-    kind: str | None = Query(None, pattern=r"^(contact|demo)$"),
+    kind: str | None = Query(None, pattern=r"^contact$"),
     team: str | None = Query(None, pattern=r"^(sales|partnerships)$"),
     search: str | None = Query(None, max_length=64),
     mine: bool = False,

@@ -72,6 +72,7 @@ class CaseParams:
     journey_code: str | None = None
     declared: dict[str, Any] | None = None
     consent: dict[str, Any] | None = None
+    onboarding: bool = False
 
 
 # ----------------------------------------------------------------------------- historique et transitions
@@ -108,6 +109,8 @@ def transition(
 ) -> None:
     """Applique le diagramme d'états : toute évolution de statut est validée, historisée et notifiée."""
     current = case.status
+    if case.is_onboarding and to in (CaseStatus.VERIFIED, CaseStatus.NOT_VERIFIED) and reason not in ("VERIFIED_MANUAL", "REJECTED_MANUAL"):
+        to, reason = CaseStatus.MANUAL_REVIEW, "MANUAL_REVIEW_REQUIRED"  # jamais de décision automatique sur l'identité du client
     if current == to:
         case.status_reason = reason
         return
@@ -119,7 +122,7 @@ def transition(
     if to in TERMINAL:
         case.completed_at = now
     if to == CaseStatus.MANUAL_REVIEW:
-        case.review_team = case.journey.review_team
+        case.review_team = "platform" if case.is_onboarding else case.journey.review_team
         case.assigned_to_user_id = case.assigned_at = None
         billing.record(db, case, BillingEventType.MANUAL_REVIEW)
     elif current == CaseStatus.MANUAL_REVIEW:
@@ -130,6 +133,10 @@ def transition(
         db, case, "status_changed", actor=actor, from_status=current.value, to_status=to.value, reason=reason, details=details
     )
     webhooks.enqueue(db, case, "case.status_changed", {"previous_status": current.value})
+    if case.is_onboarding and to in (CaseStatus.VERIFIED, CaseStatus.NOT_VERIFIED):
+        from app.modules.credits import service as credits
+
+        credits.sync_onboarding(db, case)
 
 
 # ----------------------------------------------------------------------------- tentatives
@@ -241,6 +248,10 @@ def create_case(
     journey = journeys.resolve_journey(db, organization_id, params.journey_code)
     _validate_reference(db, organization_id, params.reference)
     images = normalize_uploads(front, back, coverage.sides_required) if front is not None or back is not None else {}
+    if not params.onboarding:
+        from app.modules.credits import service as credits
+
+        credits.consume(db, principal, "kyc")
 
     token, token_hash = new_session_token()
     case = KycCase(
@@ -258,6 +269,8 @@ def create_case(
         expires_at=utcnow() + timedelta(hours=journey.expiry_hours),
         created_by=principal.label,
         is_sandbox=principal.sandbox,
+        is_onboarding=params.onboarding,
+        review_team="platform" if params.onboarding else "either",
     )
     case.journey = journey
     db.add(case)

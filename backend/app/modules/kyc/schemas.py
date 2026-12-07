@@ -106,6 +106,7 @@ class ScopeRead(BaseModel):
 
 class CaseSummary(BaseModel):
     id: uuid.UUID
+    is_onboarding: bool = False
     reference: str | None
     country_code: str
     document_type: str

@@ -62,14 +62,51 @@ LIVENESS_JOURNEY: dict[str, Any] = {
 }
 PLATFORM_JOURNEYS: tuple[dict[str, Any], ...] = (DEFAULT_JOURNEY, LIVENESS_JOURNEY)
 
-DEFAULT_COVERAGE: list[dict[str, Any]] = [
-    {
-        "country_code": "CM",
-        "document_type": "cni_cm",
-        "label_fr": "Carte nationale d'identité (Cameroun)",
-        "label_en": "National identity card (Cameroon)",
-        "sides_required": ["front"],
-        "status": "testing",
-        "notes": "Recto lu par PaddleOCR ; à valider sur un jeu de test représentatif avant passage en « supported ».",
-    }
-]
+# Pays prioritaires (voir PRIORITY_COUNTRIES) : carte nationale d'identité et passeport.
+# Seule la CNI du Cameroun dispose d'une extraction OCR dédiée ; pour les autres documents, l'image est enregistrée,
+# la reconnaissance automatique échoue et le dossier passe en revue manuelle (le client compare les images).
+_COUNTRIES = {
+    "CA": ("Canada", "Canada", "Carte d'identité", "ID card"),
+    "CM": ("Cameroun", "Cameroon", "Carte nationale d'identité", "National identity card"),
+    "CI": ("Côte d'Ivoire", "Côte d'Ivoire", "Carte nationale d'identité", "National identity card"),
+    "SN": ("Sénégal", "Senegal", "Carte nationale d'identité", "National identity card"),
+    "BJ": ("Bénin", "Benin", "Carte nationale d'identité", "National identity card"),
+    "TG": ("Togo", "Togo", "Carte nationale d'identité", "National identity card"),
+    "GA": ("Gabon", "Gabon", "Carte nationale d'identité", "National identity card"),
+    "CD": ("RD Congo", "DR Congo", "Carte d'électeur / d'identité", "ID / voter card"),
+    "NG": ("Nigeria", "Nigeria", "Carte nationale d'identité (NIN)", "National ID (NIN)"),
+    "GH": ("Ghana", "Ghana", "Ghana Card", "Ghana Card"),
+    "CG": ("Congo", "Congo", "Carte nationale d'identité", "National identity card"),
+    "BF": ("Burkina Faso", "Burkina Faso", "Carte nationale d'identité", "National identity card"),
+}
+
+
+def _coverage() -> list[dict[str, Any]]:
+    rows: list[dict[str, Any]] = []
+    for code, (fr, en, id_fr, id_en) in _COUNTRIES.items():
+        rows.append(
+            {
+                "country_code": code,
+                "document_type": "cni_cm" if code == "CM" else f"id_{code.lower()}",
+                "label_fr": f"{id_fr} ({fr})",
+                "label_en": f"{id_en} ({en})",
+                "sides_required": ["front"],
+                "status": "supported",
+                "notes": "Lecture OCR dédiée." if code == "CM" else "Revue manuelle : pas d'extraction OCR dédiée à ce document.",
+            }
+        )
+        rows.append(
+            {
+                "country_code": code,
+                "document_type": f"passport_{code.lower()}",
+                "label_fr": f"Passeport ({fr})",
+                "label_en": f"Passport ({en})",
+                "sides_required": ["front"],
+                "status": "supported",
+                "notes": "Revue manuelle : page d'identité à comparer au visage.",
+            }
+        )
+    return rows
+
+
+DEFAULT_COVERAGE: list[dict[str, Any]] = _coverage()

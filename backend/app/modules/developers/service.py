@@ -111,6 +111,9 @@ def decide(db: Session, principal: Principal, request_id: uuid.UUID, payload: Ac
             )
             db.add(organization)
             db.flush()
+            from app.modules.credits.service import start_trial
+
+            start_trial(db, organization)
             user.organization_id, user.role = organization.id, UserRole.ADMIN
             user.token_version += 1
             request.organization_id = organization.id

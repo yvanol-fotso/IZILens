@@ -55,6 +55,7 @@ def summarize(case: KycCase, lang: str | None = None) -> CaseSummary:
     lang = i18n.normalize_lang(lang or case.language)
     return CaseSummary(
         id=case.id,
+        is_onboarding=bool(case.is_onboarding),
         reference=case.reference,
         country_code=case.country_code,
         document_type=case.document_type,

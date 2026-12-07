@@ -135,6 +135,9 @@ def create_case(
         raise ValidationFailed("Date de création au format AAAA-MM-JJ", code="INVALID_DATE")
     if not files:
         raise ValidationFailed("Ajoutez au moins l'extrait d'immatriculation", code="DOCUMENTS_REQUIRED")
+    from app.modules.credits import service as credits
+
+    credits.consume(db, principal, "kyb")
     if reference and db.scalar(
         select(KybCase.id).where(KybCase.organization_id == principal.organization_id, KybCase.reference == reference)
     ):
@@ -403,7 +406,7 @@ def request_info(db: Session, principal: Principal, case: KybCase, message: str)
 
 def allowed_actions(case: KybCase, role: UserRole) -> list[str]:
     actions = []
-    if case.status in DECIDABLE and role in PLATFORM_ROLES:
+    if case.status in DECIDABLE and (role in PLATFORM_ROLES or role in (UserRole.ADMIN, UserRole.REVIEWER)):
         actions += ["approve", "reject", "request_info"]
     if case.status in OPEN_STATUSES and role in (UserRole.ADMIN, UserRole.REVIEWER, UserRole.INTEGRATION, *PLATFORM_ROLES):
         actions += ["add_documents", "reanalyze"]

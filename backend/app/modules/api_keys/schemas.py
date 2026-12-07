@@ -8,7 +8,7 @@ class ApiKeyCreate(BaseModel):
     name: str = Field(min_length=2, max_length=80)
     expires_in_days: int | None = Field(default=None, ge=1, le=730)
     environment: str | None = Field(
-        default=None, pattern=r"^(sandbox|production)$", description="Par défaut : Production si activée, sinon Sandbox"
+        default=None, pattern=r"^(sandbox|production)$", description="Par défaut : sandbox. Une seule clé active par environnement."
     )
 
 
