@@ -49,9 +49,10 @@ def test_declared_and_read_values_stay_separate_and_are_not_leaked_in_check_deta
 
 
 def test_missing_declared_identity_means_comparison_not_run():
+    # Sans identité déclarée, la comparaison n'est pas exécutée (le formulaire ne la demande plus,
+    # donc plus d'alerte DECLARED_IDENTITY_MISSING).
     result = analyze(declared=None)
     assert statuses(result)["declared_match"] == "not_run"
-    assert "DECLARED_IDENTITY_MISSING" in codes(result)
 
 
 def test_mismatch_and_partial_match_are_classified():
