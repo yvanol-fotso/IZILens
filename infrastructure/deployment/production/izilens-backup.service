@@ -1,10 +1,9 @@
 [Unit]
 Description=IZILens - sauvegarde PostgreSQL et fichiers chiffrés
-After=docker.service
-Requires=docker.service
 
 [Service]
 Type=oneshot
-User=izilenz
-Group=izilenz
+User=izilens
+Group=izilens
+EnvironmentFile=/etc/izilens/backend.env
 ExecStart=/opt/izilens/infrastructure/deployment/production/backup.sh

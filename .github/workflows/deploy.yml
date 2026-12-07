@@ -44,4 +44,4 @@ jobs:
           SSH_TARGET: ${{ secrets.VPS_USER }}@${{ secrets.VPS_HOST }}
         run: |
           ssh -o BatchMode=yes -o ServerAliveInterval=30 -o ServerAliveCountMax=40 "$SSH_TARGET" \
-            "set -e; cd /opt/izilens && git fetch --prune origin && git reset --hard ${GITHUB_SHA} && bash infrastructure/deployment/production/deploy.sh"
+            "set -e; cd ~/izilens && git fetch --prune origin && git reset --hard ${GITHUB_SHA} && bash infrastructure/deployment/production/deploy.sh"

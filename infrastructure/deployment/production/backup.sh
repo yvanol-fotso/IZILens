@@ -1,11 +1,14 @@
 #!/usr/bin/env bash
 # Sauvegarde quotidienne (Docker) : dump PostgreSQL + fichiers chiffrés. Conserve 14 jours.
-# Lancé par izilens-backup.timer sous l'utilisateur de déploiement (membre du groupe docker).
+# Lancé chaque nuit par cron (crontab -e de l'utilisateur izilenz), voir DEPLOY.md.
 set -euo pipefail
 
-APP_DIR="${APP_DIR:-/opt/izilens}"
+SOCK="/run/user/$(id -u)/docker.sock"
+[ -S "$SOCK" ] && export DOCKER_HOST="${DOCKER_HOST:-unix://$SOCK}"
+
+APP_DIR="${APP_DIR:-$HOME/izilens}"
 COMPOSE_FILE="$APP_DIR/infrastructure/deployment/production/docker-compose.prod.yml"
-BACKUP_DIR="${BACKUP_DIR:-/var/backups/izilens}"
+BACKUP_DIR="${BACKUP_DIR:-$HOME/izilens-backups}"
 STAMP="$(date -u +%Y%m%dT%H%M%SZ)"
 dc() { docker compose -f "$COMPOSE_FILE" "$@"; }
 

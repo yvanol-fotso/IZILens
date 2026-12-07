@@ -1,0 +1,22 @@
+# HTTPS automatique (Let's Encrypt) : il suffit que APP_DOMAIN et API_DOMAIN pointent vers ce serveur (DNS).
+{$APP_DOMAIN} {
+	request_body {
+		max_size 110MB
+	}
+	reverse_proxy dashboard:3000 {
+		transport http {
+			response_header_timeout 300s
+		}
+	}
+}
+
+{$API_DOMAIN} {
+	request_body {
+		max_size 110MB
+	}
+	reverse_proxy backend:8000 {
+		transport http {
+			response_header_timeout 300s
+		}
+	}
+}
