@@ -60,7 +60,10 @@ def test_recapture_requested_while_attempts_remain_then_review(override, reason)
 
 
 def test_declared_identity_required_before_dependent_checks():
-    outcome = run(ok(declared_match=("not_run", {"reason": "DECLARED_IDENTITY_MISSING"})))
+    # Le formulaire ne demande plus l'identité déclarée par défaut : la règle ne s'applique
+    # que si le parcours rend la comparaison obligatoire.
+    required = [*REQUIRED, "declared_match"]
+    outcome = run(ok(declared_match=("not_run", {"reason": "DECLARED_IDENTITY_MISSING"})), required=required)
     assert (outcome.status, outcome.reason) == (S.ACTION_REQUIRED, "DECLARED_IDENTITY_REQUIRED")
 
 
@@ -89,9 +92,9 @@ def test_ambiguity_goes_to_review_and_rules_can_reject(override, rule):
 def test_mandatory_biometrics_hold_the_case_then_gate_verification():
     required = [*REQUIRED, "face_match", "liveness"]
     waiting = run(ok(), required=required)
-    assert (waiting.status, waiting.reason) == (S.IN_PROGRESS, "AWAITING_FACE_MATCH")
-    both = run(ok(face_match=("passed", {})), required=required)
-    assert (both.status, both.reason) == (S.IN_PROGRESS, "AWAITING_LIVENESS")
+    assert (waiting.status, waiting.reason) == (S.IN_PROGRESS, "AWAITING_LIVENESS")  # le liveness précède la comparaison
+    both = run(ok(liveness=("passed", {})), required=required)
+    assert (both.status, both.reason) == (S.IN_PROGRESS, "AWAITING_FACE_MATCH")
     assert run(ok(face_match=("passed", {}), liveness=("passed", {})), required=required).status == S.VERIFIED
 
 
@@ -102,5 +105,7 @@ def test_liveness_failure_cannot_be_hidden_by_a_positive_face_match():
 
 
 def test_required_check_not_passed_is_never_silently_verified():
-    outcome = run(ok(declared_match=("not_run", {"reason": "READ_DATA_INCOMPLETE"})))
+    # Une vérification OBLIGATOIRE qui n'a pas abouti ne mène jamais à « verified ».
+    required = [*REQUIRED, "declared_match"]
+    outcome = run(ok(declared_match=("not_run", {"reason": "READ_DATA_INCOMPLETE"})), required=required)
     assert outcome.status == S.MANUAL_REVIEW

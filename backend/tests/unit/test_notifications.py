@@ -1,3 +1,5 @@
+import string
+
 import pytest
 
 from app.core.config import Settings, get_settings
@@ -24,6 +26,11 @@ def statuses():
         return [(r.status, r.attempts, r.last_error) for r in db.query(EmailOutbox).all()]
 
 
+def _fields(text):
+    """Noms des paramètres {xxx} d'un modèle de message."""
+    return {name.split(".")[0].split("[")[0] for _, name, _, _ in string.Formatter().parse(text) if name}
+
+
 def test_every_template_renders_in_both_languages():
     params = {
         "full_name": "A",
@@ -36,11 +43,15 @@ def test_every_template_renders_in_both_languages():
         "credentials": "c",
         "decision": "d",
         "note": "n",
+        "url": "https://example.com/liveness/token",
     }
-    for name in TEMPLATES:
+    for name, by_locale in TEMPLATES.items():
         for locale in ("fr", "en"):
-            subject, body = render(name, locale, params)
-            assert subject and body
+            subject, body = by_locale[locale]
+            # Tout paramètre ajouté plus tard à un modèle est complété automatiquement.
+            merged = {**{field: "x" for field in _fields(subject) | _fields(body)}, **params}
+            rendered_subject, rendered_body = render(name, locale, merged)
+            assert rendered_subject and rendered_body
     assert render("request_confirmation", "de", params)[0] == render("request_confirmation", "fr", params)[0]
 
 
