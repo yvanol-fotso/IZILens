@@ -1,5 +1,5 @@
 <script lang="ts">
-	import { Briefcase, Handshake, Presentation, LifeBuoy } from '@lucide/svelte';
+	import { Briefcase, Handshake, LifeBuoy } from '@lucide/svelte';
 	import { reveal } from '$lib/actions/reveal';
 	import { getI18n } from '$lib/i18n/index.svelte';
 	import { Button, SectionHeader } from '$lib/components/shared';
@@ -7,7 +7,6 @@
 	const cards = [
 		{ k: 'sales', icon: Briefcase, href: '/contact?type=sales#form', color: 'var(--brand-blue)' },
 		{ k: 'partners', icon: Handshake, href: '/contact?type=partnership#form', color: 'var(--accent-purple)' },
-		{ k: 'demo', icon: Presentation, href: '/contact?type=demo#demo', color: 'var(--accent-mint)' },
 		{ k: 'support', icon: LifeBuoy, href: '/login', color: 'var(--accent-orange)' }
 	];
 </script>

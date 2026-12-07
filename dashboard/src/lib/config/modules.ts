@@ -21,7 +21,7 @@ const def = (id: ModuleId, feature: FeatureKey, icon: Component<any>, href: stri
 export const MODULES: ModuleDef[] = [
 	def('kyc', 'verifications', FileCheck2, '/app/verifications'),
 	def('kyb', 'kyb', Building2, '/app/kyb'),
-	def('liveness', 'liveness', ScanFace, '/app/liveness'),
+	def('liveness', 'liveness', ScanFace, '/app/verifications/new'),
 	def('api', 'apiKeys', KeyRound, '/app/api-keys'),
 	def('biometrics', 'biometrics', Fingerprint, '/app/biometrics'),
 	def('aml', 'aml', ShieldAlert, '/app/aml')

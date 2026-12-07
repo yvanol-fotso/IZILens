@@ -4,8 +4,10 @@
 	import { getI18n } from '$lib/i18n/index.svelte';
 	import { can } from '$lib/config/permissions';
 	import { moduleEnabled } from '$lib/config/modules';
-	import { CaseSummary, DocumentViewer, ReviewStatusNote } from '$lib/components/verifications';
+	import { CaseSummary, DecisionPanel, DocumentViewer, ReviewStatusNote } from '$lib/components/verifications';
 	import { ExtractionPanel, LivenessPanel, kycText } from '$lib/components/kyc';
+	import { LivenessLauncher } from '$lib/components/liveness';
+	import { page } from '$app/state';
 	import { Button, PageHeader } from '$lib/components/shared';
 
 	let { data, form } = $props();
@@ -19,6 +21,10 @@
 	const livenessAllowed = $derived(moduleEnabled(data.user, 'liveness'));
 	const canStartLiveness = $derived(livenessAllowed && can(data.user.role, 'cases:create') && (kyc.allowed_actions ?? []).includes('start_liveness'));
 	const showLiveness = $derived(livenessAllowed && (kyc.biometrics_required || kyc.liveness || canStartLiveness));
+
+	const decidable = $derived(can(data.user.role, 'cases:decide') && (kyc.allowed_actions ?? []).includes('decide'));
+	const showLauncher = $derived(canStartLiveness && kyc.liveness?.status !== 'passed');
+	const lForm = $derived((form as any)?.mode ? (form as any) : null);
 
 	// Rafraîchissement automatique pendant l'analyse du document et l'attente du liveness.
 	$effect(() => {
@@ -50,10 +56,15 @@
 				caseId={kyc.id}
 			/>
 		{/if}
+		{#if showLauncher}<LivenessLauncher fixedCase={kyc.id} initialMode={page.url.searchParams.get('liveness') ?? 'link'} form={lForm} />{/if}
 		<DocumentViewer caseId={kyc.id} documents={kyc.documents} />
 	</div>
 	<aside>
-		<ReviewStatusNote status={kyc.status} reason={kyc.decision_reason ?? kyc.status_reason} />
+		{#if decidable}
+			<DecisionPanel {form} canDecide={true} pending={true} canLiveness={false} />
+		{:else}
+			<ReviewStatusNote status={kyc.status} reason={kyc.decision_reason ?? kyc.status_reason} />
+		{/if}
 	</aside>
 </div>
 

@@ -2,6 +2,7 @@
 	import { FilePlus2 } from '@lucide/svelte';
 	import { getI18n } from '$lib/i18n/index.svelte';
 	import { can } from '$lib/config/permissions';
+	import { CreditsCard } from '$lib/components/credits';
 	import { ModulesCard, RecentCases, StatsGrid } from '$lib/components/dashboard';
 	import { BarChart, Button, Card, DonutChart, PageHeader } from '$lib/components/shared';
 
@@ -28,6 +29,7 @@
 </PageHeader>
 
 <div class="page">
+	{#if data.credits}<CreditsCard credits={data.credits} />{/if}
 	<StatsGrid stats={s} />
 	<div class="two">
 		<Card title={t('dashboard.volume')}><BarChart data={s.daily} /></Card>

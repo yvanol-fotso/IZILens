@@ -1,9 +1,8 @@
 <script lang="ts">
 	import { ArrowRight, ScanFace, FileCheck2, ShieldCheck, Fingerprint } from '@lucide/svelte';
-	import { demoHref } from '$lib/config/services';
+	import { signupHref } from '$lib/config/services';
 	import { getI18n } from '$lib/i18n/index.svelte';
 	import { Button } from '$lib/components/shared';
-	import { Photo } from '$lib/components/marketing';
 	const { t } = getI18n();
 </script>
 
@@ -16,15 +15,10 @@
 			<p class="sub">{t('home.hero.text1')}</p>
 			<p class="sub">{t('home.hero.text2')}</p>
 			<div class="ctas">
-				<Button href={demoHref} size="lg">{t('home.hero.primary')}{#snippet iconAfter()}<ArrowRight size={18} />{/snippet}</Button>
+				<Button href={signupHref} size="lg">{t('home.hero.primary')}{#snippet iconAfter()}<ArrowRight size={18} />{/snippet}</Button>
 				<Button href="/services" size="lg" variant="outline" class="ghost-light">{t('home.hero.secondary')}</Button>
 			</div>
 		</div>
-		<div class="visual">
-			<div class="shots">
-				<div class="shot a"><Photo id="verify" ratio="1/1" fx="float" loading="eager" /></div>
-				<div class="shot b"><Photo id="scanId" ratio="5/4" fx="float" delay={1.4} loading="eager" /></div>
-			</div>
 		<div class="demo" aria-hidden="true">
 			<div class="doc">
 				<div class="doc-head"><span>{t('home.hero.demoTitle')}</span><em>{t('home.hero.demoScan')}</em></div>
@@ -42,7 +36,6 @@
 				<li style="--d: 3.5s" class="final"><ShieldCheck size={17} />{t('home.hero.demoRisk')}</li>
 			</ul>
 		</div>
-		</div>
 	</div>
 </section>
 
@@ -55,9 +48,6 @@
 	h1 { font-size: clamp(2.3rem, 1.5rem + 3.6vw, 4.2rem); letter-spacing: -0.04em; line-height: 1.04; max-width: 17ch; }
 	.sub { margin-top: 1.2rem; font-size: var(--fs-lg); color: #a9bfdc; max-width: 54ch; line-height: 1.65; }
 	.ctas { margin-top: 2.2rem; display: flex; gap: 0.8rem; flex-wrap: wrap; :global(.ghost-light) { color: #fff; border-color: rgb(255 255 255 / 0.3); &:hover { border-color: var(--brand-cyan) !important; color: var(--brand-cyan) !important; } } }
-	.visual { position: relative; }
-	.shots { position: absolute; inset: 0; z-index: 2; pointer-events: none; }
-	.shot { position: absolute; border: 3px solid rgb(255 255 255 / 0.9); border-radius: 20px; overflow: hidden; box-shadow: 0 30px 60px -20px rgb(0 0 0 / 0.65); --img-radius: 17px; &.a { width: 31%; right: -3%; top: -9%; } &.b { width: 34%; left: -4%; top: 38%; } }
 	.demo { display: grid; gap: 1.1rem; justify-items: center; }
 	.doc { position: relative; width: min(100%, 440px); aspect-ratio: 1.6; border-radius: 22px; background: linear-gradient(135deg, #12335f, #0b2447); border: 1px solid rgb(255 255 255 / 0.14); padding: 1.2rem 1.4rem; box-shadow: 0 40px 80px -30px rgb(0 0 0 / 0.7); transform: rotate(-2.5deg); overflow: hidden; }
 	.doc-head { display: flex; justify-content: space-between; font-size: 0.74rem; font-weight: 700; color: #9db8d9; em { font-style: normal; color: var(--brand-cyan); } }
@@ -69,6 +59,6 @@
 	.chips { display: flex; flex-wrap: wrap; gap: 0.6rem; justify-content: center; max-width: 460px; li { display: inline-flex; align-items: center; gap: 0.5rem; padding: 0.55rem 0.95rem; border-radius: var(--radius-pill); background: rgb(255 255 255 / 0.08); border: 1px solid rgb(255 255 255 / 0.14); font-size: var(--fs-sm); font-weight: 700; opacity: 0; transform: translateY(8px); animation: chip 0.5s var(--ease) var(--d) forwards; :global(svg) { color: var(--accent-mint); } &.final { background: var(--accent-mint); color: #032a1d; border-color: transparent; :global(svg) { color: #032a1d; } } } }
 	@keyframes scan { 0% { top: -64px; } 100% { top: 100%; } }
 	@keyframes chip { to { opacity: 1; transform: none; } }
-	@media (max-width: 940px) { .inner { grid-template-columns: 1fr; gap: 3rem; } .hero { padding-bottom: 4rem; } .doc { transform: none; } .shot.a { right: 0; top: -6%; width: 26%; } .shot.b { left: 0; width: 28%; } }
+	@media (max-width: 940px) { .inner { grid-template-columns: 1fr; gap: 3rem; } .hero { padding-bottom: 4rem; } .doc { transform: none; } }
 	@media (prefers-reduced-motion: reduce) { .chips li { opacity: 1; transform: none; } .scan { display: none; } }
 </style>

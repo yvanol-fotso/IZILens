@@ -115,6 +115,13 @@ export const EPX: any = {
 		mfaDisable: '/auth/mfa/disable',
 		sessions: '/auth/sessions'
 	},
+	credits: {
+		overview: '/credits/overview',
+		plans: '/credits/plans',
+		history: '/credits/history',
+		identity: '/credits/go-live/identity',
+		subscribe: '/credits/subscribe'
+	},
 	billing: {
 		invoices: '/billing/invoices',
 		payments: '/billing/payments',

@@ -4,7 +4,7 @@ import { rateLimited, submitContact, type RequestKind } from '$lib/server/contac
 import type { Actions, PageServerLoad } from './$types';
 
 const EMAIL = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
-const TYPES = ['sales', 'demo', 'partnership', 'integration', 'institutional', 'quote', 'developer', 'other'];
+const TYPES = ['sales', 'partnership', 'integration', 'institutional', 'quote', 'developer', 'other'];
 const SERVICES = ['kyc', 'kyb', 'liveness', 'monitoring', 'api', 'other'];
 
 export const load: PageServerLoad = ({ url }) => {
@@ -28,11 +28,11 @@ async function handle(kind: RequestKind, { request, getClientAddress, locals }: 
 	try { ip = getClientAddress(); } catch { /* derrière un proxy sans en-tête */ }
 	if (rateLimited(ip)) return fail(429, { ok: false, kind, message: 'contact.errors.server', values });
 
-	const body = s(kind === 'demo' ? 'project' : 'message', 4000);
+	const body = s('message', 4000);
 	const errors: Record<string, string> = {};
 	for (const k of ['full_name', 'company', 'country'] as const) if (!values[k]) errors[k] = 'contact.errors.required';
 	if (!EMAIL.test(values.email)) errors.email = 'contact.errors.email';
-	if (!body) errors[kind === 'demo' ? 'project' : 'message'] = 'contact.errors.required';
+	if (!body) errors.message = 'contact.errors.required';
 	if (kind === 'contact') {
 		if (!values.role) errors.role = 'contact.errors.required';
 		if (!values.subject) errors.subject = 'contact.errors.required';
@@ -45,7 +45,7 @@ async function handle(kind: RequestKind, { request, getClientAddress, locals }: 
 		const { reference } = await submitContact({
 			kind,
 			locale: locals.locale,
-			fields: { ...values, type: kind === 'demo' ? 'demo' : values.type, services, message: body, consent_privacy: true, consent_marketing: d.get('marketing') === 'on' }
+			fields: { ...values, type: values.type, services, message: body, consent_privacy: true, consent_marketing: d.get('marketing') === 'on' }
 		});
 		return { ok: true, kind, reference };
 	} catch (e) {
@@ -55,6 +55,5 @@ async function handle(kind: RequestKind, { request, getClientAddress, locals }: 
 }
 
 export const actions: Actions = {
-	contact: (event) => handle('contact', event),
-	demo: (event) => handle('demo', event)
+	contact: (event) => handle('contact', event)
 };

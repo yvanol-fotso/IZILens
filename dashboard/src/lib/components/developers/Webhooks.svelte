@@ -12,7 +12,7 @@
 	let busy = $state(false);
 </script>
 
-<Card title="Webhooks" description={L('Recevez un appel signé sur votre serveur à chaque nouveau dossier ou changement de statut décidé par Kafintech.', 'Get a signed call on your server for each new file or status change decided by Kafintech.')}>
+<Card title="Webhooks" description={L('Recevez un appel signé sur votre serveur à chaque nouveau dossier ou changement de statut.', 'Get a signed call on your server for each new file or status change.')}>
 	{#if form?.error}<p class="err" role="alert">{form.error}</p>{/if}
 	{#if form?.created}
 		<div class="secret" role="status">

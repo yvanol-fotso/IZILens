@@ -2,9 +2,10 @@
 	import { CreditCard, FileText, Gauge } from '@lucide/svelte';
 	import { getI18n } from '$lib/i18n/index.svelte';
 	import { formatDate } from '$lib/utils/format';
+	import { GoLive } from '$lib/components/credits';
 	import { Badge, Card, EmptyState, PageHeader } from '$lib/components/shared';
 
-	let { data } = $props();
+	let { data, form } = $props();
 	const i18n = getI18n();
 	const en = $derived(i18n.locale === 'en');
 	const L = (fr: string, e: string) => (en ? e : fr);
@@ -22,6 +23,7 @@
 <PageHeader title={L('Facturation', 'Billing')} subtitle={L('Votre abonnement, la consommation du mois en cours et vos factures.', 'Your subscription, this month’s usage and your invoices.')} />
 
 <div class="stack">
+	{#if data.credits}<GoLive credits={data.credits} plans={data.plans} documents={data.documents} form={form as any} />{/if}
 	<Card title={L('Abonnement', 'Subscription')}>
 		{#if sub}
 			<div class="row">

@@ -10,7 +10,8 @@ const pages = {
 		about: 'À propos',
 		contact: 'Contact',
 		signIn: 'Se connecter',
-		demo: 'Demander une démonstration',
+		signUp: 'Créer un compte',
+		demo: 'Créer un compte',
 		menu: 'Menu',
 		language: 'Langue',
 		theme: 'Thème',
@@ -26,7 +27,7 @@ const pages = {
 	footer: {
 		about: "IZI LENS est une plateforme technologique de vérification d'identité et d'entreprise développée par Kafintech Group.",
 		columns: { platform: 'Plateforme', developers: 'Développeurs', company: 'Entreprise', legal: 'Informations légales' },
-		links: { home: 'Accueil', services: 'Nos services', solutions: 'Solutions', pricing: 'Tarifs', developers: 'Espace développeurs', resources: 'Ressources', about: 'À propos', contact: 'Contact', demo: 'Demander une démonstration', signIn: 'Connexion client' },
+		links: { home: 'Accueil', services: 'Nos services', solutions: 'Solutions', pricing: 'Tarifs', developers: 'Espace développeurs', resources: 'Ressources', about: 'À propos', contact: 'Contact', demo: 'Créer un compte', signIn: 'Connexion client' },
 		privacy: 'Politique de confidentialité',
 		terms: "Conditions générales d'utilisation",
 		cookies: 'Politique relative aux cookies',
@@ -36,7 +37,7 @@ const pages = {
 	common: {
 		quote: 'Demander un devis',
 		customQuote: 'Obtenir un devis personnalisé',
-		demo: 'Demander une démonstration',
+		demo: 'Créer un compte',
 		learnMore: 'En savoir plus',
 		discover: 'Découvrir',
 		features: 'Fonctionnalités principales',
@@ -53,12 +54,11 @@ const pages = {
 		monitoring: 'Monitoring & Suivi — Supervision des vérifications'
 	},
 	home: {
-		images: { presentation: "Une professionnelle utilise IZI LENS depuis son téléphone", services: "Modules de vérification IZI LENS", how: "Le parcours de vérification en quatre étapes", kyb: "Vérification d'entreprise : deux professionnels face à une tablette", api: "Exemple d'appel API IZI LENS", team: "Authentification biométrique sécurisée" },
 		hero: {
 			title: 'Vérifiez les identités. Renforcez la confiance numérique.',
 			text1: "IZI LENS est une plateforme internationale de vérification d'identité et d'entreprise conçue pour accompagner les organisations dans la sécurisation de leurs interactions numériques.",
 			text2: "Grâce à une approche modulaire combinant vérification KYC, KYB, biométrie et monitoring, IZI LENS vous permet de mieux connaître vos utilisateurs, vérifier vos partenaires commerciaux et renforcer vos processus de confiance numérique.",
-			primary: 'Demander une démonstration',
+			primary: 'Créer un compte',
 			secondary: 'Découvrir nos services',
 			demoTitle: 'Dossier KYC-20418',
 			demoScan: 'Analyse en cours',
@@ -155,7 +155,7 @@ const pages = {
 			title: 'Prêt à renforcer la confiance dans vos opérations numériques ?',
 			p1: "Découvrez comment IZI LENS peut accompagner votre organisation dans ses processus de vérification d'identité et d'entreprise.",
 			p2: "Présentez-nous votre activité, vos besoins et les services qui vous intéressent. Notre équipe pourra vous proposer une démonstration adaptée à votre organisation.",
-			primary: 'Demander une démonstration',
+			primary: 'Créer un compte',
 			secondary: 'Configurer mon offre'
 		}
 	},
@@ -278,7 +278,7 @@ const pages = {
 			title: 'Des solutions de vérification adaptées à votre secteur, partout dans le monde.',
 			text1: "Chaque organisation possède ses propres exigences en matière d’identification, de vérification et de confiance numérique.",
 			text2: "IZI LENS accompagne les entreprises et institutions à l’échelle internationale avec des solutions modulaires permettant de vérifier les personnes physiques, les entreprises, de renforcer les contrôles biométriques et de superviser les processus de vérification.",
-			primary: 'Explorer nos solutions', secondary: 'Demander une démonstration'
+			primary: 'Explorer nos solutions', secondary: 'Créer un compte'
 		},
 		intro: {
 			title: 'Une plateforme. Plusieurs secteurs. Une approche internationale.',
@@ -329,7 +329,6 @@ const pages = {
 		support: { title: 'Besoin d’accompagnement ?', text: "Vous avez un projet d'intégration spécifique ? Notre équipe peut échanger avec vos développeurs afin de comprendre vos besoins techniques et identifier l'approche d'intégration adaptée.", primary: 'Demander un accès développeur', secondary: 'Contacter notre équipe technique' }
 	},
 	res: {
-		images: { hero: "Une cliente termine sa vérification d'identité sur son téléphone", developers: "Un développeur intègre l'API IZI LENS", faq: "Un conseiller accompagne un client avec une tablette" },
 		hero: { title: 'Explorez le centre de ressources IZI LENS', subtitle: 'Analyses, guides et ressources pour vous aider à bâtir des expériences numériques sûres et à renforcer la confiance.' },
 		searchLabel: 'Rechercher dans les ressources', searchPlaceholder: 'Rechercher une question, un guide, un sujet…',
 		rubriques: {
@@ -345,11 +344,11 @@ const pages = {
 			{ c: 'kyc', q: "Qu'est-ce que la vérification KYC ?", a: "Le KYC (Know Your Customer) consiste à collecter, analyser et vérifier les informations et documents d'identité d'une personne." },
 			{ c: 'kyb', q: 'Quelle différence entre KYC et KYB ?', a: "Le KYC vérifie des personnes physiques ; le KYB vérifie des entreprises, leurs documents légaux, leurs représentants et leurs bénéficiaires effectifs." },
 			{ c: 'bio', q: 'Comment fonctionne la vérification biométrique ?', a: "Elle ajoute une capture du visage, un contrôle de présence réelle et, lorsque la fonctionnalité est activée, une comparaison faciale avec le document." },
-			{ c: 'general', q: 'Comment demander une démonstration ?', a: "Utilisez le bouton « Demander une démonstration » : notre équipe commerciale examine votre demande et vous contacte." },
+			{ c: 'general', q: 'Comment démarrer ?', a: "Cliquez sur « Créer un compte » : vous accédez immédiatement à votre espace avec des crédits de test et une clé sandbox." },
 			{ c: 'api', q: "Comment accéder à l'API ?", a: "Créez un compte développeur, puis soumettez une demande d'accès. Les accès sont activés après validation par l'équipe IZI LENS." }
 		] },
 		dev: { title: 'Pour les développeurs', text: "Découvrez l'environnement technique et demandez un accès au portail développeur sécurisé.", primary: 'Accéder au portail développeur' },
-		cta: { title: 'Une question sur la vérification d’identité ?', primary: 'Demander une démonstration', secondary: 'Contacter notre équipe' }
+		cta: { title: 'Une question sur la vérification d’identité ?', primary: 'Créer un compte', secondary: 'Contacter notre équipe' }
 	},
 	about: {
 		hero: { kicker: 'Our Story', title: "D'une vision canadienne à un écosystème technologique international" },
@@ -368,12 +367,12 @@ const pages = {
 		ambition: { kicker: 'Our Global Ambition', title: 'Développé au Canada. Conçu pour les marchés mondiaux.', p1: "Depuis ses bases canadiennes, Kafintech Group poursuit une stratégie de développement tournée vers les marchés internationaux.", p2: "Le groupe entend construire des solutions technologiques et financières évolutives, capables de répondre aux besoins de différents secteurs et de contribuer à une économie numérique plus accessible, connectée et fiable." }
 	},
 	contact: {
-		hero: { title: 'Parlons de votre projet.', text: "Vous souhaitez découvrir IZI LENS, intégrer nos solutions de vérification d'identité ou discuter d'un partenariat ? Notre équipe est à votre disposition pour étudier votre besoin.", primary: 'Contacter notre équipe', secondary: 'Demander une démonstration' },
+		hero: { title: 'Parlons de votre projet.', text: "Vous souhaitez découvrir IZI LENS, intégrer nos solutions de vérification d'identité ou discuter d'un partenariat ? Notre équipe est à votre disposition pour étudier votre besoin.", primary: 'Contacter notre équipe', secondary: 'Créer un compte' },
 		cardsTitle: 'Nos différents contacts',
 		cards: {
 			sales: { title: 'Service commercial', tag: 'Sales', desc: "Pour les entreprises qui souhaitent découvrir nos services, obtenir une proposition commerciale ou discuter de leurs besoins en KYC, KYB, biométrie et monitoring.", cta: 'Écrire au service commercial' },
 			partners: { title: 'Partenariats', tag: 'Partnerships', desc: "Pour les fournisseurs technologiques, institutions financières, distributeurs et organisations intéressés par une collaboration avec IZI LENS.", cta: 'Proposer un partenariat' },
-			demo: { title: 'Démonstration', tag: 'Request a Demo', desc: "Les prospects peuvent demander une présentation personnalisée de la plateforme. L'équipe commerciale examine la demande et organise un échange si nécessaire.", cta: 'Demander une démonstration' },
+			demo: { title: 'Démonstration', tag: 'Request a Demo', desc: "Les prospects peuvent demander une présentation personnalisée de la plateforme. L'équipe commerciale examine la demande et organise un échange si nécessaire.", cta: 'Créer un compte' },
 			support: { title: 'Support technique', tag: 'Technical Support', desc: "Le support technique est réservé aux clients disposant d'un compte IZI LENS. L'accès s'effectue exclusivement depuis le portail client sécurisé : soumission des demandes, signalement d'incident et suivi des tickets.", cta: 'Accéder au portail client' }
 		},
 		form: {
@@ -408,8 +407,7 @@ const pages = {
 			ctaTitle: 'Prêt à sécuriser vos vérifications ?',
 			ctaText: 'Créez votre compte en 2 minutes et testez la plateforme dès aujourd\'hui.'
 		}
-	},
-	photos: { alt: { payment: "Paiement mobile : une personne tient un téléphone et une carte bancaire", fingerprint: "Authentification biométrique par empreinte digitale sur un écran tactile", airport: "Un voyageur vérifie son identité depuis son téléphone dans un aéroport", developer: "Un développeur intègre la vérification d'identité depuis son ordinateur portable", night: "Une cheffe d'entreprise consulte son téléphone face à la ville, de nuit", business: "Deux professionnels examinent un dossier sur une tablette", faceScan: "Analyse faciale d'un visage pour la vérification biométrique", verify: "Vérification d'identité réussie : document authentique, visage concordant, vivacité détectée", flow: "Parcours en quatre étapes : collecte, analyse, revue, résultat", scanId: "Un client photographie sa pièce d'identité avec son téléphone", passport: "Vérification d'un passeport réussie depuis un smartphone" } }
+	}
 };
 
 

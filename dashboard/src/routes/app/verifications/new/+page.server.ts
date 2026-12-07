@@ -47,7 +47,8 @@ export const actions: Actions = {
 		const back = d.get('back');
 		const reference = String(d.get('reference') ?? '').trim();
 		const [country, documentType] = String(d.get('document') ?? 'CM:cni_cm').split(':');
-		const withLiveness = d.get('liveness') === '1';
+		const liveness = String(d.get('liveness') ?? 'none');
+		const withLiveness = liveness === 'link' || liveness === 'video';
 
 		if (!(front instanceof File) || front.size === 0) return fail(400, { ok: false, message: 'Le recto du document est obligatoire.' });
 		if (front.size > MAX || (back instanceof File && back.size > MAX)) return fail(413, { ok: false, message: 'Image trop lourde (8 Mo maximum).' });
@@ -69,6 +70,6 @@ export const actions: Actions = {
 			const err = actionError(e);
 			return fail(err.status >= 400 && err.status < 600 ? err.status : 500, { ok: false, message: err.message });
 		}
-		redirect(303, id ? `/app/verifications/${id}` : '/app/verifications');
+		redirect(303, id ? `/app/verifications/${id}${withLiveness ? `?liveness=${liveness}` : ''}` : '/app/verifications');
 	}
 };

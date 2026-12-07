@@ -3,7 +3,7 @@
 	import { getI18n } from '$lib/i18n/index.svelte';
 	import { Confirmation, ContactCards, RequestForm } from '$lib/components/contact';
 	import { Button, PageHero } from '$lib/components/shared';
-	import { demoHref } from '$lib/config/services';
+	import { signupHref } from '$lib/config/services';
 
 	let { data, form } = $props();
 	const { t } = getI18n();
@@ -15,7 +15,7 @@
 	<p>{t('contact.hero.text')}</p>
 	{#snippet actions()}
 		<Button href="#form" size="lg">{t('contact.hero.primary')}</Button>
-		<Button href={demoHref} size="lg" variant="outline" class="ghost-light">{t('contact.hero.secondary')}</Button>
+		<Button href={signupHref} size="lg" variant="outline" class="ghost-light">{t('contact.hero.secondary')}</Button>
 	{/snippet}
 </PageHero>
 
@@ -25,7 +25,6 @@
 	<ContactCards />
 	<div class="container forms">
 		<section id="form"><RequestForm kind="contact" {form} presetType={data.preset.type} presetServices={data.preset.services} /></section>
-		<section id="demo"><RequestForm kind="demo" {form} presetServices={data.preset.type === 'demo' ? data.preset.services : []} /></section>
 	</div>
 {/if}
 
@@ -37,7 +36,7 @@
 </section>
 
 <style lang="scss">
-	.forms { display: grid; grid-template-columns: 1.2fr 1fr; gap: 1.5rem; padding-bottom: 4rem; align-items: start; } .done { padding: 4rem 0; max-width: 760px; }
+	.forms { display: grid; grid-template-columns: minmax(0, 760px); justify-content: center; gap: 1.5rem; padding-bottom: 4rem; align-items: start; } .done { padding: 4rem 0; max-width: 760px; }
 	.inst { padding: 3rem 0 5rem; } .wrap { display: grid; grid-template-columns: 1fr 1fr; gap: 2rem; } h2 { font-size: var(--fs-xl); } p { color: var(--fg-muted); margin-top: 0.4rem; }
 	.portal { padding: 1.6rem; background: var(--surface); border: 1px solid var(--border); border-radius: var(--radius-lg); display: grid; gap: 0.6rem; justify-items: start; }
 	@media (max-width: 1000px) { .forms, .wrap { grid-template-columns: 1fr; } }

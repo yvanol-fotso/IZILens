@@ -28,12 +28,17 @@
 	}
 
 	let {
-		cases,
+		cases = [],
 		selected = '',
+		fixedCase = '',
+		initialMode = 'link',
 		form
 	}: {
-		cases: EligibleCase[];
+		cases?: EligibleCase[];
 		selected?: string;
+		/** Dossier imposé (intégration dans la fiche de vérification) : plus de liste déroulante. */
+		fixedCase?: string;
+		initialMode?: string;
 		form?: { link?: LinkResult; video?: VideoResult; caseId?: string; error?: string; mode?: string } | null;
 	} = $props();
 
@@ -122,8 +127,8 @@
 	};
 	const tx = $derived(T[i18n.locale === 'en' ? 'en' : 'fr']);
 
-	let caseId = $state(selected || form?.caseId || '');
-	let mode = $state<'link' | 'video'>(form?.mode === 'video' ? 'video' : 'link');
+	let caseId = $state(fixedCase || selected || form?.caseId || '');
+	let mode = $state<'link' | 'video'>(form?.mode === 'video' || (!form?.mode && initialMode === 'video') ? 'video' : 'link');
 	let busy = $state(false);
 	let copied = $state(false);
 	const label = (c: EligibleCase) => `${c.reference ?? c.id.slice(0, 8)} · ${new Date(c.created_at).toLocaleDateString(i18n.locale === 'en' ? 'en-GB' : 'fr-FR')}`;
@@ -161,16 +166,18 @@
 		</div>
 	</header>
 
-	{#if !cases.length}
+	{#if !fixedCase && !cases.length}
 		<p class="empty">{tx.noCase} <a href="/app/verifications/new">{tx.newCase} →</a></p>
 	{:else}
-		<label class="field">
-			<span>{tx.case}</span>
-			<select bind:value={caseId}>
-				<option value="">{tx.choose}</option>
-				{#each cases as c (c.id)}<option value={c.id}>{label(c)}</option>{/each}
-			</select>
-		</label>
+		{#if !fixedCase}
+			<label class="field">
+				<span>{tx.case}</span>
+				<select bind:value={caseId}>
+					<option value="">{tx.choose}</option>
+					{#each cases as c (c.id)}<option value={c.id}>{label(c)}</option>{/each}
+				</select>
+			</label>
+		{/if}
 
 		<div class="tabs" role="tablist">
 			<button type="button" role="tab" aria-selected={mode === 'link'} class:on={mode === 'link'} onclick={() => (mode = 'link')}><QrCode size={16} />{tx.link}</button>

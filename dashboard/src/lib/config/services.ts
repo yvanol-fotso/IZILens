@@ -15,4 +15,4 @@ export const serviceBySlug = (slug: string) => SERVICES.find((s) => s.slug === s
 
 /** Lien vers le formulaire de devis avec les services présélectionnés. */
 export const quoteHref = (selected: string[] = []) => `/contact?type=quote${selected.length ? `&services=${selected.join(',')}` : ''}#form`;
-export const demoHref = '/contact?type=demo#demo';
+export const signupHref = '/register';

@@ -12,7 +12,8 @@ const pages: PagesDict = {
 		about: 'About',
 		contact: 'Contact',
 		signIn: 'Sign in',
-		demo: 'Request a demo',
+		signUp: 'Sign up',
+		demo: 'Create an account',
 		menu: 'Menu',
 		language: 'Language',
 		theme: 'Theme',
@@ -28,7 +29,7 @@ const pages: PagesDict = {
 	footer: {
 		about: 'IZI LENS is an identity and business verification technology platform developed by Kafintech Group.',
 		columns: { platform: 'Platform', developers: 'Developers', company: 'Company', legal: 'Legal information' },
-		links: { home: 'Home', services: 'Our services', solutions: 'Solutions', pricing: 'Pricing', developers: 'Developer area', resources: 'Resources', about: 'About', contact: 'Contact', demo: 'Request a demo', signIn: 'Customer sign-in' },
+		links: { home: 'Home', services: 'Our services', solutions: 'Solutions', pricing: 'Pricing', developers: 'Developer area', resources: 'Resources', about: 'About', contact: 'Contact', demo: 'Create an account', signIn: 'Customer sign-in' },
 		privacy: 'Privacy Policy',
 		terms: 'Terms of Use',
 		cookies: 'Cookie Policy',
@@ -38,7 +39,7 @@ const pages: PagesDict = {
 	common: {
 		quote: 'Request a quote',
 		customQuote: 'Get a custom quote',
-		demo: 'Request a demo',
+		demo: 'Create an account',
 		learnMore: 'Learn more',
 		discover: 'Discover',
 		features: 'Key features',
@@ -55,12 +56,11 @@ const pages: PagesDict = {
 		monitoring: 'Monitoring & Tracking — Verification oversight'
 	},
 	home: {
-		images: { presentation: "A professional using IZI LENS from her phone", services: "IZI LENS verification modules", how: "The four-step verification journey", kyb: "Business verification: two professionals with a tablet", api: "IZI LENS API call example", team: "Secure biometric authentication" },
 		hero: {
 			title: 'Verify identities. Strengthen digital trust.',
 			text1: 'IZI LENS is an international identity and business verification platform designed to help organizations secure their digital interactions.',
 			text2: 'With a modular approach combining KYC, KYB, biometrics and monitoring, IZI LENS helps you know your users better, verify your business partners and strengthen your digital trust processes.',
-			primary: 'Request a demo',
+			primary: 'Create an account',
 			secondary: 'Discover our services',
 			demoTitle: 'Case KYC-20418',
 			demoScan: 'Analysis in progress',
@@ -157,7 +157,7 @@ const pages: PagesDict = {
 			title: 'Ready to strengthen trust in your digital operations?',
 			p1: 'Find out how IZI LENS can support your organization in its identity and business verification processes.',
 			p2: 'Tell us about your activity, your needs and the services you are interested in. Our team can offer a demo tailored to your organization.',
-			primary: 'Request a demo',
+			primary: 'Create an account',
 			secondary: 'Configure my offer'
 		}
 	},
@@ -280,7 +280,7 @@ const pages: PagesDict = {
 			title: 'Verification solutions adapted to your industry, anywhere in the world.',
 			text1: 'Every organization has its own identification, verification and digital trust requirements.',
 			text2: 'IZI LENS supports businesses and institutions worldwide with modular solutions to verify individuals and companies, strengthen biometric checks and oversee verification processes.',
-			primary: 'Explore our solutions', secondary: 'Request a demo'
+			primary: 'Explore our solutions', secondary: 'Create an account'
 		},
 		intro: {
 			title: 'One platform. Several industries. An international approach.',
@@ -331,7 +331,6 @@ const pages: PagesDict = {
 		support: { title: 'Need support?', text: 'Do you have a specific integration project? Our team can talk with your developers to understand your technical needs and identify the right integration approach.', primary: 'Request developer access', secondary: 'Contact our technical team' }
 	},
 	res: {
-		images: { hero: "A customer completes her identity check on her phone", developers: "A developer integrating the IZI LENS API", faq: "An adviser supports a customer with a tablet" },
 		hero: { title: 'Explore the IZI LENS Resource Center', subtitle: 'Insights, guides and resources to help you build secure digital experiences and strengthen trust.' },
 		searchLabel: 'Search resources', searchPlaceholder: 'Search a question, a guide, a topic…',
 		rubriques: {
@@ -347,11 +346,11 @@ const pages: PagesDict = {
 			{ c: 'kyc', q: 'What is KYC verification?', a: 'KYC (Know Your Customer) consists of collecting, analyzing and verifying a person’s identity information and documents.' },
 			{ c: 'kyb', q: 'What is the difference between KYC and KYB?', a: 'KYC verifies individuals; KYB verifies companies, their legal documents, their representatives and their beneficial owners.' },
 			{ c: 'bio', q: 'How does biometric verification work?', a: 'It adds a face capture, a liveness check and, where the feature is enabled, a face comparison with the document.' },
-			{ c: 'general', q: 'How can I request a demo?', a: 'Use the “Request a demo” button: our sales team reviews your request and contacts you.' },
+			{ c: 'general', q: 'How do I get started?', a: 'Click “Create an account”: you get your workspace right away with test credits and a sandbox key.' },
 			{ c: 'api', q: 'How do I access the API?', a: 'Create a developer account, then submit an access request. Access is activated after validation by the IZI LENS team.' }
 		] },
 		dev: { title: 'For developers', text: 'Discover the technical environment and request access to the secure developer portal.', primary: 'Access the developer portal' },
-		cta: { title: 'A question about identity verification?', primary: 'Request a demo', secondary: 'Contact our team' }
+		cta: { title: 'A question about identity verification?', primary: 'Create an account', secondary: 'Contact our team' }
 	},
 	about: {
 		hero: { kicker: 'Our Story', title: 'From a Canadian vision to an international technology ecosystem' },
@@ -377,12 +376,12 @@ const pages: PagesDict = {
 		ambition: { kicker: 'Our Global Ambition', title: 'Developed in Canada. Designed for global markets.', p1: 'From its Canadian base, Kafintech Group pursues a development strategy focused on international markets.', p2: 'The group intends to build scalable technology and financial solutions able to meet the needs of different sectors and contribute to a more accessible, connected and reliable digital economy.' }
 	},
 	contact: {
-		hero: { title: 'Let’s talk about your project.', text: 'Want to discover IZI LENS, integrate our identity verification solutions or discuss a partnership? Our team is available to study your needs.', primary: 'Contact our team', secondary: 'Request a demo' },
+		hero: { title: 'Let’s talk about your project.', text: 'Want to discover IZI LENS, integrate our identity verification solutions or discuss a partnership? Our team is available to study your needs.', primary: 'Contact our team', secondary: 'Create an account' },
 		cardsTitle: 'Our contacts',
 		cards: {
 			sales: { title: 'Sales', tag: 'Sales', desc: 'For companies that want to discover our services, get a commercial proposal or discuss their KYC, KYB, biometrics and monitoring needs.', cta: 'Write to sales' },
 			partners: { title: 'Partnerships', tag: 'Partnerships', desc: 'For technology providers, financial institutions, distributors and organizations interested in collaborating with IZI LENS.', cta: 'Propose a partnership' },
-			demo: { title: 'Demo', tag: 'Request a Demo', desc: 'Prospects can request a personalized presentation of the platform. The sales team reviews the request and arranges a call if needed.', cta: 'Request a demo' },
+			demo: { title: 'Demo', tag: 'Request a Demo', desc: 'Prospects can request a personalized presentation of the platform. The sales team reviews the request and arranges a call if needed.', cta: 'Create an account' },
 			support: { title: 'Technical support', tag: 'Technical Support', desc: 'Technical support is reserved for customers with an IZI LENS account. Access is exclusively through the secure customer portal: submit requests, report an incident and follow your tickets.', cta: 'Access the customer portal' }
 		},
 		form: {
@@ -417,9 +416,7 @@ const pages: PagesDict = {
 			ctaTitle: 'Ready to secure your verifications?',
 			ctaText: 'Create your account in 2 minutes and test the platform today.'
 		}
-	},
-	photos: { alt: { payment: "Mobile payment: a person holds a phone and a bank card", fingerprint: "Fingerprint biometric authentication on a touch screen", airport: "A traveller verifies their identity from their phone in an airport", developer: "A developer integrates identity verification from a laptop", night: "A business leader checks her phone facing the city at night", business: "Two professionals review a file on a tablet", faceScan: "Facial analysis of a face for biometric verification", verify: "Successful identity check: authentic document, matching face, liveness detected", flow: "Four-step journey: collection, analysis, review, result", scanId: "A customer photographs their ID document with their phone", passport: "Successful passport verification from a smartphone" } }
+	}
 };
-
 
 export default pages;

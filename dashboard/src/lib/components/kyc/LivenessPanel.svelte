@@ -149,7 +149,6 @@
 				<ScanFace size={16} />{session || activeLink ? tx.regenerate : tx.generate}
 			</button>
 		</form>
-		{#if caseId}<p class="small"><a href="/app/liveness?case={caseId}">{i18n.locale === 'en' ? 'Or upload a video of the person →' : 'Ou déposer une vidéo de la personne →'}</a></p>{/if}
 	{:else if !session}
 		<p class="muted small">{tx.notAvailable}</p>
 	{/if}

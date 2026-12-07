@@ -1,6 +1,6 @@
 <script lang="ts">
 	import { enhance } from '$app/forms';
-	import { Check, X, ScanFace } from '@lucide/svelte';
+	import { Check, X } from '@lucide/svelte';
 	import { getI18n } from '$lib/i18n/index.svelte';
 	import { toastSuccess } from '$lib/stores/toast';
 	import type { FormState } from '$lib/types';
@@ -30,10 +30,7 @@
 			</div>
 		</form>
 	{/if}
-	{#if canLiveness}
-		<hr />
-		<Button href="/app/liveness" variant="outline" size="sm">{#snippet icon()}<ScanFace size={16} />{/snippet}{t('verifications.detail.triggerLiveness')}</Button>
-	{/if}
+
 </Card>
 
 <style lang="scss">

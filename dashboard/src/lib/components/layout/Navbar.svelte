@@ -4,7 +4,7 @@
 	import { clickOutside } from '$lib/actions/clickOutside';
 	import { focusTrap } from '$lib/actions/focusTrap';
 	import { marketingNav } from '$lib/config/navigation';
-	import { SERVICES, demoHref } from '$lib/config/services';
+	import { SERVICES, signupHref } from '$lib/config/services';
 	import { getI18n } from '$lib/i18n/index.svelte';
 	import { mobileNavOpen } from '$lib/stores/ui';
 	import { Button, LanguageSwitcher, Logo, ThemeToggle } from '$lib/components/shared';
@@ -58,7 +58,7 @@
 				<Button href="/app" size="sm" class="cta">{t('nav.openApp')}</Button>
 			{:else}
 				<a class="signin" href="/login">{t('nav.signIn')}</a>
-				<Button href={demoHref} size="sm" class="cta">{t('nav.demo')}</Button>
+				<Button href={signupHref} size="sm" class="cta">{t('nav.signUp')}</Button>
 			{/if}
 			<button type="button" class="burger" onclick={() => ($mobileNavOpen = true)} aria-label={t('nav.menu')} aria-expanded={$mobileNavOpen} aria-controls="mobile-nav"><Menu size={22} /></button>
 		</div>
@@ -78,7 +78,7 @@
 			<div class="row"><LanguageSwitcher variant="light" placement="up" /><ThemeToggle variant="light" /></div>
 			{#if user}<Button href="/app" block>{t('nav.openApp')}</Button>{:else}
 				<Button href="/login" variant="outline" block class="on-dark">{t('nav.signIn')}</Button>
-				<Button href={demoHref} block>{t('nav.demo')}</Button>
+				<Button href={signupHref} block>{t('nav.signUp')}</Button>
 			{/if}
 		</div>
 	</div>
