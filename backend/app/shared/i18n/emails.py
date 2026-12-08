@@ -49,6 +49,18 @@ TEMPLATES: dict[str, dict[str, tuple[str, str]]] = {
             "The IZI LENS team",
         ),
     },
+    "verify_email": {
+        "fr": (
+            "Confirmez votre adresse e-mail IZI LENS",
+            "Bonjour {full_name},\n\nBienvenue sur IZI LENS. Pour activer votre compte, confirmez votre adresse e-mail en ouvrant ce lien :\n\n{url}\n\n"
+            "Ce lien expire dans {hours} heures. Si vous n'êtes pas à l'origine de cette inscription, ignorez ce message.\n\nL'équipe IZI LENS",
+        ),
+        "en": (
+            "Confirm your IZI LENS email address",
+            "Hello {full_name},\n\nWelcome to IZI LENS. To activate your account, confirm your email address by opening this link:\n\n{url}\n\n"
+            "This link expires in {hours} hours. If you did not sign up, please ignore this message.\n\nThe IZI LENS team",
+        ),
+    },
     "access_decision": {
         "fr": (
             "Votre demande d'accès {reference} : {decision}",

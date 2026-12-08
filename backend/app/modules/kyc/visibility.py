@@ -128,8 +128,18 @@ def detail(case: KycCase, role: UserRole, lang: str | None = None) -> CaseDetail
         for d in uploaded
     ]
     base = summarize(case, lang).model_dump()
+    decided_by_name = None
+    if case.decided_by_user_id is not None:
+        from sqlalchemy.orm import object_session
+
+        from app.modules.users.models import User
+
+        session = object_session(case)
+        user = session.get(User, case.decided_by_user_id) if session else None
+        decided_by_name = user.full_name if user else None
     return CaseDetail(
         **base,
+        decided_by_name=decided_by_name,
         journey_code=case.journey.code,
         failure_kind=case.failure_kind,
         flags=flags,

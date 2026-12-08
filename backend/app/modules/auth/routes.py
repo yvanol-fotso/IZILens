@@ -17,7 +17,9 @@ from app.modules.auth.schemas import (
     MfaDisableRequest,
     RefreshRequest,
     RegisterRequest,
+    ResendVerificationRequest,
     TokenPair,
+    VerifyEmailRequest,
 )
 from app.modules.users.models import User
 from app.modules.users.schemas import UserRead
@@ -101,9 +103,8 @@ def google_callback(payload: GoogleCodeRequest, request: Request, db: Session = 
 @router.post(
     "/register",
     status_code=201,
-    response_model=TokenPair,
     dependencies=[login_limit],
-    summary="Créer un compte et son organisation (active immédiatement) ; renvoie les jetons de session",
+    summary="Créer un compte et son organisation ; un e-mail de confirmation (lien à durée limitée) est envoyé",
 )
 def register(payload: RegisterRequest, request: Request, db: Session = Depends(get_db)):
     return service.register(
@@ -114,6 +115,22 @@ def register(payload: RegisterRequest, request: Request, db: Session = Depends(g
         ip=client_ip(request),
         organization_name=payload.organization_name,
     )
+
+
+@router.post("/verify-email", summary="Confirmer l'adresse e-mail avec le lien reçu")
+def verify_email(payload: VerifyEmailRequest, db: Session = Depends(get_db)):
+    from app.modules.auth import verification
+
+    user = verification.confirm(db, payload.token)
+    return {"verified": True, "email": user.email}
+
+
+@router.post("/resend-verification", status_code=202, dependencies=[login_limit], summary="Renvoyer le lien de confirmation")
+def resend_verification(payload: ResendVerificationRequest, db: Session = Depends(get_db)):
+    from app.modules.auth import verification
+
+    verification.resend(db, payload.email, payload.language)
+    return {"sent": True}
 
 
 @router.post("/logout", status_code=204, summary="Fermer la session")

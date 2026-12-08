@@ -23,7 +23,10 @@ def _invite_admin(db: Session, organization: Organization, payload: Organization
 
     settings = get_settings()
     temporary = None if settings.oidc_enabled else secrets.token_urlsafe(12) + "A1"
+    from app.core.time import utcnow
+
     admin = User(
+        email_verified_at=utcnow(),
         organization_id=organization.id,
         email=str(payload.admin_email).lower(),
         full_name=payload.admin_full_name or str(payload.admin_email).split("@")[0],

@@ -18,6 +18,8 @@ from app.modules.kyb.routes import admin_router as kyb_admin_router
 from app.modules.kyb.routes import router as kyb_router
 from app.modules.kyc.routes import router as kyc_router
 from app.modules.kyc.session_routes import router as session_router
+from app.modules.platform_content.routes import admin_router as content_admin_router
+from app.modules.platform_content.routes import public_router as content_public_router
 from app.modules.organizations.routes import router as organizations_router
 from app.modules.public_requests.routes import admin_router as requests_admin_router
 from app.modules.public_requests.routes import public_router as requests_public_router
@@ -51,6 +53,8 @@ for module_router in (
     requests_admin_router,
     security_router,
     audit_router,
+    content_public_router,
+    content_admin_router,
 ):
     api_router.include_router(module_router)
 

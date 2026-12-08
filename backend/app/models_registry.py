@@ -8,6 +8,7 @@ from app.modules.billing.models import BillingEvent, BillingPlan, CreditNote, Do
 from app.modules.cms.models import CmsEntry
 from app.modules.developers.models import DeveloperAccessRequest
 from app.modules.credits.models import CreditTransaction  # noqa: F401
+from app.modules.platform_content.models import LegalDocument, PricingVersion  # noqa: F401
 from app.modules.kyb.models import KybCase, KybDocument
 from app.modules.kyc.models import KycAttempt, KycCase, KycCheck, KycDocument, KycDocumentCoverage, KycEvent, KycJourney
 from app.modules.notifications.models import EmailOutbox
@@ -33,6 +34,8 @@ __all__ = [
     "KycAttempt",
     "KycCase",
     "KycCheck",
+    "LegalDocument",
+    "PricingVersion",
     "KycDocument",
     "KycDocumentCoverage",
     "KycEvent",

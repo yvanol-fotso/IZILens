@@ -17,7 +17,8 @@ from app import models_registry  # noqa: E402,F401
 from app.common.enums import UserRole  # noqa: E402
 from app.core.database import session_scope  # noqa: E402
 from app.core.principal import Principal  # noqa: E402
-from app.core.security import hash_password  # noqa: E402
+from app.core.security import hash_password
+from app.core.time import utcnow  # noqa: E402
 from app.modules.api_keys.schemas import ApiKeyCreate  # noqa: E402
 from app.modules.api_keys.service import create_api_key  # noqa: E402
 from app.modules.kyc.journeys import ensure_platform_defaults  # noqa: E402
@@ -31,7 +32,8 @@ def ensure_user(db, *, email: str, full_name: str, role: UserRole, password: str
         print(f"= {email} existe déjà, ignoré")
         return None
     user = User(
-        email=email, full_name=full_name, role=role, organization_id=organization_id, password_hash=hash_password(password)
+        email=email, full_name=full_name, role=role, organization_id=organization_id, password_hash=hash_password(password),
+        email_verified_at=utcnow(),
     )
     db.add(user)
     db.flush()

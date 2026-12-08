@@ -1,4 +1,6 @@
-from sqlalchemy import Boolean, Integer, String
+from datetime import datetime
+
+from sqlalchemy import Boolean, DateTime, Integer, String, func
 from sqlalchemy.orm import Mapped, mapped_column
 
 from app.core.database import Base, TimestampMixin, UUIDPrimaryKeyMixin
@@ -23,5 +25,7 @@ class Organization(UUIDPrimaryKeyMixin, TimestampMixin, Base):
     credits_balance: Mapped[int] = mapped_column(Integer, default=0, server_default="0")
     # sandbox -> identity_pending -> identity_approved | identity_rejected -> live
     live_status: Mapped[str] = mapped_column(String(20), default="live", server_default="live")
+    suspended_at: Mapped[datetime | None] = mapped_column(DateTime(timezone=True))
+    suspended_reason: Mapped[str | None] = mapped_column(String(300))
     plan_code: Mapped[str | None] = mapped_column(String(40))
     onboarding_case_id: Mapped[str | None] = mapped_column(String(36))

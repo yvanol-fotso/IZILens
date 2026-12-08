@@ -61,3 +61,12 @@ class GoogleCodeRequest(BaseModel):
 
 class AuthorizeUrlResponse(BaseModel):
     authorization_url: str
+
+
+class VerifyEmailRequest(BaseModel):
+    token: str = Field(min_length=10, max_length=2000)
+
+
+class ResendVerificationRequest(BaseModel):
+    email: EmailStr
+    language: str = "fr"

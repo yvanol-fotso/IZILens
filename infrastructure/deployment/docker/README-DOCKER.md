@@ -36,6 +36,24 @@ Le backend n'accepte que PostgreSQL. Les tables et colonnes manquantes sont ajou
 - Variables du front : toutes dans le même `.env` (`BODY_SIZE_LIMIT`, `ORIGIN` sont calculés).
 - Première inscription impossible ? Vérifier `docker compose ... logs backend` : l'API refuse de démarrer si un secret vaut `GENERER`/`change-me`.
 
-## E-mails
+## E-mails (obligatoires)
 
-L'**inscription n'envoie aucun e-mail** (ni confirmation, ni lien de vérification). `EMAIL_BACKEND=disabled` suffit pour que vos testeurs créent un compte. Les e-mails ne servent qu'aux invitations d'équipe, au formulaire de contact et à l'envoi du lien de liveness. Pour les activer : `EMAIL_BACKEND=smtp` et `SMTP_*` (Brevo : 300 e-mails/jour gratuits, `smtp-relay.brevo.com:587` ; Resend : `smtp.resend.com:587`, utilisateur `resend`, mot de passe = clé API ; Gmail : `smtp.gmail.com:587` avec un mot de passe d'application). L'expéditeur `EMAIL_FROM` doit appartenir à un domaine vérifié chez le fournisseur.
+À l'**inscription**, la plateforme envoie un e-mail avec un lien de confirmation **valable 48 heures**. Un clic sur ce lien confirme l'adresse et ramène vers la page de connexion ; **tant que l'adresse n'est pas confirmée, la connexion est refusée** (un bouton « Renvoyer l'e-mail de confirmation » est proposé). Les comptes créés par un administrateur, par Google, ou déjà existants avant cette version sont considérés comme vérifiés.
+
+Il faut donc un vrai serveur d'envoi (SMTP). Variables à renseigner dans `.env` :
+
+| Variable | Rôle | Exemple |
+|---|---|---|
+| `EMAIL_BACKEND` | doit valoir `smtp` en production | `smtp` |
+| `SMTP_HOST` / `SMTP_PORT` | serveur du fournisseur | `smtp-relay.brevo.com` / `587` |
+| `SMTP_USER` / `SMTP_PASSWORD` | identifiants SMTP | fournis par le fournisseur |
+| `SMTP_STARTTLS` | chiffrement | `true` |
+| `EMAIL_FROM` | expéditeur (domaine vérifié chez le fournisseur) | `IZI LENS <no-reply@votre-domaine.com>` |
+| `FRONTEND_URL` | adresse publique utilisée dans le lien (déjà fixée par Docker à `https://APP_DOMAIN`) | `https://app.votre-domaine.com` |
+
+Fournisseurs avec offre gratuite :
+- **Brevo** : 300 e-mails/jour. Hôte `smtp-relay.brevo.com`, port 587, identifiants dans « SMTP & API ».
+- **Resend** : hôte `smtp.resend.com`, port 587, utilisateur `resend`, mot de passe = clé API.
+- **Gmail** : `smtp.gmail.com`, port 587, avec un **mot de passe d'application** (compte Google avec validation en 2 étapes).
+
+Si les e-mails n'arrivent pas : `docker compose ... logs backend` (erreur SMTP) et vérifiez le dossier spam / le domaine de `EMAIL_FROM`.

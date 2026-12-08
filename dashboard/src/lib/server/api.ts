@@ -51,6 +51,7 @@ export function createApi(event: Ev) {
 		post: <T>(path: string, json?: unknown) => call<T>(path, { method: 'POST', json: json ?? {} }),
 		postForm: <T>(path: string, form: FormData) => call<T>(path, { method: 'POST', form }),
 		patch: <T>(path: string, json: unknown) => call<T>(path, { method: 'PATCH', json }),
+		put: <T>(path: string, json: unknown) => call<T>(path, { method: 'PUT', json }),
 		del: <T>(path: string) => call<T>(path, { method: 'DELETE' }),
 		paged: async <T>(path: string, query: Record<string, any>, page: number, pageSize: number, filter?: (i: T) => boolean) =>
 			toPaged<T>(await call<unknown>(path, { query: { ...query, page, page_size: pageSize } }), page, pageSize, filter),

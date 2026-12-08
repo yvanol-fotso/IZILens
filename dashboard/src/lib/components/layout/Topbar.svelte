@@ -1,14 +1,12 @@
 <script lang="ts">
-	import { Bell, LogOut, Menu, Settings, ChevronDown } from '@lucide/svelte';
+	import { LogOut, Menu, Settings, ChevronDown } from '@lucide/svelte';
 	import { clickOutside } from '$lib/actions/clickOutside';
 	import { getI18n } from '$lib/i18n/index.svelte';
 	import { sidebarOpen } from '$lib/stores/ui';
 	import type { SessionUser } from '$lib/types';
-	import { isSoon } from '$lib/config/features';
 	import { Avatar, LanguageSwitcher, ThemeToggle } from '$lib/components/shared';
 
 	let { user, pending = 0 }: { user: SessionUser; pending?: number } = $props();
-	const locked = isSoon('adminNotifications');
 	const { t } = getI18n();
 	let open = $state(false);
 </script>
@@ -20,14 +18,6 @@
 		<span>{t(`roles.${user.role}`)}</span>
 	</div>
 	<div class="spacer"></div>
-	{#if user.role === 'super_admin'}
-		<!-- Notifications des demandes KYC / KYB / liveness : développées, verrouillées tant que « Bientôt » (features.ts). -->
-		{#if locked}
-			<span class="bell locked" aria-disabled="true" title={t('app.soonBadge')}><Bell size={20} />{#if pending}<i>{pending > 99 ? '99+' : pending}</i>{/if}</span>
-		{:else}
-			<a class="bell" href="/app/admin/notifications" aria-label="Notifications"><Bell size={20} />{#if pending}<i>{pending > 99 ? '99+' : pending}</i>{/if}</a>
-		{/if}
-	{/if}
 	<LanguageSwitcher />
 	<ThemeToggle />
 	<div class="user" use:clickOutside={() => (open = false)}>

@@ -1,4 +1,4 @@
-# Développement local uniquement. La production a son propre fichier : production/docker-compose.prod.yml
+# Développement local : PostgreSQL seul dans Docker (le reste tourne en natif). Production : voir docker/.
 services:
   postgres:
     image: postgres:16-alpine

@@ -24,7 +24,7 @@
 <svelte:head><title>{kyc.reference || kyc.id.slice(0, 8)} · KYC · Kafintech</title></svelte:head>
 
 <PageHeader title={kyc.reference || kyc.id.slice(0, 8)} subtitle={`${data.organization ?? ''} · ${kyc.id}`}>
-	{#snippet actions()}<Button href="/app/admin/kyc" variant="ghost">{#snippet icon()}<ArrowLeft size={18} />{/snippet}{t('common.back')}</Button>{/snippet}
+	{#snippet actions()}<Button href="/app/admin/verifications" variant="ghost">{#snippet icon()}<ArrowLeft size={18} />{/snippet}{t('common.back')}</Button>{/snippet}
 </PageHeader>
 
 <div class="layout">

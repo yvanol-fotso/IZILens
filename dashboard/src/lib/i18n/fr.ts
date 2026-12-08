@@ -100,6 +100,12 @@ const fr = {
 			or: 'ou',
 			google: 'Continuer avec Google',
 			registered: 'Compte créé. Vous pouvez maintenant vous connecter.',
+			checkEmail: 'Un e-mail de confirmation vient de vous être envoyé. Ouvrez le lien qu’il contient (valable 48 h) pour activer votre compte, puis connectez-vous.',
+			verified: 'Adresse e-mail confirmée. Vous pouvez maintenant vous connecter.',
+			emailNotVerified: 'Confirmez d’abord votre adresse e-mail : ouvrez le lien reçu par e-mail.',
+			resend: 'Renvoyer l’e-mail de confirmation',
+			resent: 'Un nouvel e-mail de confirmation a été envoyé si le compte existe.',
+			badLink: 'Lien de confirmation invalide ou expiré. Reconnectez-vous pour recevoir un nouveau lien.',
 			loggedOut: 'Vous avez été déconnecté.',
 			sessionExpired: 'Votre session a expiré. Reconnectez-vous.',
 			mfaCode: 'Code de vérification (ou code de secours)'

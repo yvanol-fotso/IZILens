@@ -22,6 +22,12 @@
 	{/if}
 	<Button type="submit" block size="lg" {loading}>{t('auth.login.submit')}</Button>
 </form>
+{#if (form as { emailNotVerified?: boolean } | null | undefined)?.emailNotVerified}
+	<form method="POST" action="?/resend" use:enhance class="resend">
+		<input type="hidden" name="email" value={emailValue} />
+		<Button type="submit" variant="outline" block>{t('auth.login.resend')}</Button>
+	</form>
+{/if}
 
 <div class="or"><span>{t('auth.login.or')}</span></div>
 <GoogleButton {next} />

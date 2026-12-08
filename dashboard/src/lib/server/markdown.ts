@@ -33,13 +33,26 @@ export function loadDoc(locale: Locale, slug: string): LegalDoc {
 	const raw = files[`/src/content/${locale}/${slug}.md`] ?? files[`/src/content/fr/${slug}.md`];
 	if (!raw) error(404, { message: 'not_found', code: 'not_found' });
 	const { meta, body } = frontmatter(raw);
+	return buildDoc(body, meta.title ?? slug, meta.updated ?? '');
+}
+
+/** Markdown brut d'un document statique (sans en-tête) : sert de point de départ à l'éditeur Kafintech. */
+export function staticMarkdown(locale: Locale, slug: string): { title: string; body: string } {
+	const raw = files[`/src/content/${locale}/${slug}.md`] ?? files[`/src/content/fr/${slug}.md`] ?? '';
+	const { meta, body } = frontmatter(raw);
+	return { title: meta.title ?? slug, body: body.trim() };
+}
+
+/** Rend un Markdown en document légal ; les balises actives (script, gestionnaires on*) sont retirées par précaution. */
+export function buildDoc(body: string, title: string, updated: string): LegalDoc {
 	const toc: LegalDoc['toc'] = [];
 	let html = marked.parse(body, { async: false }) as string;
+	html = html.replace(/<\/?(script|iframe|object|embed|style)[^>]*>/gi, '').replace(/\son\w+\s*=\s*("[^"]*"|'[^']*')/gi, '');
 	html = html.replace(/<h([23])>(.*?)<\/h\1>/g, (_m, level: string, inner: string) => {
 		const text = inner.replace(/<[^>]+>/g, '');
 		const id = slugify(text);
 		if (level === '2') toc.push({ id, text });
 		return `<h${level} id="${id}">${inner}</h${level}>`;
 	});
-	return { title: meta.title ?? slug, updated: meta.updated ?? '', html, toc };
+	return { title, updated, html, toc };
 }

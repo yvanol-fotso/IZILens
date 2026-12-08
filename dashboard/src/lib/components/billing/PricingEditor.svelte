@@ -8,7 +8,7 @@
 	import { computeInvoice, type PriceGrid, type Plan, type Service } from '$lib/utils/billing';
 	import { DEFAULT_PRICING_GRID } from '$lib/config/pricing';
 
-	let { pricing = DEFAULT_PRICING_GRID, currencies = ['CAD'], form = null, canWrite = false }: { pricing: any; currencies: string[]; form?: FormState | null; canWrite: boolean } = $props();
+	let { pricing = DEFAULT_PRICING_GRID, currencies = ['CAD'], form = null, canWrite = false, stepUp = true }: { pricing: any; currencies: string[]; form?: FormState | null; canWrite: boolean; stepUp?: boolean } = $props();
 	const i18n = getI18n();
 	const { t } = i18n;
 	let loading = $state(false);
@@ -60,7 +60,7 @@
 			<div class="stack">
 				<Input label={t('adm.pricing.effectiveFrom')} name="effective_from" type="date" />
 				<Textarea label="{t('rx.ui.reason')} *" name="reason" error={err('reason')} />
-				<Input label="{t('rx.ui.stepUp')} *" name="step_up_code" inputmode="numeric" maxlength={6} autocomplete="one-time-code" hint={t('rx.ui.stepUpHint')} error={err('step_up_code')} />
+				{#if stepUp}<Input label="{t('rx.ui.stepUp')} *" name="step_up_code" inputmode="numeric" maxlength={6} autocomplete="one-time-code" hint={t('rx.ui.stepUpHint')} error={err('step_up_code')} />{/if}
 				<div><Button type="submit" variant="brand" {loading}>{t('adm.pricing.publish')}</Button></div>
 			</div>
 		</Card>

@@ -149,6 +149,7 @@ class CaseDetail(CaseSummary):
     scope: ScopeRead
     allowed_actions: list[str]
     decided_by_user_id: uuid.UUID | None
+    decided_by_name: str | None = None
     decided_at: datetime | None
     decision_reason: str | None
     portrait: dict[str, Any] | None = Field(

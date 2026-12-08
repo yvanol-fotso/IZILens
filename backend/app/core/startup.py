@@ -36,11 +36,12 @@ def _create_missing_tables() -> None:
     from app.modules.biometrics.liveness.models import LivenessSession
     from app.modules.credits.models import CreditTransaction
     from app.modules.kyb.models import KybCase, KybDocument
+    from app.modules.platform_content.models import LegalDocument, PricingVersion
 
     engine = get_engine()
     existing = set(inspect(engine).get_table_names())
     platform_flags.create(bind=engine, checkfirst=True)
-    for table in (LivenessSession.__table__, KybCase.__table__, KybDocument.__table__, CreditTransaction.__table__):
+    for table in (LivenessSession.__table__, KybCase.__table__, KybDocument.__table__, CreditTransaction.__table__, PricingVersion.__table__, LegalDocument.__table__):
         if table.name not in existing:
             table.create(bind=engine, checkfirst=True)
             logger.warning("Table %s créée automatiquement (pensez à `alembic upgrade head`)", table.name)
@@ -52,6 +53,10 @@ _NEW_COLUMNS = [
     ("organizations", "plan_code", "VARCHAR(40)"),
     ("organizations", "onboarding_case_id", "VARCHAR(36)"),
     ("kyc_cases", "is_onboarding", "BOOLEAN NOT NULL DEFAULT FALSE"),
+    ("users", "email_verified_at", "TIMESTAMP WITH TIME ZONE"),
+    ("api_keys", "secret_enc", "TEXT"),
+    ("organizations", "suspended_at", "TIMESTAMP WITH TIME ZONE"),
+    ("organizations", "suspended_reason", "VARCHAR(300)"),
 ]
 LEGACY_CREDITS = 100  # organisations déjà existantes : crédits de départ, accès Live conservé
 
@@ -72,6 +77,9 @@ def _ensure_columns() -> None:
     if ("organizations", "live_status") in added:
         with engine.begin() as connection:
             connection.execute(text("UPDATE organizations SET live_status = 'sandbox' WHERE production_enabled = FALSE"))
+    if ("users", "email_verified_at") in added:  # comptes existants : adresse considérée comme vérifiée
+        with engine.begin() as connection:
+            connection.execute(text("UPDATE users SET email_verified_at = CURRENT_TIMESTAMP"))
     if ("organizations", "credits_balance") in added:
         with engine.begin() as connection:
             connection.execute(text(f"UPDATE organizations SET credits_balance = {LEGACY_CREDITS}"))

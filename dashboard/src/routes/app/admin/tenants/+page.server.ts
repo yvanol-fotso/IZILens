@@ -1,13 +1,12 @@
 import { fail } from '@sveltejs/kit';
 import { actionError, createApi } from '$lib/server/api';
-import { toOrganization } from '$lib/server/auth/service';
 import { EP } from '$lib/server/endpoints';
 import { requireSuperAdmin } from '$lib/server/guards';
 import type { Actions, PageServerLoad } from './$types';
 
 export const load: PageServerLoad = async (event) => {
-	const raw = await createApi(event).list<any>(EP.org.list);
-	return { tenants: raw.map(toOrganization).filter((o): o is NonNullable<typeof o> => !!o) };
+	const res = await createApi(event).get<{ items: Record<string, any>[] }>(EP.admin.organizations);
+	return { tenants: res.items };
 };
 
 export const actions: Actions = {
