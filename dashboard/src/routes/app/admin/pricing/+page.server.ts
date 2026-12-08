@@ -15,7 +15,6 @@ export const load: PageServerLoad = async (event) => {
 	return { pricing: { ...pricing.data, version: pricing.version }, history, currencies: PRICING_CURRENCIES };
 };
 
-/** `plans.starter.monthly.CAD` → objet imbriqué. */
 function nest(entries: [string, string][]) {
 	const out: Record<string, any> = {};
 	for (const [k, v] of entries) {
@@ -37,7 +36,6 @@ export const actions: Actions = {
 		const reason = String(fd.get('reason') ?? '').trim();
 		if (!reason) return fail(400, { ok: false, errors: { reason: 'contact.errors.required' } });
 		try {
-			// Nouvelle version : la précédente est conservée (historique) ; site public et facturation lisent la même grille.
 			await createApi(event).put(EP.admin.contentPricing, { data, reason });
 		} catch (e) {
 			return fail(400, { ok: false, message: actionError(e).message });

@@ -3,7 +3,6 @@
 	import { getI18n } from '$lib/i18n/index.svelte';
 	import { CopyButton } from '$lib/components/shared';
 
-	/** Clé API affichée masquée, avec bouton œil et bouton « Copier » (utilisable à tout moment). */
 	let { value, prefix }: { value: string | null; prefix: string } = $props();
 	const en = $derived(getI18n().locale === 'en');
 	let shown = $state(false);

@@ -4,7 +4,6 @@ import { loadPricing } from '$lib/server/content';
 import { EPX } from '$lib/server/endpoints';
 import type { Actions, PageServerLoad } from './$types';
 
-/** Facturation de l'organisation : abonnement, consommation du mois et factures émises (données réelles). */
 export const load: PageServerLoad = async (event) => {
 	const api = createApi(event);
 	const subscription = await api.safe(api.get<Record<string, any>>(EPX.billing.subscription), null as Record<string, any> | null);
@@ -22,7 +21,6 @@ export const load: PageServerLoad = async (event) => {
 };
 
 export const actions: Actions = {
-	/** « Choisir ce forfait » : valide l'abonnement (crédits + facture + clé Live), puis renvoie vers les clés API. */
 	subscribe: async (event) => {
 		const d = await event.request.formData();
 		const plan_code = String(d.get('plan_code') ?? '');

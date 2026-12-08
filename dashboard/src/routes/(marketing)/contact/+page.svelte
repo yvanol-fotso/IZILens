@@ -5,6 +5,7 @@
 	import { Button, PageHero } from '$lib/components/shared';
 	import { signupHref } from '$lib/config/services';
 
+	import { PhotoBanner, PhotoMarquee, PhotoMosaic, PhotoStrip } from '$lib/components/marketing';
 	let { data, form } = $props();
 	const { t } = getI18n();
 </script>
@@ -23,6 +24,7 @@
 	<div class="container done"><Confirmation reference={form.reference as string} /></div>
 {:else}
 	<ContactCards />
+	<PhotoStrip ids={['airport', 'payment', 'business']} />
 	<div class="container forms">
 		<section id="form"><RequestForm kind="contact" {form} presetType={data.preset.type} presetServices={data.preset.services} /></section>
 	</div>

@@ -20,7 +20,6 @@ export const actions: Actions = {
 		if (!/^\d{6}$/.test(code) && !/^[A-Za-z0-9-]{8,}$/.test(code)) return fail(400, { ok: false, message: 'auth.errors.invalid' });
 		let tokens: TokenPair;
 		try {
-			// `code` = code TOTP à 6 chiffres, ou code de récupération.
 			tokens = await backendJson<TokenPair>(EPX.auth.mfaVerify, { method: 'POST', json: { mfa_token: challenge.token, code } });
 		} catch (e) {
 			if (e instanceof BackendError && e.status === 503) return fail(503, { ok: false, message: 'auth.errors.unreachable' });

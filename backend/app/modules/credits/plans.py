@@ -1,9 +1,4 @@
-"""Crédits et modules inclus dans chaque forfait.
-
-Les NOMS et PRIX viennent de la grille tarifaire unique (administrable : Admin → Tarifs) ; ce fichier ne porte que ce que
-la plateforme accorde à la souscription : crédits offerts et modules activés. Codes = ceux de la grille (starter, business,
-enterprise).
-"""
+"""Crédits et modules inclus dans chaque forfait."""
 
 TRIAL_CREDITS = 20  # crédits de test offerts à l'inscription (clé sandbox)
 

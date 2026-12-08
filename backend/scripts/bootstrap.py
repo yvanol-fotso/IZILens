@@ -1,7 +1,4 @@
-"""Initialise la plateforme : parcours par défaut, super administrateur et, avec --demo, une organisation de démonstration.
-
-Usage : python scripts/bootstrap.py --email admin@izilens.com [--demo]
-"""
+"""Initialise la plateforme : parcours par défaut, super administrateur et, avec --demo, une organisation de démonstration."""
 
 import argparse
 import getpass

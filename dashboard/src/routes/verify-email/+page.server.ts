@@ -2,7 +2,6 @@ import { redirect } from '@sveltejs/kit';
 import { backendJson } from '$lib/server/backend';
 import type { PageServerLoad } from './$types';
 
-/** Lien reçu par e-mail : confirme l'adresse puis renvoie vers la page de connexion. */
 export const load: PageServerLoad = async ({ url }) => {
 	const token = url.searchParams.get('token') ?? '';
 	let ok = false;

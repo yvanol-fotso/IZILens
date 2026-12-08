@@ -19,7 +19,7 @@
 		subtitle={t('marketing.pricing.subtitle')} 
 	/>
 	
-	<PricingTables data={data.pricing} showSimulator={true} />
+	<PricingTables data={data.pricing} />
 	
 	<div class="faq-section">
 		<Card title={t('marketing.pricing.faq')}>

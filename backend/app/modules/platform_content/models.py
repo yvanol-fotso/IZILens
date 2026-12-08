@@ -9,10 +9,7 @@ from app.core.types import JsonType
 
 
 class PricingVersion(UUIDPrimaryKeyMixin, Base):
-    """Grille tarifaire versionnée : source unique du site public ET de la facturation de l'application.
-
-    Chaque enregistrement crée une NOUVELLE version ; les précédentes sont conservées (historique).
-    """
+    """Grille tarifaire versionnée : source unique du site public ET de la facturation de l'application."""
 
     __tablename__ = "pricing_versions"
 

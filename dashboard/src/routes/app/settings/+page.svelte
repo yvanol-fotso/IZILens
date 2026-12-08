@@ -1,6 +1,6 @@
 <script lang="ts">
 	import { getI18n } from '$lib/i18n/index.svelte';
-	import { OrganizationCard, PreferencesForm, ProfileForm, SecurityCard } from '$lib/components/settings';
+	import { PreferencesForm, ProfileForm, SecurityCard } from '$lib/components/settings';
 	import { PageHeader } from '$lib/components/shared';
 	let { data, form } = $props();
 	const { t } = getI18n();
@@ -11,7 +11,6 @@
 	<ProfileForm user={data.user} {form} />
 	<PreferencesForm />
 	<SecurityCard {form} />
-	<OrganizationCard user={data.user} />
 </div>
 
 <style>

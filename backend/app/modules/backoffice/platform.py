@@ -185,7 +185,6 @@ def audit(
     return Page(items=items, total=total, page=page, page_size=page_size)
 
 
-# ----------------------------------------------------------------------------- vérifications d'identité des clients (go-live)
 
 
 def _case_row(c: KycCase, names: dict, users: dict) -> dict:
@@ -229,7 +228,6 @@ def verifications(_: Principal = Depends(platform), db: Session = Depends(get_db
     return {"counts": counts, "queue": [r for r in rows if r["status"] not in done], "history": [r for r in rows if r["status"] in done], "tenants": tenants}
 
 
-# ----------------------------------------------------------------------------- organisations
 
 
 class SuspendRequest(BaseModel):

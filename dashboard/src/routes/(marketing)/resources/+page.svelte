@@ -4,6 +4,7 @@
 	import { ResourceCenter } from '$lib/components/resources';
 	import { Button, CtaBand, PageHero } from '$lib/components/shared';
 	import Img from '$lib/components/shared/Img.svelte';
+	import { PhotoBanner, PhotoMarquee, PhotoMosaic, PhotoStrip } from '$lib/components/marketing';
 	const { t } = getI18n();
 </script>
 
@@ -16,6 +17,7 @@
 	{/snippet}
 </PageHero>
 <ResourceCenter />
+<PhotoStrip ids={['verify', 'passport', 'fingerprint']} />
 
 <section class="dev">
 	<div class="container">

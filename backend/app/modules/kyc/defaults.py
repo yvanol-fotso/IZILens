@@ -23,13 +23,10 @@ DECISION_RULE_VALUES = ("manual_review", "not_verified")
 THRESHOLD_KEYS = ("ocr_review", "name_match", "name_partial")
 BILLING_KEYS = ("case_created", "attempts", "manual_review", "extra_checks")
 
-# Valeurs provisoires : à valider par Kafintech (parameters_validated reste faux tant que ce n'est pas fait).
 DEFAULT_JOURNEY: dict[str, Any] = {
     "code": "standard",
     "name": "Parcours KYC standard",
     "is_default": True,
-    # L'identité déclarée est facultative : si elle est fournie, elle est comparée (declared_match), sinon
-    # l'analyste compare lui-même les données lues avec ses propres informations.
     "required_checks": ["document_quality", "document_recognition", "ocr_extraction"],
     "max_attempts": {"recapture": 3, "data_correction": 2, "technical_retry": 3},
     "expiry_hours": 72,
@@ -50,8 +47,6 @@ DEFAULT_JOURNEY: dict[str, Any] = {
     "parameters_validated": False,
 }
 
-# Parcours plateforme « document + visage » : après la lecture du document, le dossier attend le liveness
-# (lien envoyé à la personne) puis la comparaison entre son visage et la photo du document.
 LIVENESS_JOURNEY: dict[str, Any] = {
     **DEFAULT_JOURNEY,
     "code": "kyc_liveness",
@@ -62,9 +57,6 @@ LIVENESS_JOURNEY: dict[str, Any] = {
 }
 PLATFORM_JOURNEYS: tuple[dict[str, Any], ...] = (DEFAULT_JOURNEY, LIVENESS_JOURNEY)
 
-# Pays prioritaires (voir PRIORITY_COUNTRIES) : carte nationale d'identité, passeport et titre de séjour (3 documents par pays).
-# Seule la CNI du Cameroun dispose d'une extraction OCR dédiée ; pour les autres documents, l'image est enregistrée,
-# la reconnaissance automatique échoue et le dossier passe en revue manuelle (le client compare les images).
 _COUNTRIES = {
     "CA": ("Canada", "Canada", "Carte d'identité", "ID card"),
     "CM": ("Cameroun", "Cameroon", "Carte nationale d'identité", "National identity card"),

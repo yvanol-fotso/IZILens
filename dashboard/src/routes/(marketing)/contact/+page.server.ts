@@ -22,7 +22,6 @@ async function handle(kind: RequestKind, { request, getClientAddress, locals }: 
 	const s = (k: string, max = 200) => String(d.get(k) ?? '').trim().slice(0, max);
 	const values: Record<string, string> = { full_name: s('full_name'), company: s('company'), email: s('email').toLowerCase(), country: s('country'), role: s('role'), phone: s('phone', 40), type: s('type', 30), subject: s('subject', 200), sector: s('sector'), volume: s('volume', 40) };
 
-	// Anti-spam : champ leurre rempli ⇒ robot ; limitation par IP
 	if (s('website')) return fail(400, { ok: false, kind, message: 'contact.errors.spam', values });
 	let ip = 'unknown';
 	try { ip = getClientAddress(); } catch { /* derrière un proxy sans en-tête */ }

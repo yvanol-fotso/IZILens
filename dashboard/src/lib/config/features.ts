@@ -1,44 +1,29 @@
-/**
- * ╔═══════════════════════════════════════════════════════════════════════════════╗
- * ║  INTERRUPTEUR DES FONCTIONNALITÉS : le SEUL fichier à modifier pour ouvrir     ║
- * ║  une fonctionnalité « Bientôt ».                                               ║
- * ╚═══════════════════════════════════════════════════════════════════════════════╝
- *
- *   'live' → fonctionnalité ouverte : menu cliquable, page accessible.
- *   'hidden' → fonctionnalité développée mais ABSENTE du menu (adresse directe redirigée).
- *            Passez à 'live' pour la faire réapparaître, cliquable.
- *   'soon' → fonctionnalité développée mais VERROUILLÉE : badge « Bientôt », clic bloqué,
- *            et l'accès direct par l'adresse redirige vers le tableau de bord.
- *
- * Pour activer une fonctionnalité après accord commercial : passez simplement sa valeur à 'live'.
- */
+// live: active | soon: visible, click blocked | hidden: not shown
 export type Availability = 'live' | 'soon' | 'hidden';
 
 export const FEATURES = {
-	// ── Espace client ────────────────────────────────────────────────────────
 	overview: 'live',
-	verifications: 'live', // KYC
+	verifications: 'live',
 	kyb: 'live',
-	liveness: 'live', // intégré au parcours de vérification (plus d'entrée de menu)
+	liveness: 'live',
 	apiKeys: 'live',
 	developers: 'live',
 	settings: 'live',
 	billing: 'live',
-	team: 'hidden', // Équipe : fonctionnalité prête, masquée → 'live' pour l'afficher
-	audit: 'hidden', // Journal d'audit : idem
-	biometrics: 'soon', // empreinte digitale
+	team: 'hidden',
+	audit: 'hidden',
+	biometrics: 'soon',
 	aml: 'soon',
 
-	// ── Espace d'administration Kafintech ────────────────────────────────────
 	adminSummary: 'live',
 	adminOrganizations: 'live',
-	adminVerifications: 'live', // identités des organisations clientes (passage en Live)
+	adminVerifications: 'live',
 	adminSubscriptions: 'live',
 	adminDevelopers: 'live',
 	adminMembers: 'live',
-	adminPricing: 'hidden', // éditeur des forfaits (site + facturation) : prêt, masqué → 'live' pour l'afficher
-	adminLegal: 'hidden', // éditeur Conditions / Confidentialité / Cookies, versions conservées : idem
-	adminAudit: 'hidden', // journal d'audit : idem
+	adminPricing: 'hidden',
+	adminLegal: 'hidden',
+	adminAudit: 'hidden',
 	adminSystem: 'live'
 } as const satisfies Record<string, Availability>;
 

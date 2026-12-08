@@ -10,7 +10,6 @@ export const load: PageServerLoad = async (event) => {
 	return { org, adminEmail: event.locals.user?.email ?? '' };
 };
 
-/** Suspension / réactivation : le serveur exige aussi l'e-mail de l'administrateur (le modal n'est pas la seule barrière). */
 async function change(event: any, kind: 'suspend' | 'reactivate') {
 	requireSuperAdmin(event);
 	const d = await event.request.formData();

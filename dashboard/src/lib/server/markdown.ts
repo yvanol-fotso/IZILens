@@ -25,10 +25,6 @@ function frontmatter(raw: string): { meta: Record<string, string>; body: string 
 	return { meta, body: raw.slice(m[0].length) };
 }
 
-/**
- * Charge /src/content/<locale>/<slug>.md. Le contenu est du Markdown de confiance (versionné dans le dépôt) :
- * on peut donc le faire réécrire/mettre à jour par une IA sans toucher au code.
- */
 export function loadDoc(locale: Locale, slug: string): LegalDoc {
 	const raw = files[`/src/content/${locale}/${slug}.md`] ?? files[`/src/content/fr/${slug}.md`];
 	if (!raw) error(404, { message: 'not_found', code: 'not_found' });
@@ -36,14 +32,12 @@ export function loadDoc(locale: Locale, slug: string): LegalDoc {
 	return buildDoc(body, meta.title ?? slug, meta.updated ?? '');
 }
 
-/** Markdown brut d'un document statique (sans en-tête) : sert de point de départ à l'éditeur Kafintech. */
 export function staticMarkdown(locale: Locale, slug: string): { title: string; body: string } {
 	const raw = files[`/src/content/${locale}/${slug}.md`] ?? files[`/src/content/fr/${slug}.md`] ?? '';
 	const { meta, body } = frontmatter(raw);
 	return { title: meta.title ?? slug, body: body.trim() };
 }
 
-/** Rend un Markdown en document légal ; les balises actives (script, gestionnaires on*) sont retirées par précaution. */
 export function buildDoc(body: string, title: string, updated: string): LegalDoc {
 	const toc: LegalDoc['toc'] = [];
 	let html = marked.parse(body, { async: false }) as string;

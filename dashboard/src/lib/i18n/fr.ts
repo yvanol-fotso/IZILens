@@ -414,7 +414,6 @@ const fr = {
 		subtitle: 'Votre profil, vos préférences et la sécurité de votre compte.',
 		profile: { title: 'Profil', fullName: 'Nom complet', email: 'E-mail', saved: 'Profil mis à jour.' },
 		preferences: { title: 'Préférences', language: "Langue de l'interface", theme: 'Thème' },
-		organization: { title: 'Organisation', slug: 'Identifiant', modules: 'Modules activés', readonly: "Contactez Kafintech pour modifier les modules de votre organisation." },
 		security: {
 			title: 'Sécurité',
 			currentPassword: 'Mot de passe actuel',
@@ -497,6 +496,11 @@ const fr = {
 		goHome: "Retour à l'accueil",
 		goDashboard: 'Retour au tableau de bord'
 	},
+	photos: { alt: {
+		payment: 'Paiement mobile vérifié en toute sécurité', fingerprint: "Lecture d'empreinte digitale sur smartphone", airport: "Voyageur au contrôle d'identité à l'aéroport",
+		developer: 'Développeur intégrant les API IZI LENS', night: 'Surveillance de conformité en continu', business: "Dirigeants d'entreprise en réunion de vérification",
+		faceScan: 'Reconnaissance faciale et détection de présence réelle', verify: "Vérification d'identité réussie", flow: 'Parcours de vérification de bout en bout',
+		scanId: "Scan d'une pièce d'identité", passport: 'Passeport vérifié automatiquement' } },
 	toast: { saved: 'Modifications enregistrées.', error: "L'action a échoué.", copied: 'Copié dans le presse-papiers.' }
 };
 
