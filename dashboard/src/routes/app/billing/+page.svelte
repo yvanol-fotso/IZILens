@@ -2,7 +2,8 @@
 	import { CreditCard, FileText, Gauge } from '@lucide/svelte';
 	import { getI18n } from '$lib/i18n/index.svelte';
 	import { formatDate } from '$lib/utils/format';
-	import { GoLive } from '$lib/components/credits';
+	import { enhance } from '$app/forms';
+	import { PricingTables } from '$lib/components/billing';
 	import { Badge, Card, EmptyState, PageHeader } from '$lib/components/shared';
 
 	let { data, form } = $props();
@@ -17,13 +18,31 @@
 	const tone = (s: string) => (s === 'paid' ? 'success' : s === 'issued' || s === 'open' ? 'warning' : 'neutral') as 'success' | 'warning' | 'neutral';
 	const sub = $derived(data.subscription);
 	const cons = $derived(data.consumption);
+	const approved = $derived(data.credits && (data.credits.live_status === 'identity_approved' || data.credits.live_status === 'live'));
+	let chosen = $state({ plan: '', currency: 'XOF', cycle: 'monthly' });
+	let formEl = $state<HTMLFormElement>();
+	let busy = $state(false);
+	const choose = (plan: string, currency: string, cycle: string) => {
+		chosen = { plan, currency, cycle };
+		queueMicrotask(() => formEl?.requestSubmit());
+	};
 </script>
 
 <svelte:head><title>{L('Facturation', 'Billing')} · IZI LENS</title></svelte:head>
 <PageHeader title={L('Facturation', 'Billing')} subtitle={L('Votre abonnement, la consommation du mois en cours et vos factures.', 'Your subscription, this month’s usage and your invoices.')} />
 
 <div class="stack">
-	{#if data.credits}<GoLive credits={data.credits} plans={data.plans} documents={data.documents} form={form as any} />{/if}
+	<Card title={L('Forfaits', 'Plans')} description={L('Mêmes forfaits et mêmes prix que sur le site public. Choisir un forfait valide votre abonnement, ajoute vos crédits et génère votre clé Live.', 'Same plans and prices as the public website. Choosing a plan validates your subscription, adds your credits and generates your Live key.')}>
+		{#if form?.error}<p class="err" role="alert">{form.error}</p>{/if}
+		{#if !approved}
+			<p class="gate">{L('Pour souscrire, validez d’abord l’identité de votre organisation (pièce + liveness) dans', 'To subscribe, first verify your organization’s identity (ID + liveness) in')} <a href="/app/api-keys">{L('Clés API', 'API keys')}</a>.</p>
+		{/if}
+		<PricingTables data={data.pricing} showSimulator={false} currentPlan={data.credits?.plan_code ?? null} onChoose={choose} busy={busy || !approved} chooseLabel={L('Choisir ce forfait', 'Choose plan')} />
+		<form bind:this={formEl} method="POST" action="?/subscribe" use:enhance={() => { busy = true; return async ({ update }) => { await update({ reset: false }); busy = false; }; }}>
+			<input type="hidden" name="plan_code" value={chosen.plan} /><input type="hidden" name="currency" value={chosen.currency} /><input type="hidden" name="cycle" value={chosen.cycle} />
+		</form>
+		<p class="note">{L('Aucun paiement en ligne n’est branché pour le moment : la souscription est enregistrée et facturée par Kafintech.', 'No online payment is connected yet: the subscription is recorded and invoiced by Kafintech.')}</p>
+	</Card>
 	<Card title={L('Abonnement', 'Subscription')}>
 		{#if sub}
 			<div class="row">
@@ -70,4 +89,6 @@
 	.est { margin: 0.8rem 0 0; font-size: var(--fs-sm); }
 	.scroll { overflow-x: auto; } table { width: 100%; border-collapse: collapse; font-size: var(--fs-sm); min-width: 520px; th { text-align: left; font-size: var(--fs-xs); color: var(--fg-muted); padding: 0.8rem 1rem; border-bottom: 1px solid var(--border); } td { padding: 0.8rem 1rem; border-bottom: 1px solid var(--border); } .n { text-align: right; } .mono { font-family: var(--font-mono); } }
 	.err { color: var(--danger); padding: 0.8rem 1rem; }
+	.gate { background: var(--warning-bg); color: var(--warning); padding: 0.7rem 0.9rem; border-radius: var(--radius-sm); font-weight: 600; font-size: var(--fs-sm); a { text-decoration: underline; } }
+	.note { font-size: var(--fs-xs); color: var(--fg-muted); }
 </style>

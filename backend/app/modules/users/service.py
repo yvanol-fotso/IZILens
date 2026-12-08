@@ -9,6 +9,7 @@ from app.core.config import get_settings
 from app.core.exceptions import Conflict, Forbidden, NotFound, ValidationFailed
 from app.core.principal import Principal
 from app.core.security import hash_password
+from app.core.time import utcnow
 from app.modules.audit import service as audit
 from app.modules.organizations.models import Organization
 from app.modules.users.models import User
@@ -35,6 +36,7 @@ def create_user(db: Session, principal: Principal, payload: UserCreate) -> User:
         if db.get(Organization, organization_id) is None:
             raise NotFound("Organisation introuvable", code="ORGANIZATION_NOT_FOUND")
     user = User(
+        email_verified_at=utcnow(),  # compte créé par un administrateur : adresse considérée comme vérifiée
         organization_id=organization_id,
         email=payload.email,
         full_name=payload.full_name,

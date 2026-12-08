@@ -96,6 +96,7 @@ def login_with_claims(db: Session, claims: dict[str, Any], ip: str | None) -> To
             password_hash=None,
             organization_name=None,
             ip=ip,
+            verified=True,
         )
     if user is None:
         raise Forbidden(
@@ -118,6 +119,8 @@ def login_with_claims(db: Session, claims: dict[str, Any], ip: str | None) -> To
         )
         db.commit()
         raise Unauthorized("Connexion refusée", code="INVALID_CREDENTIALS")
+    if user.email_verified_at is None:
+        user.email_verified_at = utcnow()  # Google a vérifié l'adresse
     user.last_login_at = utcnow()
     user.failed_login_attempts = 0
     from app.modules.auth.service import _promote_platform_admin, ensure_organization

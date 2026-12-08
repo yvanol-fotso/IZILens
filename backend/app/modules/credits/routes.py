@@ -29,6 +29,8 @@ platform = require_access(*PLATFORM_ROLES, tenant=False)
 
 class Subscribe(BaseModel):
     plan_code: str = Field(min_length=2, max_length=40)
+    currency: str = Field(default="XOF", pattern=r"^[A-Z]{3}$")
+    cycle: str = Field(default="monthly", pattern=r"^(monthly|annual)$")
 
 
 class Grant(BaseModel):
@@ -112,7 +114,7 @@ def go_live_identity(
 
 @router.post("/subscribe", summary="Valider un forfait : crédits ajoutés et accès Live (identité validée requise)")
 def subscribe(payload: Subscribe, principal: Principal = Depends(tenant), db: Session = Depends(get_db)):
-    organization = service.subscribe(db, principal, payload.plan_code)
+    organization = service.subscribe(db, principal, payload.plan_code, payload.currency, payload.cycle)
     return _overview(db, organization)
 
 

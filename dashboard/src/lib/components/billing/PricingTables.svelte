@@ -5,7 +5,18 @@
 	import { Card, Button } from '$lib/components/shared';
 	import { Check } from '@lucide/svelte';
 
-	let { data = DEFAULT_PRICING_GRID, currentPlan = 'starter' as Plan, showSimulator = true } = $props();
+	/**
+	 * Mêmes cartes de forfaits sur le site public et dans la facturation de l'application.
+	 * `onChoose` fourni (application) : le bouton valide l'abonnement ; sinon il renvoie vers l'inscription (site public).
+	 */
+	let {
+		data = DEFAULT_PRICING_GRID,
+		currentPlan = null as Plan | null,
+		showSimulator = true,
+		onChoose = undefined as undefined | ((plan: Plan, currency: string, cycle: 'monthly' | 'annual') => void),
+		busy = false,
+		chooseLabel = ''
+	} = $props();
 	
 	const i18n = getI18n();
 	const { t } = i18n;
@@ -67,9 +78,15 @@
 					<li><Check size={16} /> {sim.biometrics} {t('rx.o.biometrics')} {t('marketing.pricing.included')}</li>
 					{#if plan === 'enterprise'}<li><Check size={16} /> {t('adm.pricing.minimum')} : {money(data.plans[plan].minimum_commitment?.[selectedCurrency] ?? 0)}</li>{/if}
 				</ul>
-				<Button href="/register" variant={plan === 'business' ? 'brand' : 'outline'} block>
-					{plan === 'enterprise' ? t('marketing.pricing.contact') : t('marketing.pricing.start')}
-				</Button>
+				{#if onChoose}
+					<Button variant={plan === 'business' ? 'brand' : 'outline'} block disabled={busy || currentPlan === plan} onclick={() => onChoose(plan, selectedCurrency, sim.cycle)}>
+						{currentPlan === plan ? t('marketing.pricing.included') : chooseLabel}
+					</Button>
+				{:else}
+					<Button href="/register" variant={plan === 'business' ? 'brand' : 'outline'} block>
+						{plan === 'enterprise' ? t('marketing.pricing.contact') : t('marketing.pricing.start')}
+					</Button>
+				{/if}
 			</Card>
 		{/each}
 	</div>

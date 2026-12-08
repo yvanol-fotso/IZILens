@@ -16,7 +16,7 @@
 	{#if data.notice}<div class="notice"><FormAlert form={{ ok: true }} successMessage={t(data.notice)} /></div>{/if}
 	{#if data.oauthError}<div class="notice"><FormAlert form={{ ok: false, message: data.oauthError }} /></div>{/if}
 
-	<LoginForm {form} next={data.next} />
+	<LoginForm {form} next={data.next}  email={data.email} />
 
 	<p class="alt">{t('auth.login.noAccount')} <a href="/register">{t('auth.login.signUp')}</a></p>
 </AuthShell>

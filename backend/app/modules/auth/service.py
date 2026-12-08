@@ -5,7 +5,7 @@ from sqlalchemy import select
 from sqlalchemy.orm import Session
 
 from app.core.config import get_settings
-from app.core.exceptions import Unauthorized, ValidationFailed
+from app.core.exceptions import Forbidden, Unauthorized, ValidationFailed
 from app.core.principal import Principal
 from app.core.security import (
     create_token,
@@ -64,6 +64,10 @@ def authenticate(db: Session, email: str, password: str, ip: str | None, mfa_cod
         )
         db.commit()
         raise _invalid_credentials()
+
+    if user.email_verified_at is None:
+        db.rollback()
+        raise Forbidden("Confirmez votre adresse e-mail avant de vous connecter.", code="EMAIL_NOT_VERIFIED")
 
     from app.modules.auth import mfa
 
@@ -171,7 +175,14 @@ def ensure_organization(db: Session, user: User) -> None:
 
 
 def create_account(
-    db: Session, *, full_name: str, email: str, password_hash: str | None, organization_name: str | None, ip: str | None
+    db: Session,
+    *,
+    full_name: str,
+    email: str,
+    password_hash: str | None,
+    organization_name: str | None,
+    ip: str | None,
+    verified: bool = False,
 ) -> User:
     """Crée le compte ET son organisation (active, modules par défaut) ; la personne en devient administratrice.
 
@@ -207,6 +218,7 @@ def create_account(
         role=role,
         organization_id=organization.id if organization else None,
         password_hash=password_hash,
+        email_verified_at=utcnow() if verified else None,
     )
     db.add(user)
     try:
@@ -242,8 +254,8 @@ def _default_org_name(full_name: str, email: str) -> str:
 
 def register(
     db: Session, *, full_name: str, email: str, password: str, ip: str | None, organization_name: str | None = None
-) -> TokenPair:
-    """Inscription libre : compte + organisation créés immédiatement, la personne est connectée tout de suite."""
+) -> dict:
+    """Inscription libre : compte + organisation créés ; un e-mail avec un lien à durée limitée confirme l'adresse."""
     from app.core.exceptions import Forbidden
 
     if not get_settings().self_signup_enabled and not get_settings().is_platform_admin_email(email):
@@ -256,9 +268,12 @@ def register(
         organization_name=organization_name,
         ip=ip,
     )
-    user.last_login_at = utcnow()
+    from app.modules.auth import verification
+
+    verification.send_verification(db, user)
     db.commit()
-    return issue_tokens(user)
+    verification.dispatch_in_background()
+    return {"verification_required": True, "email": user.email}
 
 
 def logout(db: Session, principal: Principal) -> None:

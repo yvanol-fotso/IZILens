@@ -1,8 +1,8 @@
 <script lang="ts">
-	import { X } from '@lucide/svelte';
+	import { ArrowLeft, X } from '@lucide/svelte';
 	import { page } from '$app/state';
 	import { focusTrap } from '$lib/actions/focusTrap';
-	import { adminNav, appNav, isLocked, type NavItem } from '$lib/config/navigation';
+	import { adminNav, appNav, isHiddenItem, isLocked, type NavItem } from '$lib/config/navigation';
 	import { moduleEnabled } from '$lib/config/modules';
 	import { can } from '$lib/config/permissions';
 	import { getI18n } from '$lib/i18n/index.svelte';
@@ -15,7 +15,7 @@
 	const { t } = i18n;
 	const path = $derived(page.url.pathname);
 
-	const visible = (item: NavItem) => (!item.permission || can(user.role, item.permission)) && (!item.module || moduleEnabled(user, item.module));
+	const visible = (item: NavItem) => !isHiddenItem(item) && (!item.permission || can(user.role, item.permission)) && (!item.module || moduleEnabled(user, item.module));
 	const groups = $derived(appNav.map((g) => ({ ...g, items: g.items.filter(visible) })).filter((g) => g.items.length));
 	const isActive = (item: NavItem) => (item.exact ? path === item.href : path === item.href || path.startsWith(item.href + '/'));
 
@@ -49,7 +49,7 @@
 		{#if user.role === 'super_admin'}
 			<!-- Équipe Kafintech : une seule liste, sans sections client. -->
 			<div class="group">
-				{#each adminNav as item (item.href)}{@render link(item)}{/each}
+				{#each adminNav.filter((i) => !isHiddenItem(i)) as item (item.href)}{@render link(item)}{/each}
 			</div>
 		{:else}
 			{#each groups as g (g.key)}
@@ -60,6 +60,7 @@
 			{/each}
 		{/if}
 	</nav>
+	<a class="back" href="/"><ArrowLeft size={16} />{i18n.locale === 'en' ? 'Back to website' : 'Retour au site'}</a>
 	<div class="org">
 		<span>{user.organization?.name ?? 'Kafintech'}</span>
 	</div>
@@ -76,6 +77,7 @@
 {/if}
 
 <style lang="scss">
+	.back { display: flex; align-items: center; gap: 0.5rem; margin: 0 0.75rem 0.5rem; padding: 0.6rem 0.8rem; border-radius: var(--radius); color: #c2d3ea; text-decoration: none; font-size: var(--fs-sm); font-weight: 600; border: 1px solid rgb(255 255 255 / 0.14); &:hover { background: rgb(255 255 255 / 0.08); color: #fff; } }
 	.side { position: sticky; top: 0; height: 100dvh; width: var(--sidebar-w); flex-shrink: 0; background: var(--brand-navy); color: #c2d3ea; display: flex; flex-direction: column; border-right: 1px solid rgb(255 255 255 / 0.06); }
 	.head { padding: 1.25rem 1.3rem 1rem; }
 	nav { flex: 1; overflow-y: auto; padding: 0.25rem 0.8rem 1rem; display: grid; gap: 1.1rem; align-content: start; }

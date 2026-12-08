@@ -26,6 +26,8 @@ export const EP = {
 	},
 	apiKeys: {
 		list: '/api-keys',
+		overview: '/api-keys/overview',
+		rotate: (env: string) => `/api-keys/${env}/rotate`,
 		one: (id: string) => `/api-keys/${id}`
 	},
 	kyc: {
@@ -59,18 +61,19 @@ export const EP = {
 	/** Espace Kafintech : files de traitement de toutes les organisations. */
 	admin: {
 		summary: '/admin/summary',
-		notifications: '/admin/notifications',
-		kycCases: '/admin/kyc/cases',
+		verifications: '/admin/verifications',
 		kycOne: (id: string) => `/admin/kyc/cases/${id}`,
 		kycDecision: (id: string) => `/admin/kyc/cases/${id}/decision`,
 		kycRequestAction: (id: string) => `/admin/kyc/cases/${id}/request-action`,
-		kybCases: '/admin/kyb/cases',
-		kybStats: '/admin/kyb/stats',
-		kybOne: (id: string) => `/admin/kyb/cases/${id}`,
-		kybDecision: (id: string) => `/admin/kyb/cases/${id}/decision`,
-		kybRequestInfo: (id: string) => `/admin/kyb/cases/${id}/request-info`,
-		livenessSessions: '/admin/liveness/sessions',
-		livenessStats: '/admin/liveness/stats',
+		organizations: '/admin/organizations',
+		organization: (id: string) => `/admin/organizations/${id}`,
+		suspend: (id: string) => `/admin/organizations/${id}/suspend`,
+		reactivate: (id: string) => `/admin/organizations/${id}/reactivate`,
+		contentPricing: '/admin/content/pricing',
+		contentPricingHistory: '/admin/content/pricing/history',
+		contentLegal: '/admin/content/legal',
+		contentLegalVersion: (id: string) => `/admin/content/legal/versions/${id}`,
+		contentLegalRestore: (id: string) => `/admin/content/legal/versions/${id}/restore`,
 		members: '/admin/members',
 		subscriptions: '/admin/subscriptions',
 		developersUsage: '/admin/developers/usage',

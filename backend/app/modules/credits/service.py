@@ -31,6 +31,9 @@ def start_trial(db: Session, organization: Organization) -> None:
     organization.credits_balance = TRIAL_CREDITS
     db.flush()
     _ledger(db, organization, TRIAL_CREDITS, "trial", "Crédits de test")
+    from app.modules.api_keys.service import ensure_key
+
+    ensure_key(db, organization, "sandbox")  # clé de test créée dès l'inscription, copiable à tout moment
 
 
 def consume(db: Session, principal: Principal, kind: str, *, case=None) -> None:
@@ -101,7 +104,16 @@ def require_can_start_onboarding(db: Session, principal: Principal) -> Organizat
     return organization
 
 
-def subscribe(db: Session, principal: Principal, plan_code: str) -> Organization:
+def subscribe(db: Session, principal: Principal, plan_code: str, currency: str = "XOF", cycle: str = "monthly") -> Organization:
+    """Valide le forfait : crédits ajoutés, facture enregistrée, clé Live générée. Aucune passerelle de paiement n'est branchée."""
+    from datetime import timedelta
+
+    from app.core.numbering import next_value
+    from app.core.time import utcnow
+    from app.modules.api_keys.service import ensure_key
+    from app.modules.billing.models import BillingPlan, Invoice, Subscription
+    from app.modules.platform_content.service import current_pricing
+
     organization = db.get(Organization, principal.organization_id)
     plan = get_plan(plan_code)
     if plan is None:
@@ -110,13 +122,53 @@ def subscribe(db: Session, principal: Principal, plan_code: str) -> Organization
         raise Forbidden(
             "Faites d'abord valider votre identité (pièce + liveness) pour passer en Live", code="IDENTITY_NOT_APPROVED"
         )
+    grid = current_pricing(db)["data"]["plans"].get(plan_code) or {}
+    price = (grid.get("annual" if cycle == "annual" else "monthly") or {}).get(currency)
+    if price is None:
+        raise ValidationFailed("Ce forfait n'est pas tarifé dans cette devise", code="CURRENCY_NOT_IN_PLAN")
+
+    billing_plan = db.scalar(select(BillingPlan).where(BillingPlan.code == plan_code))
+    if billing_plan is None:
+        billing_plan = BillingPlan(code=plan_code, name=plan_code.capitalize(), prices={})
+        db.add(billing_plan)
+        db.flush()
+    today = utcnow().date()
+    for previous in db.scalars(
+        select(Subscription).where(Subscription.organization_id == organization.id, Subscription.status == "active")
+    ).all():
+        previous.status, previous.ended_at = "cancelled", today
+    subscription = Subscription(
+        organization_id=organization.id, plan_id=billing_plan.id, currency=currency, started_at=today
+    )
+    db.add(subscription)
+    db.flush()
+    period_end = today + timedelta(days=365 if cycle == "annual" else 30)
+    year = today.year
+    db.add(
+        Invoice(
+            number=f"INV-{year}-{next_value(db, f'INV-{year}'):06d}",
+            organization_id=organization.id,
+            subscription_id=subscription.id,
+            period_start=today,
+            period_end=period_end,
+            currency=currency,
+            status="paid",
+            lines=[{"description": f"Forfait {plan_code} ({cycle})", "quantity": 1, "amount": str(price)}],
+            subtotal=price,
+            total=price,
+            issued_at=utcnow(),
+            paid_at=utcnow(),
+            due_at=today,
+        )
+    )
     organization.credits_balance += plan["credits"]
     organization.plan_code = plan["code"]
     organization.production_enabled = True
     organization.live_status = "live"
     organization.enabled_modules = sorted(set(plan["modules"]))
     db.flush()
-    _ledger(db, organization, plan["credits"], "plan", f"Forfait {plan['name']}")
+    _ledger(db, organization, plan["credits"], "plan", f"Forfait {plan_code}")
+    ensure_key(db, organization, "production", principal.actor_id)
     audit.record(
         db,
         action="billing.plan_subscribed",
@@ -124,7 +176,7 @@ def subscribe(db: Session, principal: Principal, plan_code: str) -> Organization
         resource_id=organization.id,
         principal=principal,
         organization_id=organization.id,
-        details={"plan": plan["code"], "credits": plan["credits"]},
+        details={"plan": plan["code"], "credits": plan["credits"], "currency": currency, "cycle": cycle},
     )
     db.commit()
     return organization

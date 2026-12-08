@@ -62,7 +62,7 @@ LIVENESS_JOURNEY: dict[str, Any] = {
 }
 PLATFORM_JOURNEYS: tuple[dict[str, Any], ...] = (DEFAULT_JOURNEY, LIVENESS_JOURNEY)
 
-# Pays prioritaires (voir PRIORITY_COUNTRIES) : carte nationale d'identité et passeport.
+# Pays prioritaires (voir PRIORITY_COUNTRIES) : carte nationale d'identité, passeport et titre de séjour (3 documents par pays).
 # Seule la CNI du Cameroun dispose d'une extraction OCR dédiée ; pour les autres documents, l'image est enregistrée,
 # la reconnaissance automatique échoue et le dossier passe en revue manuelle (le client compare les images).
 _COUNTRIES = {
@@ -104,6 +104,17 @@ def _coverage() -> list[dict[str, Any]]:
                 "sides_required": ["front"],
                 "status": "supported",
                 "notes": "Revue manuelle : page d'identité à comparer au visage.",
+            }
+        )
+        rows.append(
+            {
+                "country_code": code,
+                "document_type": f"residence_{code.lower()}",
+                "label_fr": f"Titre de séjour ({fr})",
+                "label_en": f"Residence permit ({en})",
+                "sides_required": ["front"],
+                "status": "supported",
+                "notes": "Revue manuelle : carte de séjour à comparer au visage.",
             }
         )
     return rows

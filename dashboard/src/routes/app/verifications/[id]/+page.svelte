@@ -63,7 +63,7 @@
 		{#if decidable}
 			<DecisionPanel {form} canDecide={true} pending={true} canLiveness={false} />
 		{:else}
-			<ReviewStatusNote status={kyc.status} reason={kyc.decision_reason ?? kyc.status_reason} />
+			<ReviewStatusNote status={kyc.status} reason={kyc.decision_reason ?? kyc.status_reason} decidedBy={kyc.decided_by_name} decidedAt={kyc.decided_at} platform={!!kyc.is_onboarding} />
 		{/if}
 	</aside>
 </div>

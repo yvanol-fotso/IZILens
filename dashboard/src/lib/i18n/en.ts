@@ -97,6 +97,12 @@ const en: Dictionary = {
 			or: 'or',
 			google: 'Continue with Google',
 			registered: 'Account created. You can now sign in.',
+			checkEmail: 'A confirmation email has just been sent. Open the link it contains (valid 48 h) to activate your account, then sign in.',
+			verified: 'Email address confirmed. You can now sign in.',
+			emailNotVerified: 'Please confirm your email address first: open the link we emailed you.',
+			resend: 'Resend confirmation email',
+			resent: 'A new confirmation email was sent if the account exists.',
+			badLink: 'Invalid or expired confirmation link. Sign in again to get a new link.',
 			loggedOut: 'You have been signed out.',
 			sessionExpired: 'Your session has expired. Please sign in again.',
 			mfaCode: 'Verification code (or recovery code)'

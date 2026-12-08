@@ -1,12 +1,11 @@
 <script lang="ts">
 	import { Download, KeyRound, Rocket, FlaskConical, FilePlus2, Building } from '@lucide/svelte';
-	import { getI18n } from '$lib/i18n/index.svelte';
 	import { Badge, Card, CodeBlock } from '$lib/components/shared';
 
 	let { apiBase, healthy, credits, coverage }: { apiBase: string; healthy: boolean; credits: Record<string, any> | null; coverage: Record<string, any>[] } = $props();
-	const i18n = getI18n();
-	const en = $derived(i18n.locale === 'en');
-	const L = (fr: string, e: string) => (en ? e : fr);
+	// Developer space: English only (code samples, comments and labels), whatever the dashboard language.
+	const en = true;
+	const L = (_fr: string, e: string) => e;
 
 	type Sc = 'kyc' | 'video' | 'link' | 'kyb';
 	let sc = $state<Sc>('kyc');
@@ -22,25 +21,25 @@
 	]);
 
 	const H = $derived(`-H "X-API-Key: ${KEY}"`);
-	const doc = `-F country_code=CM -F document_type=cni_cm -F reference=ORDER-1042 \\\n  -F front=@recto.jpg -F back=@verso.jpg`;
+	const doc = `-F country_code=CM -F document_type=cni_cm -F reference=ORDER-1042 \\\n  -F front=@front.jpg -F back=@back.jpg`;
 	const code = $derived<Record<Sc, Record<'curl' | 'python' | 'js', string>>>({
 		kyc: {
-			curl: `# 1. Créer le dossier (202 : l'analyse démarre)\ncurl -X POST ${apiBase}/kyc/cases ${H} \\\n  ${doc}\n\n# 2. Lire le résultat (ou recevoir le webhook case.status_changed)\ncurl ${apiBase}/kyc/cases/<case_id> ${H}\ncurl ${apiBase}/kyc/cases/<case_id>/result ${H}`,
-			python: `from izilens import IziLens\niz = IziLens("${KEY}", "${apiBase}")\n\ncase = iz.kyc("CM", "cni_cm", "recto.jpg", "verso.jpg", reference="ORDER-1042")\nprint(iz.wait(case["id"])["status"])   # verified | manual_review | not_verified ...\nprint(iz.result(case["id"]))`,
-			js: `import { IziLens } from './izilens.mjs';\nconst iz = new IziLens('${KEY}', '${apiBase}');\n\nconst c = await iz.kyc({ country: 'CM', documentType: 'cni_cm', front: 'recto.jpg', back: 'verso.jpg', reference: 'ORDER-1042' });\nconsole.log((await iz.wait(c.id)).status);\nconsole.log(await iz.result(c.id));`
+			curl: `# 1. Create the case (202: analysis starts)\ncurl -X POST ${apiBase}/kyc/cases ${H} \\\n  ${doc}\n\n# 2. Read the result (or receive the case.status_changed webhook)\ncurl ${apiBase}/kyc/cases/<case_id> ${H}\ncurl ${apiBase}/kyc/cases/<case_id>/result ${H}`,
+			python: `from izilens import IziLens\niz = IziLens("${KEY}", "${apiBase}")\n\ncase = iz.kyc("CM", "cni_cm", "front.jpg", "back.jpg", reference="ORDER-1042")\nprint(iz.wait(case["id"])["status"])   # verified | manual_review | not_verified ...\nprint(iz.result(case["id"]))`,
+			js: `import { IziLens } from './izilens.mjs';\nconst iz = new IziLens('${KEY}', '${apiBase}');\n\nconst c = await iz.kyc({ country: 'CM', documentType: 'cni_cm', front: 'front.jpg', back: 'back.jpg', reference: 'ORDER-1042' });\nconsole.log((await iz.wait(c.id)).status);\nconsole.log(await iz.result(c.id));`
 		},
 		video: {
-			curl: `# 1. Dossier avec le parcours « document + liveness »\ncurl -X POST ${apiBase}/kyc/cases ${H} \\\n  ${doc} \\\n  -F journey_code=kyc_liveness\n\n# 2. Attendre status = in_progress (document lu), puis envoyer la / les vidéos\ncurl -X POST ${apiBase}/kyc/cases/<case_id>/liveness/video ${H} \\\n  -F video=@video.mp4 -F video_2=@video2.mp4   # video_2 facultative\n# → { status, liveness_status, face_match_status, similarity }`,
-			python: `out = iz.kyc_liveness_video("CM", "cni_cm", "recto.jpg", "verso.jpg", "video.mp4")\nprint(out["liveness"])   # liveness_status, face_match_status, similarity`,
-			js: `const out = await iz.kycLivenessVideo({ country: 'CM', documentType: 'cni_cm', front: 'recto.jpg', back: 'verso.jpg', video: 'video.mp4' });\nconsole.log(out.liveness);`
+			curl: `# 1. Create a case with the "document + liveness" journey\ncurl -X POST ${apiBase}/kyc/cases ${H} \\\n  ${doc} \\\n  -F journey_code=kyc_liveness\n\n# 2. Wait for status = in_progress (document read), then upload the video(s)\ncurl -X POST ${apiBase}/kyc/cases/<case_id>/liveness/video ${H} \\\n  -F video=@video.mp4 -F video_2=@video2.mp4   # video_2 is optional\n# -> { status, liveness_status, face_match_status, similarity }`,
+			python: `out = iz.kyc_liveness_video("CM", "cni_cm", "front.jpg", "back.jpg", "video.mp4")\nprint(out["liveness"])   # liveness_status, face_match_status, similarity`,
+			js: `const out = await iz.kycLivenessVideo({ country: 'CM', documentType: 'cni_cm', front: 'front.jpg', back: 'back.jpg', video: 'video.mp4' });\nconsole.log(out.liveness);`
 		},
 		link: {
-			curl: `# 1. Dossier avec le parcours « document + liveness »\ncurl -X POST ${apiBase}/kyc/cases ${H} \\\n  ${doc} \\\n  -F journey_code=kyc_liveness\n\n# 2. Attendre status = in_progress, puis générer le lien (valable une seule fois)\ncurl -X POST ${apiBase}/kyc/cases/<case_id>/liveness ${H} \\\n  -H "Content-Type: application/json" \\\n  -d '{"email":"client@exemple.com","language":"fr"}'\n# → { url, qr_svg, expires_at } : envoyez url ou affichez qr_svg à votre client\n\n# 3. Suivre le résultat\ncurl ${apiBase}/kyc/cases/<case_id>/liveness ${H}`,
-			python: `out = iz.kyc_liveness_link("CM", "cni_cm", "recto.jpg", "verso.jpg", email="client@exemple.com")\nprint(out["link"]["url"])          # à envoyer au client (out["link"]["qr_svg"] pour le QR)\n# plus tard : iz.liveness_status(out["case"]["id"])`,
-			js: `const out = await iz.kycLivenessLink({ country: 'CM', documentType: 'cni_cm', front: 'recto.jpg', back: 'verso.jpg', email: 'client@exemple.com' });\nconsole.log(out.link.url);`
+			curl: `# 1. Create a case with the "document + liveness" journey\ncurl -X POST ${apiBase}/kyc/cases ${H} \\\n  ${doc} \\\n  -F journey_code=kyc_liveness\n\n# 2. Wait for status = in_progress, then generate the link (single use)\ncurl -X POST ${apiBase}/kyc/cases/<case_id>/liveness ${H} \\\n  -H "Content-Type: application/json" \\\n  -d '{"email":"customer@example.com","language":"en"}'\n# -> { url, qr_svg, expires_at }: send the url or show the qr_svg to your customer\n\n# 3. Follow the result\ncurl ${apiBase}/kyc/cases/<case_id>/liveness ${H}`,
+			python: `out = iz.kyc_liveness_link("CM", "cni_cm", "front.jpg", "back.jpg", email="customer@example.com")\nprint(out["link"]["url"])          # send to your customer (out["link"]["qr_svg"] is the QR code)\n# later: iz.liveness_status(out["case"]["id"])`,
+			js: `const out = await iz.kycLivenessLink({ country: 'CM', documentType: 'cni_cm', front: 'front.jpg', back: 'back.jpg', email: 'customer@example.com' });\nconsole.log(out.link.url);`
 		},
 		kyb: {
-			curl: `curl -X POST ${apiBase}/kyb/cases ${H} \\\n  -F company_name="Acme SARL" -F registration_number="RC/DLA/2020/B/1234" -F country_code=CM \\\n  -F directors='[{"full_name":"Jean Doe","role":"Gérant","nationality":"CM"}]' \\\n  -F registration_certificate=@rccm.pdf -F articles_of_association=@statuts.pdf\n\ncurl ${apiBase}/kyb/cases/<case_id> ${H}`,
+			curl: `curl -X POST ${apiBase}/kyb/cases ${H} \\\n  -F company_name="Acme SARL" -F registration_number="RC/DLA/2020/B/1234" -F country_code=CM \\\n  -F directors='[{"full_name":"Jean Doe","role":"Manager","nationality":"CM"}]' \\\n  -F registration_certificate=@rccm.pdf -F articles_of_association=@articles.pdf\n\ncurl ${apiBase}/kyb/cases/<case_id> ${H}`,
 			python: `kyb = iz.kyb("Acme SARL", "RC/DLA/2020/B/1234", "CM", "rccm.pdf")\nprint(iz.kyb_case(kyb["id"])["status"])`,
 			js: `const k = await iz.kyb({ companyName: 'Acme SARL', registrationNumber: 'RC/DLA/2020/B/1234', country: 'CM', registrationCertificate: 'rccm.pdf' });\nconsole.log((await iz.kybCase(k.id)).status);`
 		}
@@ -100,7 +99,7 @@
 	<Card title={L('Pays et documents pris en charge', 'Supported countries and documents')} description={L('Utilisez la valeur « document_type » et le code pays dans vos appels. La liste en direct : GET /kyc/coverage.', 'Use the “document_type” value and country code in your calls. Live list: GET /kyc/coverage.')}>
 		<div class="countries">
 			{#each byCountry as [cc, rows] (cc)}
-				<div class="c"><b>{cc}</b><ul>{#each rows as r (r.document_type)}<li><code>{r.document_type}</code> <small>{en ? r.label_en : r.label_fr}</small></li>{/each}</ul></div>
+				<div class="c"><b>{cc}</b><ul>{#each rows as r (r.document_type)}<li><code>{r.document_type}</code> <small>{r.label_en}</small></li>{/each}</ul></div>
 			{/each}
 		</div>
 		<p class="muted note">{L('Lecture automatique (OCR) dédiée : CNI du Cameroun. Pour les autres documents, l’image est enregistrée et le dossier passe en revue manuelle : vous comparez le visage, la pièce et la vidéo avant de valider.', 'Dedicated automatic reading (OCR): Cameroon ID card. For other documents the image is stored and the case goes to manual review: you compare the face, document and video before approving.')}</p>

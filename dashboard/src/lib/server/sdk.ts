@@ -1,13 +1,13 @@
-/** Clients prêts à l'emploi proposés au téléchargement dans l'espace développeur. */
-export const SDK_PY = `"""Client Python IZI LENS : un fichier, une dépendance (pip install requests).
+/** Ready-made clients offered for download in the developer space. */
+export const SDK_PY = `"""IZI LENS Python client: one file, one dependency (pip install requests).
 
     from izilens import IziLens
     iz = IziLens("izl_test_...", "https://api.example.com/api/v1")
-    case = iz.kyc("CM", "cni_cm", "recto.jpg", "verso.jpg", reference="ORDER-1")          # 1. KYC seul
-    case = iz.kyc_liveness_video("CM", "cni_cm", "recto.jpg", "verso.jpg", "video.mp4")   # 2. KYC + vidéo
-    link = iz.kyc_liveness_link("CM", "cni_cm", "recto.jpg", "verso.jpg", email="a@b.cm") # 3. KYC + lien / QR
+    case = iz.kyc("CM", "cni_cm", "front.jpg", "back.jpg", reference="ORDER-1")          # 1. KYC seul
+    case = iz.kyc_liveness_video("CM", "cni_cm", "front.jpg", "back.jpg", "video.mp4")   # 2. KYC + video
+    link = iz.kyc_liveness_link("CM", "cni_cm", "front.jpg", "back.jpg", email="a@b.cm") # 3. KYC + link / QR
     kyb  = iz.kyb("Acme SARL", "RC/DLA/2020/B/1234", "CM", "rccm.pdf")                    # 4. KYB
-Les quatre scénarios sont indépendants. Chaque dossier débite des crédits (KYC 1, liveness 1, KYB 3).
+The four scenarios are independent. Each case debits credits (KYC 1, liveness 1, KYB 3).
 """
 import time
 import requests
@@ -56,7 +56,7 @@ class IziLens:
             if c["status"] in until:
                 return c
             time.sleep(2)
-        raise TimeoutError("Dossier toujours en cours d'analyse")
+        raise TimeoutError("Case still being analysed")
 
     # --- 1. KYC seul
     def kyc(self, country_code, document_type, front, back=None, reference=None, journey_code=None, **declared):
@@ -71,7 +71,7 @@ class IziLens:
         data.update({f"declared_{k}": v for k, v in declared.items()})
         return self._call("POST", "/kyc/cases", data=data, files=files)
 
-    # --- 2. KYC + liveness par vidéo(s) déposée(s)
+    # --- 2. KYC + liveness from uploaded video(s)
     def kyc_liveness_video(self, country_code, document_type, front, back, video, video2=None, **kw):
         created = self.kyc(country_code, document_type, front, back, journey_code="kyc_liveness", **kw)
         self.wait(created["id"], until=("in_progress", "manual_review", "failed"))
@@ -80,7 +80,7 @@ class IziLens:
             files["video_2"] = self._f(video2)
         return {"case": created, "liveness": self._call("POST", f"/kyc/cases/{created['id']}/liveness/video", files=files)}
 
-    # --- 3. KYC + liveness par lien / QR code
+    # --- 3. KYC + liveness by link / QR code
     def kyc_liveness_link(self, country_code, document_type, front, back, email=None, language="fr", **kw):
         created = self.kyc(country_code, document_type, front, back, journey_code="kyc_liveness", **kw)
         self.wait(created["id"], until=("in_progress", "manual_review", "failed"))
@@ -88,7 +88,7 @@ class IziLens:
         if email:
             body["email"] = email
         link = self._call("POST", f"/kyc/cases/{created['id']}/liveness", json=body)
-        return {"case": created, "link": link}  # link["url"] et link["qr_svg"] à transmettre à la personne
+        return {"case": created, "link": link}  # send link["url"] / link["qr_svg"] to the person
 
     def liveness_status(self, case_id):
         return self._call("GET", f"/kyc/cases/{case_id}/liveness")
@@ -104,10 +104,10 @@ class IziLens:
         return self._call("GET", f"/kyb/cases/{case_id}")
 `;
 
-export const SDK_JS = `// Client JavaScript IZI LENS (Node 18+, aucune dépendance).
+export const SDK_JS = `// IZI LENS JavaScript client (Node 18+, no dependency).
 //   import { IziLens } from './izilens.mjs';
 //   const iz = new IziLens('izl_test_...', 'https://api.example.com/api/v1');
-// Les quatre scénarios sont indépendants : kyc, kycLivenessVideo, kycLivenessLink, kyb.
+// The four scenarios are independent: kyc, kycLivenessVideo, kycLivenessLink, kyb.
 import { readFile } from 'node:fs/promises';
 import { basename } from 'node:path';
 
@@ -134,7 +134,7 @@ export class IziLens {
 	async wait(id, until = ['in_progress', 'manual_review', 'verified', 'not_verified', 'action_required', 'failed'], timeoutMs = 180000) {
 		const end = Date.now() + timeoutMs;
 		while (Date.now() < end) { const c = await this.case(id); if (until.includes(c.status)) return c; await new Promise((r) => setTimeout(r, 2000)); }
-		throw new Error('Dossier toujours en cours d’analyse');
+		throw new Error('Case still being analysed');
 	}
 
 	// 1. KYC seul
@@ -148,14 +148,14 @@ export class IziLens {
 		if (back) await IziLens.#file(f, 'back', back);
 		return this.#call('POST', '/kyc/cases', { form: f });
 	}
-	// 2. KYC + vidéo(s)
+	// 2. KYC + video(s)
 	async kycLivenessVideo({ video, video2, ...doc }) {
 		const created = await this.kyc({ ...doc, journeyCode: 'kyc_liveness' });
 		await this.wait(created.id, ['in_progress', 'manual_review', 'failed']);
 		const f = new FormData(); await IziLens.#file(f, 'video', video); if (video2) await IziLens.#file(f, 'video_2', video2);
 		return { case: created, liveness: await this.#call('POST', \`/kyc/cases/\${created.id}/liveness/video\`, { form: f }) };
 	}
-	// 3. KYC + lien / QR code
+	// 3. KYC + link / QR code
 	async kycLivenessLink({ email, language = 'fr', ...doc }) {
 		const created = await this.kyc({ ...doc, journeyCode: 'kyc_liveness' });
 		await this.wait(created.id, ['in_progress', 'manual_review', 'failed']);

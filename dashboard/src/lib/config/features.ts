@@ -32,16 +32,14 @@ export const FEATURES = {
 	// ── Espace d'administration Kafintech ────────────────────────────────────
 	adminSummary: 'live',
 	adminOrganizations: 'live',
-	adminMembers: 'live',
-	adminKyc: 'live',
-	adminKyb: 'live',
-	adminLiveness: 'live',
-	adminPricing: 'live',
+	adminVerifications: 'live', // identités des organisations clientes (passage en Live)
+	adminSubscriptions: 'live',
 	adminDevelopers: 'live',
-	adminAudit: 'live',
-	adminSystem: 'live',
-	adminAnnouncements: 'soon',
-	adminNotifications: 'soon'
+	adminMembers: 'live',
+	adminPricing: 'hidden', // éditeur des forfaits (site + facturation) : prêt, masqué → 'live' pour l'afficher
+	adminLegal: 'hidden', // éditeur Conditions / Confidentialité / Cookies, versions conservées : idem
+	adminAudit: 'hidden', // journal d'audit : idem
+	adminSystem: 'live'
 } as const satisfies Record<string, Availability>;
 
 export type FeatureKey = keyof typeof FEATURES;

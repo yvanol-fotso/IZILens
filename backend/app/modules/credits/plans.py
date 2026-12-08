@@ -1,7 +1,8 @@
-"""Catalogue des forfaits et coût des vérifications, en crédits.
+"""Crédits et modules inclus dans chaque forfait.
 
-Un seul endroit à modifier : les prix ci-dessous sont des valeurs indicatives à valider commercialement.
-Aucune passerelle de paiement n'est branchée : la souscription active le forfait immédiatement.
+Les NOMS et PRIX viennent de la grille tarifaire unique (administrable : Admin → Tarifs) ; ce fichier ne porte que ce que
+la plateforme accorde à la souscription : crédits offerts et modules activés. Codes = ceux de la grille (starter, business,
+enterprise).
 """
 
 TRIAL_CREDITS = 20  # crédits de test offerts à l'inscription (clé sandbox)
@@ -9,33 +10,9 @@ TRIAL_CREDITS = 20  # crédits de test offerts à l'inscription (clé sandbox)
 COSTS = {"kyc": 1, "liveness": 1, "kyb": 3}
 
 PLANS = [
-    {
-        "code": "kyc",
-        "name": "KYC",
-        "description": "Vérification d'identité (pièce recto/verso). Liveness en option, au crédit.",
-        "credits": 500,
-        "modules": ["kyc", "liveness", "api"],
-        "price": 25000,
-        "currency": "XOF",
-    },
-    {
-        "code": "growth",
-        "name": "Croissance",
-        "description": "KYC + liveness pour un volume régulier.",
-        "credits": 2500,
-        "modules": ["kyc", "liveness", "api"],
-        "price": 100000,
-        "currency": "XOF",
-    },
-    {
-        "code": "business",
-        "name": "Entreprise",
-        "description": "KYC, liveness et KYB (vérification d'entreprises).",
-        "credits": 10000,
-        "modules": ["kyc", "liveness", "kyb", "api"],
-        "price": 350000,
-        "currency": "XOF",
-    },
+    {"code": "starter", "credits": 500, "modules": ["kyc", "liveness", "api"]},
+    {"code": "business", "credits": 2500, "modules": ["kyc", "liveness", "kyb", "api"]},
+    {"code": "enterprise", "credits": 10000, "modules": ["kyc", "liveness", "kyb", "api"]},
 ]
 
 

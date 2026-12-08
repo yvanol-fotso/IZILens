@@ -2,9 +2,9 @@
 	import { getI18n } from '$lib/i18n/index.svelte';
 	import { PricingTables } from '$lib/components/billing';
 	import { PageHeader, Card, Button } from '$lib/components/shared';
-	import { DEFAULT_PRICING_GRID } from '$lib/config/pricing';
 	import { signupHref } from '$lib/config/services';
 	
+	let { data } = $props();
 	const { t } = getI18n();
 </script>
 
@@ -19,7 +19,7 @@
 		subtitle={t('marketing.pricing.subtitle')} 
 	/>
 	
-	<PricingTables data={DEFAULT_PRICING_GRID} showSimulator={true} />
+	<PricingTables data={data.pricing} showSimulator={true} />
 	
 	<div class="faq-section">
 		<Card title={t('marketing.pricing.faq')}>
