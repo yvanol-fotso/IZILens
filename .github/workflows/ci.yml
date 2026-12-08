@@ -101,7 +101,8 @@ jobs:
           for f in docker-compose.prod.yml Dockerfile.backend Dockerfile.dashboard deploy.sh; do
             test -f "$P/$f" || { echo "Fichier manquant : $P/$f"; exit 1; }
           done
-          grep -q 'adapter-node' "$P/Dockerfile.dashboard" || { echo "Dockerfile.dashboard : le correctif adapter-node a disparu"; exit 1; }
+          grep -q 'adapter-node@5' "$P/Dockerfile.dashboard" || { echo "Dockerfile.dashboard : l'installation d'adapter-node a disparu (ancienne version du fichier ?)"; exit 1; }
+          grep -q 'build/index.js' "$P/Dockerfile.dashboard" || { echo "Dockerfile.dashboard : la vérification de build/index.js a disparu"; exit 1; }
           if grep -nE '/opt/izilens|systemctl' "$P/deploy.sh" "$P/backup.sh"; then
             echo "deploy.sh ou backup.sh : ancienne version (sans Docker) détectée"; exit 1
           fi
