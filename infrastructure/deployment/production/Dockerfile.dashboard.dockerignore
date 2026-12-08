@@ -1,0 +1,10 @@
+**/.git
+**/node_modules
+**/.svelte-kit
+dashboard/build
+backend
+docs
+infrastructure
+tests
+**/.env
+**/.env.*
