@@ -1,12 +1,4 @@
-"""Mises à niveau idempotentes exécutées au démarrage de l'API.
-
-L'application fonctionne même si `alembic upgrade head` n'a pas été lancé :
-- tables nouvelles (liveness, KYB) créées si absentes ;
-- parcours KYC plateforme à jour ;
-- une seule fois (marqueur en base) : activation des modules par défaut (DEFAULT_MODULES) sur les organisations
-  existantes. Ensuite, seul le back-office décide (Admin → Organisations → Modules) : un module désactivé n'est
-  jamais réactivé par un redémarrage.
-"""
+"""Mises à niveau idempotentes exécutées au démarrage de l'API."""
 
 import logging
 

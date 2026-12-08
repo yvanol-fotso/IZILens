@@ -4,6 +4,7 @@
 	import { InternationalBand, ModuleComposer, SectorsGrid, TechBand, WhyModules } from '$lib/components/solutions';
 	import { BulletList, Button, CtaBand, PageHero } from '$lib/components/shared';
 	import { quoteHref } from '$lib/config/services';
+	import { PhotoBanner, PhotoMarquee, PhotoMosaic, PhotoStrip } from '$lib/components/marketing';
 	const { t, list } = getI18n();
 </script>
 
@@ -25,8 +26,10 @@
 </section>
 
 <SectorsGrid />
+<PhotoStrip ids={['payment', 'airport', 'business', 'night']} />
 <ModuleComposer />
 <InternationalBand />
+<PhotoBanner id="flow" ratio="21/9" />
 <TechBand title={t('sol.tech.title')} text={t('sol.tech.text')} intro={t('sol.tech.intro')} items={list('sol.tech.list')} note={t('sol.tech.note')} primary={t('sol.tech.primary')} secondary={t('sol.tech.secondary')} />
 <WhyModules />
 

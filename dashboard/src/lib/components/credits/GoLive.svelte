@@ -5,11 +5,6 @@
 	import { LivenessLauncher } from '$lib/components/liveness';
 	import { Badge, Card } from '$lib/components/shared';
 
-	/**
-	 * Passage en Live : (1) l'organisation dépose sa propre pièce d'identité (recto/verso selon le document),
-	 * (2) fait son liveness, (3) l'équipe Kafintech valide l'IDENTITÉ de l'organisation, (4) elle choisit un forfait en facturation
-	 * et sa clé Live est générée. Les messages « validé par Kafintech » n'apparaissent que dans ce parcours.
-	 */
 	let { credits, documents, form }: { credits: Record<string, any>; documents: { value: string; label: string }[]; form?: Record<string, any> | null } = $props();
 	const i18n = getI18n();
 	const en = $derived(i18n.locale === 'en');
@@ -18,7 +13,6 @@
 	const onboarding = $derived(credits.onboarding as { case_id: string; status: string; decision_reason?: string } | null);
 	let busy = $state(false);
 	let doc = $state(documents[0]?.value ?? '');
-	// Le passeport n'a qu'une page ; cartes d'identité et titres de séjour ont un recto et un verso.
 	const hasBack = $derived(!doc.split(':')[1]?.startsWith('passport'));
 	const step = $derived(st === 'sandbox' || st === 'identity_rejected' ? 1 : st === 'identity_pending' ? 2 : 3);
 </script>
@@ -33,7 +27,7 @@
 	{#if form?.error}<p class="err" role="alert">{form.error}</p>{/if}
 
 	{#if step === 1}
-		{#if st === 'identity_rejected'}<p class="err">{L('Votre identité a été refusée par Kafintech', 'Kafintech rejected your identity')}{onboarding?.decision_reason ? ` : ${onboarding.decision_reason}` : ''}. {L('Déposez à nouveau vos documents.', 'Please upload your documents again.')}</p>{/if}
+		{#if st === 'identity_rejected'}<p class="err">{L('Votre identité a été refusée par Kafintech', 'Kafintech rejected your identity')}{onboarding?.decision_reason ? ` : ${onboarding.decision_reason}` : ''}. {L('Déposez à nouveau vos documents ou contactez le support.', 'Please upload your documents again or contact support.')} <a href="/contact">{L('Contacter le support', 'Contact support')}</a></p>{/if}
 		<form method="POST" action="?/identity" enctype="multipart/form-data" class="grid" use:enhance={() => { busy = true; return async ({ update }) => { await update({ reset: false }); busy = false; }; }}>
 			<label>{L('Document', 'Document')}
 				<select name="document" bind:value={doc} required>{#each documents as d (d.value)}<option value={d.value}>{d.label}</option>{/each}</select>

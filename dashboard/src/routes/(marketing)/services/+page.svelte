@@ -4,6 +4,7 @@
 	import { ServiceComposer, ServicesOverview } from '$lib/components/services';
 	import { SectorsGrid, TechBand } from '$lib/components/solutions';
 	import { BulletList, Button, CtaBand, PageHero, SectionHeader } from '$lib/components/shared';
+	import { PhotoBanner, PhotoMarquee, PhotoMosaic, PhotoStrip } from '$lib/components/marketing';
 	const { t, list } = getI18n();
 </script>
 
@@ -18,8 +19,10 @@
 </PageHero>
 
 <ServicesOverview />
+<PhotoMosaic ids={['scanId', 'passport', 'fingerprint', 'faceScan', 'verify']} />
 <ServiceComposer />
 <SectorsGrid compact title={t('svc.sectors.title')} text={t('svc.sectors.text')} note={t('svc.sectors.note')} />
+<PhotoMarquee ids={['payment', 'airport', 'developer', 'night', 'flow', 'business']} />
 <TechBand title={t('svc.integration.title')} text={t('svc.integration.text')} intro={t('svc.integration.intro')} items={list('svc.integration.list')} primary={t('svc.integration.primary')} secondary={t('svc.integration.secondary')} />
 
 <section class="price">

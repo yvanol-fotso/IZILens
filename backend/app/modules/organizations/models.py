@@ -21,9 +21,7 @@ class Organization(UUIDPrimaryKeyMixin, TimestampMixin, Base):
     is_active: Mapped[bool] = mapped_column(Boolean, default=True)
     enabled_modules: Mapped[list[str]] = mapped_column(JsonType, default=_default_modules)
     production_enabled: Mapped[bool] = mapped_column(Boolean, default=True)
-    # Crédits : solde unique (test à l'inscription, puis recharge par forfait).
     credits_balance: Mapped[int] = mapped_column(Integer, default=0, server_default="0")
-    # sandbox -> identity_pending -> identity_approved | identity_rejected -> live
     live_status: Mapped[str] = mapped_column(String(20), default="live", server_default="live")
     suspended_at: Mapped[datetime | None] = mapped_column(DateTime(timezone=True))
     suspended_reason: Mapped[str | None] = mapped_column(String(300))

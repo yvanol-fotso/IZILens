@@ -3,7 +3,6 @@
 	import { Badge, Card, CodeBlock } from '$lib/components/shared';
 
 	let { apiBase, healthy, credits, coverage }: { apiBase: string; healthy: boolean; credits: Record<string, any> | null; coverage: Record<string, any>[] } = $props();
-	// Developer space: English only (code samples, comments and labels), whatever the dashboard language.
 	const en = true;
 	const L = (_fr: string, e: string) => e;
 

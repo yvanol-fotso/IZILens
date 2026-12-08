@@ -417,7 +417,6 @@ const en: Dictionary = {
 		subtitle: 'Your profile, preferences and account security.',
 		profile: { title: 'Profile', fullName: 'Full name', email: 'Email', saved: 'Profile updated.' },
 		preferences: { title: 'Preferences', language: 'Interface language', theme: 'Theme' },
-		organization: { title: 'Organization', slug: 'Identifier', modules: 'Enabled modules', readonly: 'Contact Kafintech to change your organization’s modules.' },
 		security: {
 			title: 'Security',
 			currentPassword: 'Current password',
@@ -500,6 +499,11 @@ const en: Dictionary = {
 		goHome: 'Back to home',
 		goDashboard: 'Back to dashboard'
 	},
+	photos: { alt: {
+		payment: 'Secure verified mobile payment', fingerprint: 'Fingerprint reading on a smartphone', airport: 'Traveller at an airport identity check',
+		developer: 'Developer integrating the IZI LENS APIs', night: 'Continuous compliance monitoring', business: 'Business leaders in a verification meeting',
+		faceScan: 'Face recognition and liveness detection', verify: 'Successful identity verification', flow: 'End-to-end verification journey',
+		scanId: 'Scanning an identity document', passport: 'Passport verified automatically' } },
 	toast: { saved: 'Changes saved.', error: 'The action failed.', copied: 'Copied to clipboard.' }
 };
 

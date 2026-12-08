@@ -29,7 +29,6 @@
 	{@const Icon = item.icon}
 	{@const label = item.labels ? item.labels[i18n.locale === 'en' ? 'en' : 'fr'] : t(`app.nav.${item.key}`)}
 	{#if isLocked(item)}
-		<!-- Fonctionnalité développée mais verrouillée (lib/config/features.ts) : aucun lien, clic bloqué. -->
 		<span class="item locked" aria-disabled="true" title={t('app.soonBadge')}>
 			<Icon size={19} />
 			<span>{label}</span>
@@ -47,7 +46,6 @@
 	<div class="head"><Logo tone="light" size={36} byline={false} href="/app" /></div>
 	<nav aria-label="App">
 		{#if user.role === 'super_admin'}
-			<!-- Équipe Kafintech : une seule liste, sans sections client. -->
 			<div class="group">
 				{#each adminNav.filter((i) => !isHiddenItem(i)) as item (item.href)}{@render link(item)}{/each}
 			</div>

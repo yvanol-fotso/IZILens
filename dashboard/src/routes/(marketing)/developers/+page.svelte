@@ -2,6 +2,7 @@
 	import { getI18n } from '$lib/i18n/index.svelte';
 	import { AccessProcess, ApiCards, EnvironmentsBand, TechSections } from '$lib/components/developers';
 	import { BulletList, Button, CtaBand, PageHero } from '$lib/components/shared';
+	import { PhotoBanner, PhotoMarquee, PhotoMosaic, PhotoStrip } from '$lib/components/marketing';
 	const { t, list } = getI18n();
 </script>
 
@@ -24,8 +25,10 @@
 
 <ApiCards />
 <TechSections />
+<PhotoBanner id="developer" ratio="21/9" />
 <AccessProcess />
 <EnvironmentsBand />
+<PhotoMarquee ids={['developer', 'night', 'flow', 'verify', 'scanId']} />
 
 <CtaBand title={t('dev.support.title')}>
 	<p>{t('dev.support.text')}</p>

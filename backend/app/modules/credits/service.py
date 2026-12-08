@@ -76,7 +76,6 @@ def grant(db: Session, principal: Principal, organization_id: uuid.UUID, amount:
     return organization
 
 
-# ----------------------------------------------------------------------------- go-live
 
 
 def sync_onboarding(db: Session, case) -> None:

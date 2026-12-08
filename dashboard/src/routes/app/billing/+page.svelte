@@ -37,7 +37,7 @@
 		{#if !approved}
 			<p class="gate">{L('Pour souscrire, validez d’abord l’identité de votre organisation (pièce + liveness) dans', 'To subscribe, first verify your organization’s identity (ID + liveness) in')} <a href="/app/api-keys">{L('Clés API', 'API keys')}</a>.</p>
 		{/if}
-		<PricingTables data={data.pricing} showSimulator={false} currentPlan={data.credits?.plan_code ?? null} onChoose={choose} busy={busy || !approved} chooseLabel={L('Choisir ce forfait', 'Choose plan')} />
+		<PricingTables data={data.pricing} currentPlan={data.credits?.plan_code ?? null} onChoose={choose} busy={busy || !approved} chooseLabel={L('Choisir ce forfait', 'Choose plan')} />
 		<form bind:this={formEl} method="POST" action="?/subscribe" use:enhance={() => { busy = true; return async ({ update }) => { await update({ reset: false }); busy = false; }; }}>
 			<input type="hidden" name="plan_code" value={chosen.plan} /><input type="hidden" name="currency" value={chosen.currency} /><input type="hidden" name="cycle" value={chosen.cycle} />
 		</form>

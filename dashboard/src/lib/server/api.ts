@@ -4,7 +4,6 @@ import type { Paged } from '$lib/types';
 
 type Ev = Pick<RequestEvent, 'locals' | 'url'>;
 
-/** Convertit une erreur backend en réponse SvelteKit appropriée. */
 export function toKitError(e: unknown, url?: URL): never {
 	if (e instanceof BackendError) {
 		if (e.status === 401) redirect(303, `/login?error=session${url ? `&next=${encodeURIComponent(url.pathname)}` : ''}`);
@@ -16,7 +15,6 @@ export function toKitError(e: unknown, url?: URL): never {
 	throw e;
 }
 
-/** Retire les valeurs vides et accepte les deux formes de pagination : tableau ou {items,total}. */
 export function toPaged<T>(raw: unknown, page: number, pageSize: number, filter?: (item: T) => boolean): Paged<T> {
 	if (Array.isArray(raw)) {
 		const all = filter ? (raw as T[]).filter(filter) : (raw as T[]);
@@ -34,7 +32,6 @@ export function toList<T>(raw: unknown): T[] {
 	return (o.items ?? o.results ?? o.data ?? []) as T[];
 }
 
-/** Client backend lié à la session de la requête courante (jeton jamais exposé au navigateur). */
 export function createApi(event: Ev) {
 	const token = event.locals.accessToken;
 
@@ -56,7 +53,6 @@ export function createApi(event: Ev) {
 		paged: async <T>(path: string, query: Record<string, any>, page: number, pageSize: number, filter?: (i: T) => boolean) =>
 			toPaged<T>(await call<unknown>(path, { query: { ...query, page, page_size: pageSize } }), page, pageSize, filter),
 		list: async <T>(path: string, query?: RequestOptions['query']) => toList<T>(await call<unknown>(path, { query })),
-		/** Valeur de repli si le module/endpoint n'existe pas encore. */
 		safe: async <T>(promise: Promise<T>, fallback: T): Promise<T> => {
 			try {
 				return await promise;
@@ -69,7 +65,6 @@ export function createApi(event: Ev) {
 
 export type Api = ReturnType<typeof createApi>;
 
-/** Pour les form actions : renvoie un message d'erreur sans lever. */
 export function actionError(e: unknown): { status: number; message: string } {
 	if (e instanceof BackendError) return { status: e.status, message: e.detail };
 	if (e && typeof e === 'object' && 'body' in e) {

@@ -12,7 +12,7 @@
 	let emailValue = $state(form?.values?.email ?? email);
 </script>
 
-<form method="POST" use:enhance={() => { loading = true; return async ({ update }) => { await update({ reset: false }); loading = false; }; }} class="stack" novalidate>
+<form method="POST" action="?/login" use:enhance={() => { loading = true; return async ({ update }) => { await update({ reset: false }); loading = false; }; }} class="stack" novalidate>
 	<input type="hidden" name="next" value={next} />
 	<FormAlert {form} />
 	<Input label={t('auth.login.email')} name="email" type="email" autocomplete="email" icon={Mail} bind:value={emailValue} error={form?.errors?.email ? t(form.errors.email) : undefined} required />

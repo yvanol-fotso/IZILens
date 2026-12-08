@@ -4,10 +4,6 @@
 	import { formatDate } from '$lib/utils/format';
 	import { Card } from '$lib/components/shared';
 
-	/**
-	 * Avancement d'un dossier. Les dossiers des clients finaux sont décidés par l'équipe de l'organisation
-	 * (nom + date/heure de la décision) ; seul le dossier d'identité du passage en Live relève de Kafintech.
-	 */
 	let {
 		status,
 		reason = null,

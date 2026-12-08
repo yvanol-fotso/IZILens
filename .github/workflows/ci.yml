@@ -88,6 +88,26 @@ jobs:
         continue-on-error: true
       - run: npm run build
 
+  # Garde-fou : bloque un déploiement si d'anciens fichiers (version sans Docker) sont revenus dans le dépôt.
+  infra:
+    name: infra-check
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@v4
+      - name: Fichiers de déploiement Docker
+        run: |
+          P=infrastructure/deployment/production
+          for f in docker-compose.prod.yml Dockerfile.backend Dockerfile.dashboard deploy.sh; do
+            test -f "$P/$f" || { echo "Fichier manquant : $P/$f"; exit 1; }
+          done
+          grep -q 'adapter-node' "$P/Dockerfile.dashboard" || { echo "Dockerfile.dashboard : le correctif adapter-node a disparu"; exit 1; }
+          if grep -nE '/opt/izilens|systemctl' "$P/deploy.sh" "$P/backup.sh"; then
+            echo "deploy.sh ou backup.sh : ancienne version (sans Docker) détectée"; exit 1
+          fi
+          if ls "$P"/*.service >/dev/null 2>&1; then echo "Anciens services systemd présents dans $P"; exit 1; fi
+          echo "OK : version Docker en place"
+
   # Vérifie que les images Docker se construisent avant de fusionner vers main.
   docker:
     name: docker-build

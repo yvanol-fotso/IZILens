@@ -1,4 +1,3 @@
-/** Ready-made clients offered for download in the developer space. */
 export const SDK_PY = `"""IZI LENS Python client: one file, one dependency (pip install requests).
 
     from izilens import IziLens
@@ -105,9 +104,6 @@ class IziLens:
 `;
 
 export const SDK_JS = `// IZI LENS JavaScript client (Node 18+, no dependency).
-//   import { IziLens } from './izilens.mjs';
-//   const iz = new IziLens('izl_test_...', 'https://api.example.com/api/v1');
-// The four scenarios are independent: kyc, kycLivenessVideo, kycLivenessLink, kyb.
 import { readFile } from 'node:fs/promises';
 import { basename } from 'node:path';
 
@@ -137,7 +133,6 @@ export class IziLens {
 		throw new Error('Case still being analysed');
 	}
 
-	// 1. KYC seul
 	async kyc({ country, documentType, front, back, reference, journeyCode, declared = {} }) {
 		const f = new FormData();
 		f.set('country_code', country); f.set('document_type', documentType);
@@ -148,14 +143,12 @@ export class IziLens {
 		if (back) await IziLens.#file(f, 'back', back);
 		return this.#call('POST', '/kyc/cases', { form: f });
 	}
-	// 2. KYC + video(s)
 	async kycLivenessVideo({ video, video2, ...doc }) {
 		const created = await this.kyc({ ...doc, journeyCode: 'kyc_liveness' });
 		await this.wait(created.id, ['in_progress', 'manual_review', 'failed']);
 		const f = new FormData(); await IziLens.#file(f, 'video', video); if (video2) await IziLens.#file(f, 'video_2', video2);
 		return { case: created, liveness: await this.#call('POST', \`/kyc/cases/\${created.id}/liveness/video\`, { form: f }) };
 	}
-	// 3. KYC + link / QR code
 	async kycLivenessLink({ email, language = 'fr', ...doc }) {
 		const created = await this.kyc({ ...doc, journeyCode: 'kyc_liveness' });
 		await this.wait(created.id, ['in_progress', 'manual_review', 'failed']);
@@ -163,7 +156,6 @@ export class IziLens {
 		return { case: created, link };
 	}
 	livenessStatus(id) { return this.#call('GET', \`/kyc/cases/\${id}/liveness\`); }
-	// 4. KYB
 	async kyb({ companyName, registrationNumber, country, registrationCertificate, ...fields }) {
 		const f = new FormData();
 		f.set('company_name', companyName); f.set('registration_number', registrationNumber); f.set('country_code', country);

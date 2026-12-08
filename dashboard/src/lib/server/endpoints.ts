@@ -1,8 +1,3 @@
-/**
- * Contrat attendu du backend FastAPI (préfixe BACKEND_API_PREFIX, défaut /api/v1).
- * Si une route diffère chez vous, c'est le SEUL fichier à modifier.
- * Voir docs/BACKEND_CONTRACT.md.
- */
 export const EP = {
 	auth: {
 		login: '/auth/login',
@@ -11,7 +6,6 @@ export const EP = {
 		logout: '/auth/logout',
 		me: '/auth/me',
 		changePassword: '/auth/change-password',
-		/** Échange d'un id_token OIDC contre une paire de jetons du backend. */
 		oauth: (provider: string) => `/auth/oauth/${provider}`
 	},
 	org: {
@@ -58,7 +52,6 @@ export const EP = {
 		reanalyze: (id: string) => `/kyb/cases/${id}/reanalyze`
 	},
 	webhooks: { list: '/webhooks', one: (id: string) => `/webhooks/${id}`, deliveries: (id: string) => `/webhooks/${id}/deliveries` },
-	/** Espace Kafintech : files de traitement de toutes les organisations. */
 	admin: {
 		summary: '/admin/summary',
 		verifications: '/admin/verifications',
@@ -80,17 +73,11 @@ export const EP = {
 		accessRequests: '/admin/developers/access-requests',
 		audit: '/admin/audit'
 	},
-	/** Demandes publiques (contact, devis, démonstration) → back-office. */
 	public: { contact: '/public/contact-requests' },
 	audit: '/audit-logs',
 	health: '/health'
 } as const;
 
-/**
- * Endpoints étendus (espace admin, sécurité, facturation, passkeys, MFA).
- * Typé `any` pour l'instant afin de faire passer le build : les chemins ci-dessous
- * sont déduits de vos fichiers de config et sont à vérifier contre le backend.
- */
 export const EPX: any = {
 	admin: {
 		dashboard: '/admin/dashboard',

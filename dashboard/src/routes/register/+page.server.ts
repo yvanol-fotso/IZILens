@@ -3,10 +3,6 @@ import { BackendError, backendJson } from '$lib/server/backend';
 import { EP } from '$lib/server/endpoints';
 import type { Actions } from './$types';
 
-/**
- * Inscription : le backend crée le compte ET l'organisation, puis envoie un e-mail de confirmation (lien à durée limitée).
- * La connexion reste bloquée tant que l'adresse n'est pas confirmée ; le lien ramène vers la page de connexion.
- */
 export const actions: Actions = {
 	default: async ({ request, cookies }) => {
 		const d = await request.formData();
@@ -25,7 +21,7 @@ export const actions: Actions = {
 		if (Object.keys(errors).length) return fail(400, { ok: false, errors, values });
 
 		try {
-			await backendJson(EP.auth.register, {
+			var res = await backendJson<{ verification_required?: boolean }>(EP.auth.register, {
 				method: 'POST',
 				json: { full_name, email, password, ...(organization_name ? { organization_name } : {}) }
 			});
@@ -34,6 +30,6 @@ export const actions: Actions = {
 			const message = status === 503 ? 'auth.errors.unreachable' : e instanceof BackendError ? e.detail : 'auth.errors.generic';
 			return fail(status === 503 ? 503 : 400, { ok: false, message, values });
 		}
-		redirect(303, `/login?info=check_email&email=${encodeURIComponent(email)}`);
+		redirect(303, res?.verification_required === false ? `/login?info=registered&email=${encodeURIComponent(email)}` : `/login?info=check_email&email=${encodeURIComponent(email)}`);
 	}
 };

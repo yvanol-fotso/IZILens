@@ -271,6 +271,11 @@ def register(
     from app.modules.auth import verification
 
     verification.send_verification(db, user)
+    if get_settings().email_backend == "console":
+        user.email_verified_at = utcnow()
+        db.commit()
+        verification.dispatch_in_background()
+        return {"verification_required": False, "email": user.email}
     db.commit()
     verification.dispatch_in_background()
     return {"verification_required": True, "email": user.email}

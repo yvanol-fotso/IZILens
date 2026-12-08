@@ -14,7 +14,6 @@ export const load: PageServerLoad = async (event) => {
 	const locale = sp.get('locale') === 'en' ? 'en' : 'fr';
 	const api = createApi(event);
 	const res = await api.get<{ current: any; history: any[] }>(`${EP.admin.contentLegal}?kind=${kind}&locale=${locale}`);
-	// Pas encore de version en base : on propose le texte d'origine du site comme point de départ.
 	const start = res.current ? { title: res.current.title, body: res.current.body, label: res.current.label ?? '' } : { ...staticMarkdown(locale, kind), label: '' };
 	const view = sp.get('view');
 	const viewed = view ? await api.safe(api.get<any>(EP.admin.contentLegalVersion(view)), null) : null;

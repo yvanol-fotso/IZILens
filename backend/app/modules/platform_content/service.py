@@ -80,7 +80,6 @@ def save_pricing(db: Session, principal: Principal, data: dict, reason: str | No
     return current_pricing(db)
 
 
-# ----------------------------------------------------------------------------- documents légaux
 
 KINDS = ("terms", "privacy", "cookies")
 

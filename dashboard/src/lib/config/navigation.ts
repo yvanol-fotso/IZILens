@@ -14,9 +14,7 @@ export interface NavItem {
 	icon: Component<any>;
 	permission?: Permission;
 	module?: ModuleId;
-	/** Clé de lib/config/features.ts : « soon » = verrouillé (badge + clic bloqué). */
 	feature?: FeatureKey;
-	/** Libellés propres (sinon app.nav.<key>). */
 	labels?: { fr: string; en: string };
 	exact?: boolean;
 }
@@ -28,7 +26,6 @@ export interface NavGroup {
 export const isLocked = (item: NavItem): boolean => isSoon(item.feature);
 export const isHiddenItem = (item: NavItem): boolean => isHidden(item.feature);
 
-/** Navigation du tableau de bord client (organisation). */
 export const appNav: NavGroup[] = [
 	{
 		key: 'main',
@@ -42,7 +39,6 @@ export const appNav: NavGroup[] = [
 		key: 'modules',
 		items: [
 			{ key: 'kyb', href: '/app/kyb', icon: Building, module: 'kyb', feature: 'kyb' },
-			// Biométrie = empreinte digitale (distinct du liveness / détection faciale).
 			{ key: 'biometrics', href: '/app/biometrics', icon: Fingerprint, module: 'biometrics', feature: 'biometrics' },
 			{ key: 'aml', href: '/app/aml', icon: ShieldAlert, module: 'aml', feature: 'aml' }
 		]
@@ -63,7 +59,6 @@ export const appNav: NavGroup[] = [
 	}
 ];
 
-/** Navigation de l'espace Kafintech (super_admin) : une seule liste, sans sections. */
 export const adminNav: NavItem[] = [
 	{ key: 'adminSummary', href: '/app/admin', icon: Gauge, exact: true, feature: 'adminSummary', labels: { fr: 'Synthèse', en: 'Summary' } },
 	{ key: 'adminOrganizations', href: '/app/admin/tenants', icon: Building2, feature: 'adminOrganizations', labels: { fr: 'Organisations', en: 'Organizations' } },
@@ -78,7 +73,6 @@ export const adminNav: NavItem[] = [
 	{ key: 'adminSettings', href: '/app/settings', icon: Settings, labels: { fr: 'Paramètres', en: 'Settings' } }
 ];
 
-/** Verrouillage côté serveur : une adresse « Bientôt » ouverte directement est refusée. */
 export function lockedPath(pathname: string): boolean {
 	const all = [...appNav.flatMap((g) => g.items), ...adminNav];
 	return all.some((i) => (isLocked(i) || isHiddenItem(i)) && !all.some((o) => !isLocked(o) && !isHiddenItem(o) && o.href === i.href) && (pathname === i.href || pathname.startsWith(i.href + '/')));

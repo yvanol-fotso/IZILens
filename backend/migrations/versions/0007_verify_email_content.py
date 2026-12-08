@@ -1,7 +1,4 @@
-"""Vérification d'e-mail, clé API copiable, suspension d'organisation, grille tarifaire et documents légaux versionnés.
-
-Idempotente : l'API applique les mêmes changements au démarrage si besoin (app/core/startup.py).
-"""
+"""Vérification d'e-mail, clé API copiable, suspension d'organisation, grille tarifaire et documents légaux versionnés."""
 
 import sqlalchemy as sa
 from alembic import op

@@ -23,11 +23,10 @@ export const actions: Actions = {
 		try {
 			await backendJson('/auth/resend-verification', { method: 'POST', json: { email } });
 		} catch {
-			/* réponse volontairement identique : aucune fuite d'existence de compte */
 		}
 		return { ok: true, message: 'auth.login.resent', values: { email } };
 	},
-	default: async ({ request, cookies }) => {
+	login: async ({ request, cookies }) => {
 		const data = await request.formData();
 		const email = String(data.get('email') ?? '').trim().toLowerCase();
 		const password = String(data.get('password') ?? '');
@@ -55,7 +54,6 @@ export const actions: Actions = {
 			const message = status === 423 || status === 429 ? 'auth.errors.locked' : status === 503 ? 'auth.errors.unreachable' : status === 401 || status === 400 || status === 422 ? 'auth.errors.invalid' : 'auth.errors.generic';
 			return fail(status === 503 ? 503 : 400, { ok: false, message, values: { email } });
 		}
-		// Équipe Kafintech (super admin) → espace d'administration ; organisation → espace applicatif.
 		redirect(303, postLoginPath(role ? ({ role } as any) : null, role === 'super_admin' ? null : next || null));
 	}
 };

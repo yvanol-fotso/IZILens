@@ -22,7 +22,6 @@ function originBase(url: URL): string | undefined {
 }
 
 export const actions: Actions = {
-	/** Go-live, étape 1 : l'organisation dépose sa propre pièce (validée ensuite par Kafintech). */
 	identity: async (event) => {
 		requirePermission(event, 'keys:manage');
 		const d = await event.request.formData();
@@ -74,7 +73,6 @@ export const actions: Actions = {
 			return fail(400, { mode: 'video', caseId, error: actionError(e).message });
 		}
 	},
-	/** Remplace une clé (en cas de fuite). La clé sandbox reste sinon toujours copiable. */
 	rotate: async (event) => {
 		requirePermission(event, 'keys:manage');
 		const env = String((await event.request.formData()).get('environment')) === 'production' ? 'production' : 'sandbox';
