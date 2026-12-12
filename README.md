@@ -5,7 +5,7 @@
 ## Architecture
 
 - `backend/` : API et services backend (KYC, KYB, biométrie, OCR).
-- `dashboard/` : application web React.
+- `dashboard/` : application web sveltekit.
 - `docs/` : documentation technique et fonctionnelle.
 - `infrastructure/` : scripts et ressources de déploiement.
 - `tests/` : tests transversaux.
