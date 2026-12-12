@@ -218,6 +218,18 @@ def derive_flags(fields: dict[str, dict] | None, checks: dict[str, dict], *, tod
             )
         )
 
+    if status(CheckType.KNOWN_IDENTITY) == "inconclusive":
+        matches = details(CheckType.KNOWN_IDENTITY).get("matches", [])
+        flags.append(
+            _flag(
+                "IDENTITY_ALREADY_REGISTERED",
+                FlagSeverity.LOW,
+                related_cases=[m["case_id"] for m in matches],
+                document_types=sorted({m["document_type"] for m in matches}),
+                references=[m["reference"] for m in matches if m.get("reference")],
+            )
+        )
+
     if status(CheckType.FACE_MATCH) == "failed":
         flags.append(_flag("FACE_MATCH_FAILED", FlagSeverity.HIGH))
     if status(CheckType.LIVENESS) == "failed":

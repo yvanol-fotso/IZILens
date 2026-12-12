@@ -42,6 +42,10 @@ FLAGS: dict[str, dict[str, str]] = {
         "fr": "Une identité identique existe déjà dans un autre dossier",
         "en": "An identical identity already exists in another case",
     },
+    "IDENTITY_ALREADY_REGISTERED": {
+        "fr": "Cette personne existe déjà dans votre organisation",
+        "en": "This person already exists in your organization",
+    },
     "AWAITING_FACE_MATCH": {"fr": "Comparaison faciale en attente", "en": "Face comparison pending"},
     "AWAITING_LIVENESS": {"fr": "Contrôle de présence réelle en attente", "en": "Liveness check pending"},
     "FACE_MATCH_FAILED": {

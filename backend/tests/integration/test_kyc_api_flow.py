@@ -233,7 +233,7 @@ def test_duplicates_are_flagged_and_sent_to_review(client, org, super_admin):
         "DUPLICATE_DOCUMENT_IMAGE",
     )
     other = case(client, org["api_key"], submit(client, org["api_key"], front=make_image(6)).json()["id"])
-    assert "POSSIBLE_DUPLICATE_IDENTITY" in codes(other) and "DUPLICATE_DOCUMENT_IMAGE" not in codes(other)
+    assert "IDENTITY_ALREADY_REGISTERED" in codes(other) and "DUPLICATE_DOCUMENT_IMAGE" not in codes(other)
 
 
 def test_messages_follow_the_requested_language(client, org):
@@ -357,3 +357,32 @@ def test_audit_and_events_contain_no_personal_data(client, org):
 def test_engine_runs_once_per_document_attempt(client, org):
     submit(client, org["api_key"])
     assert get_engine().calls == 1
+
+
+def test_same_person_with_another_document_type_is_notified_without_blocking_the_flow(client, org, super_admin):
+    enable_auto_decision(client, super_admin)
+    first = submit(client, org["api_key"], reference="TOTO-CNI", front=make_image(21)).json()["id"]
+    initial = case(client, org["api_key"], first)
+    assert "IDENTITY_ALREADY_REGISTERED" not in codes(initial)
+    second = case(
+        client,
+        org["api_key"],
+        submit(client, org["api_key"], reference="TOTO-PASSPORT", document_type="passport_cm", front=make_image(22)).json()["id"],
+    )
+    notice = next(f for f in second["flags"] if f["code"] == "IDENTITY_ALREADY_REGISTERED")
+    assert notice["severity"] == "low" and notice["document_types"] == ["cni_cm"] and notice["references"] == ["TOTO-CNI"]
+    assert notice["related_cases"] == [first] and "POSSIBLE_DUPLICATE_IDENTITY" not in codes(second)
+    assert (second["status"], second["status_reason"], second["risk_level"]) == (
+        initial["status"],
+        initial["status_reason"],
+        initial["risk_level"],
+    )
+    assert "IDENTITY_ALREADY_REGISTERED" not in codes(case(client, org["api_key"], first))
+
+
+def test_same_person_with_the_same_document_type_is_notified_without_blocking_the_flow(client, org, super_admin):
+    enable_auto_decision(client, super_admin)
+    initial = case(client, org["api_key"], submit(client, org["api_key"], front=make_image(31)).json()["id"])
+    again = case(client, org["api_key"], submit(client, org["api_key"], front=make_image(32)).json()["id"])
+    assert "IDENTITY_ALREADY_REGISTERED" in codes(again) and "POSSIBLE_DUPLICATE_IDENTITY" not in codes(again)
+    assert (again["status"], again["status_reason"]) == (initial["status"], initial["status_reason"])

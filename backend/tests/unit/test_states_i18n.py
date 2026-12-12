@@ -85,6 +85,7 @@ def test_analysis_only_emits_flag_codes_that_have_a_message():
         "EXPIRY_NOT_DETERMINABLE",
         "DUPLICATE_DOCUMENT_IMAGE",
         "POSSIBLE_DUPLICATE_IDENTITY",
+        "IDENTITY_ALREADY_REGISTERED",
         "FACE_MATCH_FAILED",
         "LIVENESS_FAILED",
     }
