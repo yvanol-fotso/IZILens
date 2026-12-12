@@ -101,6 +101,10 @@ const fr = {
 		profession: 'Profession',
 		date_of_expiry: "Date d'expiration"
 	} as Record<string, string>,
+	knownIdentity: 'Personne déjà enregistrée',
+	knownIdentityHint: 'Cette personne existe déjà dans votre organisation avec :',
+	knownReference: 'réf.',
+	docKinds: { cni: 'CNI', id: "Carte d'identité", passport: 'Passeport', residence: 'Titre de séjour' } as Record<string, string>,
 	checkNames: {
 		document_quality: 'Qualité de l’image',
 		document_recognition: 'Reconnaissance du document',
@@ -211,6 +215,10 @@ const en: Text = {
 		profession: 'Occupation',
 		date_of_expiry: 'Expiry date'
 	},
+	knownIdentity: 'Person already registered',
+	knownIdentityHint: 'This person already exists in your organization with:',
+	knownReference: 'ref.',
+	docKinds: { cni: 'ID card', id: 'ID card', passport: 'Passport', residence: 'Residence permit' } as Record<string, string>,
 	checkNames: {
 		document_quality: 'Image quality',
 		document_recognition: 'Document recognition',

@@ -49,6 +49,8 @@ class FlagRead(BaseModel):
     message: str
     field: str | None = None
     related_cases: list[str] | None = None
+    document_types: list[str] | None = None
+    references: list[str] | None = None
     similarity: float | None = None
 
 

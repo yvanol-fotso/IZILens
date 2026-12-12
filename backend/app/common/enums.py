@@ -67,6 +67,7 @@ class CheckType(StrEnum):
     EXPIRY = "expiry"
     DUPLICATE_IMAGE = "duplicate_image"
     DUPLICATE_IDENTITY = "duplicate_identity"
+    KNOWN_IDENTITY = "known_identity"
     FACE_MATCH = "face_match"  # module 2 (biométrie)
     LIVENESS = "liveness"  # module 2 (biométrie)
 

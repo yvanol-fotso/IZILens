@@ -1,8 +1,4 @@
-# Production IZI LENS en Docker.
-#   cp .env.docker.example .env   (puis remplir)         bash up.sh
-# Base de données (une seule des deux) :
-#   A) PostgreSQL dans Docker : COMPOSE_PROFILES=db  (défaut dans .env.docker.example)
-#   B) PostgreSQL déjà installé sur le serveur (ou managé) : COMPOSE_PROFILES= (vide) et DATABASE_URL=... dans .env
+# Prod IZI LENS en Docker
 name: izilens
 
 services:

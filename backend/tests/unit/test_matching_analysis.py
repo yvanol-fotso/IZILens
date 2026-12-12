@@ -120,3 +120,27 @@ def test_name_matching_primitives():
     typo = matching.compare_identity({**DECLARED, "given_names": "Salaah"}, fields, name_match=0.9, name_partial=0.75)
     assert typo["given_names"]["status"] in ("match", "partial")
     assert declared_match_check({}, fields, TH).status.value == "not_run"
+
+
+def test_same_person_requires_every_identity_field_to_match():
+    known = {"surname": "Atangana Mohammadou", "given_names": "Salah", "date_of_birth": "1992-06-15"}
+    current = {"surname": "ATÁNGANA MOHAMMADOU", "given_names": "salah", "date_of_birth": "1992-06-15"}
+    assert matching.same_person(known, current, name_match=0.9, name_partial=0.75)
+    assert not matching.same_person(known, {**current, "date_of_birth": "1992-06-16"}, name_match=0.9, name_partial=0.75)
+    assert not matching.same_person(known, {**current, "given_names": "Salah Junior"}, name_match=0.9, name_partial=0.75)
+    assert not matching.same_person(known, {**current, "surname": "Mbarga"}, name_match=0.9, name_partial=0.75)
+
+
+def test_known_identity_raises_an_informational_flag_without_risk():
+    match = {"case_id": "c1", "reference": "REF-1", "document_type": "cni_cm"}
+    flags = derive_flags(
+        analyze().fields,
+        {"known_identity": {"status": "inconclusive", "details": {"matches": [match]}}},
+        today=TODAY,
+        thresholds=TH,
+    )
+    flag = next(f for f in flags if f["code"] == "IDENTITY_ALREADY_REGISTERED")
+    assert flag["severity"] == "low" and flag["document_types"] == ["cni_cm"] and flag["references"] == ["REF-1"]
+    assert flag["related_cases"] == ["c1"] and compute_risk([flag]).value == "low"
+    quiet = derive_flags(analyze().fields, {"known_identity": {"status": "passed", "details": {}}}, today=TODAY, thresholds=TH)
+    assert "IDENTITY_ALREADY_REGISTERED" not in {f["code"] for f in quiet}

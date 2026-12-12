@@ -42,3 +42,13 @@ def overall_status(comparison: dict[str, dict]) -> str:
     if "partial" in statuses:
         return "inconclusive"
     return "passed"
+
+
+def same_person(known: dict, current: dict, *, name_match: float, name_partial: float) -> bool:
+    comparison = compare_identity(
+        known,
+        {name: {"normalized": value} for name, value in current.items()},
+        name_match=name_match,
+        name_partial=name_partial,
+    )
+    return all(entry["status"] == "match" for entry in comparison.values())

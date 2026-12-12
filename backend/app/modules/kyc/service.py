@@ -11,6 +11,7 @@ from fastapi import UploadFile
 from PIL import Image
 from sqlalchemy.orm import Session
 
+from app.common.constants import KNOWN_IDENTITY_MAX_MATCHES, KNOWN_IDENTITY_SCAN_LIMIT
 from app.common.enums import (
     LIMITED_ATTEMPT_KINDS,
     PLATFORM_ROLES,
@@ -31,8 +32,15 @@ from app.core.security import keyed_digest
 from app.core.time import as_utc, utcnow
 from app.modules.audit import service as audit
 from app.modules.billing import service as billing
-from app.modules.kyc import journeys, repository, rules
-from app.modules.kyc.analysis import CheckResult, analyze_document, compute_risk, declared_match_check, derive_flags
+from app.modules.kyc import journeys, matching, repository, rules
+from app.modules.kyc.analysis import (
+    REQUIRED_FIELDS,
+    CheckResult,
+    analyze_document,
+    compute_risk,
+    declared_match_check,
+    derive_flags,
+)
 from app.modules.kyc.models import KycAttempt, KycCase, KycCheck, KycDocument, KycEvent
 from app.modules.kyc.schemas import REFERENCE_PATTERN, DecisionRequest
 from app.modules.kyc.states import EDITABLE_DECLARATION, EXPIRABLE, TERMINAL, UPLOADABLE, can_transition
@@ -436,15 +444,47 @@ def _duplicate_checks(db: Session, case: KycCase, attempt: KycAttempt, fingerpri
             {"related_cases": [str(i) for i in same_image]} if same_image else {},
         )
     ]
-    same_identity = repository.cases_with_same_identity(db, case.organization_id, case.id, fingerprint) if fingerprint else []
-    results.append(
-        CheckResult(
-            CheckType.DUPLICATE_IDENTITY,
-            CheckStatus.INCONCLUSIVE if same_identity else CheckStatus.PASSED,
-            {"related_cases": [str(i) for i in same_identity]} if same_identity else {},
-        )
-    )
     return results
+
+
+def _identity_of(extracted: dict | None, declared: dict | None) -> dict[str, str] | None:
+    fields = (extracted or {}).get("fields") or {}
+    read = {name: (fields.get(name) or {}).get("normalized") for name in REQUIRED_FIELDS}
+    if all(read.values()):
+        return read
+    stated = {name: (declared or {}).get(name) for name in REQUIRED_FIELDS}
+    return stated if all(stated.values()) else None
+
+
+def _known_identity_check(db: Session, case: KycCase) -> CheckResult:
+    current = _identity_of(case.extracted_data, case.declared_identity)
+    if current is None:
+        return CheckResult(CheckType.KNOWN_IDENTITY, CheckStatus.NOT_RUN, {"reason": "IDENTITY_UNAVAILABLE"})
+    thresholds = case.journey.thresholds
+    related: list[dict[str, Any]] = []
+    for other in repository.cases_for_known_identity(db, case, KNOWN_IDENTITY_SCAN_LIMIT):
+        known = _identity_of(other.extracted_data, other.declared_identity)
+        if known and matching.same_person(
+            known,
+            current,
+            name_match=thresholds.get("name_match", 0.9),
+            name_partial=thresholds.get("name_partial", 0.75),
+        ):
+            related.append(
+                {
+                    "case_id": str(other.id),
+                    "reference": other.reference,
+                    "document_type": other.document_type,
+                    "country_code": other.country_code,
+                    "status": other.status.value,
+                    "created_at": other.created_at.isoformat() if other.created_at else None,
+                }
+            )
+            if len(related) >= KNOWN_IDENTITY_MAX_MATCHES:
+                break
+    if not related:
+        return CheckResult(CheckType.KNOWN_IDENTITY, CheckStatus.PASSED)
+    return CheckResult(CheckType.KNOWN_IDENTITY, CheckStatus.INCONCLUSIVE, {"matches": related})
 
 
 def _latest_documents(case: KycCase) -> dict[DocumentSide, KycDocument]:
@@ -508,6 +548,7 @@ def _execute(db: Session, case: KycCase, attempt: KycAttempt) -> None:
     if attempt.reason == DECLARED_ONLY:
         fields = (case.extracted_data or {}).get("fields", {})
         _add_check(db, case, attempt, declared_match_check(case.declared_identity, fields, journey.thresholds))
+        _add_check(db, case, attempt, _known_identity_check(db, case))
     else:
         front = _latest_documents(case)[DocumentSide.FRONT]
         front_bytes = get_storage().load(front.storage_key)
@@ -526,7 +567,8 @@ def _execute(db: Session, case: KycCase, attempt: KycAttempt) -> None:
             "portrait": _extract_portrait(db, case, attempt, front_bytes),
         }
         case.ocr_confidence, case.identity_fingerprint = analysis.confidence, analysis.identity_fingerprint
-        for result in [*analysis.checks, *_duplicate_checks(db, case, attempt, analysis.identity_fingerprint)]:
+        known_identity = _known_identity_check(db, case)
+        for result in [*analysis.checks, *_duplicate_checks(db, case, attempt, analysis.identity_fingerprint), known_identity]:
             _add_check(db, case, attempt, result, engine="paddleocr" if result.check_type == CheckType.OCR_EXTRACTION else None)
     case.processed_at = utcnow()
     apply_evaluation(db, case, attempt, SYSTEM)

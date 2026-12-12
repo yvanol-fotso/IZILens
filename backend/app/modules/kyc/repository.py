@@ -112,6 +112,24 @@ def cases_with_same_identity(db: Session, organization_id: uuid.UUID, case_id: u
     )
 
 
+def cases_for_known_identity(db: Session, case: KycCase, limit: int) -> list[KycCase]:
+    return list(
+        db.scalars(
+            select(KycCase)
+            .where(
+                KycCase.organization_id == case.organization_id,
+                KycCase.id != case.id,
+                KycCase.is_sandbox == case.is_sandbox,
+                KycCase.is_onboarding.is_(False),
+                KycCase.status.notin_([CaseStatus.FAILED, CaseStatus.EXPIRED]),
+                or_(KycCase.declared_identity.is_not(None), KycCase.extracted_data.is_not(None)),
+            )
+            .order_by(KycCase.created_at.desc())
+            .limit(limit)
+        ).all()
+    )
+
+
 def due_for_expiry(db: Session, now, limit: int = 500) -> list[KycCase]:
     from app.modules.kyc.states import EXPIRABLE
 

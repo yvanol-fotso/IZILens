@@ -1,5 +1,5 @@
 <script lang="ts">
-	import { Braces, Check, Copy, Download, UserRound } from '@lucide/svelte';
+	import { Braces, Check, Copy, Download, UserRound, Users } from '@lucide/svelte';
 	import { getI18n } from '$lib/i18n/index.svelte';
 	import { kycText } from './kycText';
 
@@ -27,7 +27,7 @@
 		extracted_data?: Record<string, unknown> | null;
 		portrait?: { status?: string; score?: number | null; image?: string | null } | null;
 		checks?: CheckRow[];
-		flags?: { code: string; severity: string; message: string }[];
+		flags?: { code: string; severity: string; message: string; document_types?: string[]; references?: string[] }[];
 	}
 
 	let { kyc, result = null }: { kyc: ExtractionCase; result?: Record<string, unknown> | null } = $props();
@@ -50,6 +50,20 @@
 		const map = new Map<string, CheckRow>();
 		for (const c of kyc.checks ?? []) map.set(c.check_type, c);
 		return [...map.values()];
+	});
+	const shownChecks = $derived(latestChecks.filter((c) => c.check_type !== 'known_identity'));
+	function docLabel(type: string) {
+		const translated = i18n.t(`docTypes.${type}`);
+		if (translated !== `docTypes.${type}`) return translated;
+		const parts = /^(cni|id|passport|residence)_([a-z]{2})$/.exec(type);
+		return parts ? `${tx.docKinds[parts[1]]} (${parts[2].toUpperCase()})` : type;
+	}
+	const known = $derived((kyc.flags ?? []).find((f) => f.code === 'IDENTITY_ALREADY_REGISTERED') ?? null);
+	const knownDetail = $derived.by(() => {
+		if (!known) return '';
+		const labels = (known.document_types ?? []).map(docLabel);
+		const refs = known.references?.length ? ` (${tx.knownReference} ${known.references.join(', ')})` : '';
+		return `${labels.join(', ')}${refs}`;
 	});
 	// Sortie officielle du backend (GET /kyc/cases/{id}/result) ; reconstruction locale en secours.
 	const output = $derived(
@@ -113,6 +127,13 @@
 		</button>
 	</header>
 
+	{#if known}
+		<div class="known" role="status">
+			<Users size={18} />
+			<div><b>{tx.knownIdentity}</b><small>{tx.knownIdentityHint} {knownDetail}</small></div>
+		</div>
+	{/if}
+
 	<div class="body">
 		<figure class="portrait">
 			{#if kyc.portrait?.image}
@@ -146,10 +167,10 @@
 				<p class="muted">{tx.noData}</p>
 			{/if}
 
-			{#if latestChecks.length}
+			{#if shownChecks.length}
 				<h3>{tx.checks}</h3>
 				<ul class="checks">
-					{#each latestChecks as c (c.check_type)}
+					{#each shownChecks as c (c.check_type)}
 						<li><span class="dot {tone(c.status)}"></span>{tx.checkNames[c.check_type] ?? c.check_type}<em>{tx.st[c.status] ?? c.status}</em></li>
 					{/each}
 				</ul>
@@ -174,6 +195,9 @@
 	.card { background: var(--surface); border: 1px solid var(--border); border-radius: var(--radius-lg); padding: 1.4rem; display: grid; gap: 1.2rem; box-shadow: var(--shadow-sm); }
 	header { display: flex; justify-content: space-between; gap: 1rem; align-items: flex-start; flex-wrap: wrap; h2 { font-size: var(--fs-lg); } p { font-size: var(--fs-sm); margin-top: 0.25rem; } }
 	.ghost { display: inline-flex; align-items: center; gap: 0.4rem; border: 1px solid var(--border-strong); background: var(--surface); border-radius: var(--radius-sm); padding: 0.45rem 0.8rem; font-size: var(--fs-xs); font-weight: 700; color: var(--fg); &:hover { background: var(--surface-2); } }
+	.known { display: flex; gap: 0.8rem; align-items: center; padding: 0.8rem 1rem; border-radius: var(--radius); background: var(--info-bg); color: var(--info);
+		div { display: grid; } small { color: var(--fg-muted); } :global(svg) { flex-shrink: 0; }
+	}
 	.body { display: grid; grid-template-columns: 200px minmax(0, 1fr); gap: 1.4rem; @media (max-width: 720px) { grid-template-columns: 1fr; } }
 	.portrait { margin: 0; display: grid; gap: 0.6rem; align-content: start;
 		img, .ph { width: 100%; aspect-ratio: 3 / 4; object-fit: cover; border-radius: var(--radius); border: 1px solid var(--border); background: var(--surface-2); }
