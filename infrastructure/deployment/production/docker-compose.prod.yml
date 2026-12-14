@@ -1,12 +1,14 @@
 # Production IZI LENS : PostgreSQL + API + dashboard (+ tâche de maintenance) dans Docker.
 # Lancé par deploy.sh, avec le Docker « rootless » de l'utilisateur izilenz (aucun droit root nécessaire).
-# Les fichiers /home/izilenz/izilens-config/*.env contiennent les secrets (hors git).
+# Les fichiers /home/izilenz/izilens-config/*.env contiennent les secrets dc hors git.
 #
 # SÉCURITÉ : aucun port n'est ouvert sur Internet.
 #  - postgres n'a pas de "ports:" -> joignable uniquement par les autres conteneurs ;
 #  - backend et dashboard ne sont publiés que sur 127.0.0.1 -> seul Nginx (même machine) peut les atteindre.
-#  Ne jamais écrire "18000:8000" sans "127.0.0.1:" : Docker contourne le pare-feu ufw.
+#  Ne jamais écrire "24817:8000" sans "127.0.0.1:" : Docker contourne le pare-feu ufw.
 # Serveur partagé : ports hôte 18000/13000 choisis pour ne pas entrer en conflit avec une autre application.
+# Je change en  : ports hôte 24817/24913 choisis pour ne pas entrer en conflit avec une autre application.
+
 name: izilens
 
 services:
@@ -36,7 +38,7 @@ services:
       postgres:
         condition: service_healthy
     ports:
-      - "127.0.0.1:18000:8000"
+      - "127.0.0.1:24817:8000"
     volumes:
       - storage:/var/lib/izilens/storage
       - models:/var/lib/izilens/models
@@ -70,7 +72,7 @@ services:
     depends_on:
       - backend
     ports:
-      - "127.0.0.1:13000:3000"
+      - "127.0.0.1:24913:3000"
     networks: [internal]
 
 networks:
