@@ -5,8 +5,8 @@ avec le **Docker rootless** de ce compte : aucun `sudo` n'est nécessaire pour d
 développeur n'est touché. Seul l'ajout de la configuration Nginx (et HTTPS) demande un administrateur, une seule fois.
 
 ```
-Internet ──443──> Nginx (admin) ──127.0.0.1:13000──> dashboard ──réseau Docker──> backend ──> postgres
-                         └───────127.0.0.1:18000──> backend (clients API)
+Internet ──443──> Nginx (admin) ──127.0.0.1:24913──> dashboard ──réseau Docker──> backend ──> postgres
+                         └───────127.0.0.1:24817──> backend (clients API)
 ```
 
 Rien n'est joignable par IP:port : PostgreSQL n'est publié nulle part, API et dashboard ne le sont que sur `127.0.0.1`.
@@ -81,8 +81,8 @@ Ensuite : `shred -u ~/.ssh/gha_deploy ~/.ssh/gha_deploy.pub`.
 ## 5. Premier déploiement à la main
     bash ~/izilens/infrastructure/deployment/production/deploy.sh
     docker compose -f ~/izilens/infrastructure/deployment/production/docker-compose.prod.yml ps
-    curl -i http://127.0.0.1:18000/health/ready
-    curl -I http://127.0.0.1:13000/login
+    curl -i http://127.0.0.1:24817/health/ready
+    curl -I http://127.0.0.1:24913/login
 
 Le premier build télécharge PaddleOCR : plusieurs minutes. Ces `curl` ne marchent que depuis le serveur, c'est voulu.
 
@@ -100,8 +100,8 @@ Le premier build télécharge PaddleOCR : plusieurs minutes. Ces `curl` ne march
 
 Test de non-exposition depuis votre PC (doivent **échouer**) :
 
-    curl -m 5 http://51.161.161.250:18000
-    curl -m 5 http://51.161.161.250:13000
+    curl -m 5 http://51.161.161.250:24817
+    curl -m 5 http://51.161.161.250:24913
     curl -m 5 http://51.161.161.250:5432
 
 ## 7. Sauvegardes (cron du compte, sans sudo)

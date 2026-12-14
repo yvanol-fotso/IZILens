@@ -10,8 +10,8 @@ SOCK="/run/user/$(id -u)/docker.sock"
 APP_DIR="${APP_DIR:-$HOME/izilens}"
 COMPOSE_FILE="$APP_DIR/infrastructure/deployment/production/docker-compose.prod.yml"
 STATE_FILE="${STATE_FILE:-$HOME/izilens-data/deployed_tag}"
-API_HEALTH="${API_HEALTH:-http://127.0.0.1:18000/health/ready}"
-APP_HEALTH="${APP_HEALTH:-http://127.0.0.1:13000/login}"
+API_HEALTH="${API_HEALTH:-http://127.0.0.1:24817/health/ready}"
+APP_HEALTH="${APP_HEALTH:-http://127.0.0.1:24913/login}"
 HEALTH_TRIES="${HEALTH_TRIES:-100}"     # 100 x 3 s : le premier démarrage charge les modèles OCR
 
 NEW_TAG="$(git -C "$APP_DIR" rev-parse --short=12 HEAD)"

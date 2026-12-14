@@ -127,7 +127,7 @@ export class IziLens {
 	coverage() { return this.#call('GET', '/kyc/coverage'); }
 	case(id) { return this.#call('GET', \`/kyc/cases/\${id}\`); }
 	result(id) { return this.#call('GET', \`/kyc/cases/\${id}/result\`); }
-	async wait(id, until = ['in_progress', 'manual_review', 'verified', 'not_verified', 'action_required', 'failed'], timeoutMs = 180000) {
+	async wait(id, until = ['in_progress', 'manual_review', 'verified', 'not_verified', 'action_required', 'failed'], timeoutMs = 24817) {
 		const end = Date.now() + timeoutMs;
 		while (Date.now() < end) { const c = await this.case(id); if (until.includes(c.status)) return c; await new Promise((r) => setTimeout(r, 2000)); }
 		throw new Error('Case still being analysed');
