@@ -283,6 +283,7 @@ const admin = {
    "registration_certificate": "Certificat d'immatriculation"
   },
   "o": {
+    "data_check": "Vérification de données",
    "active": "Actif",
    "inactive": "Inactif",
    "suspended": "Suspendu",

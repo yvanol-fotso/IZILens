@@ -4,10 +4,12 @@
  */
 import pages from './pages.fr';
 import admin from './admin.fr';
+import mk from './mk.fr';
 
 const fr = {
 	...pages,
 	...admin, // <--- IMPORTANT : ajoute les clés rx.*, adm.*, etc.
+	mk,
 	meta: {
 		siteTitle: 'IZI LENS — Vérifiez les identités, bâtissez la confiance numérique',
 		siteDescription:

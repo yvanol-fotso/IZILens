@@ -95,9 +95,10 @@ export function visibleGroups(
 		.filter((g) => g.items.length > 0);
 }
 
-export interface MarketingLink { key: string; href: string; enabled: boolean }
+export interface MarketingLink { key: string; href: string; enabled: boolean; label?: string }
 export const marketingNav: MarketingLink[] = [
 	{ key: 'solutions', href: '/solutions', enabled: true },
+	{ key: 'how', href: '/how-it-works', enabled: true, label: 'mk.nav.how' },
 	{ key: 'developers', href: '/developers', enabled: true },
 	{ key: 'resources', href: '/resources', enabled: true },
 	{ key: 'pricing', href: '/pricing', enabled: true },

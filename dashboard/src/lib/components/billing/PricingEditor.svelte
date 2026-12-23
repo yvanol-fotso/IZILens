@@ -15,7 +15,7 @@
 	const err = (k: string) => (form?.errors?.[k] ? t(form.errors[k]) : undefined);
 
 	const plans: Plan[] = ['starter', 'business', 'enterprise'];
-	const services: Service[] = ['kyc', 'kyb', 'biometrics'];
+	const services: Service[] = ['kyc', 'kyb', 'biometrics', 'data_check'];
 	
 	let grid = $state<PriceGrid>(structuredClone($state.snapshot(pricing) ?? DEFAULT_PRICING_GRID));
 	

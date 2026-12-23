@@ -2,7 +2,7 @@
 	import { getI18n } from '$lib/i18n/index.svelte';
 	import { EcosystemGrid, LeadershipAmbition, StorySection } from '$lib/components/about';
 	import { PageHero } from '$lib/components/shared';
-	import { PhotoBanner, PhotoMarquee, PhotoMosaic, PhotoStrip } from '$lib/components/marketing';
+	import { Partners, PhotoBanner, PhotoMarquee, PhotoMosaic, PhotoStrip } from '$lib/components/marketing';
 	const { t, list } = getI18n();
 </script>
 
@@ -12,5 +12,6 @@
 <StorySection />
 <PhotoBanner id="business" ratio="21/9" />
 <EcosystemGrid />
+<Partners />
 <PhotoStrip ids={['airport', 'payment', 'developer']} />
 <LeadershipAmbition />

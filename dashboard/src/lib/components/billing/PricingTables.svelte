@@ -23,7 +23,8 @@
 	const money = (v: number) => new Intl.NumberFormat(i18n.locale === 'fr' ? 'fr-CA' : 'en-CA', { 
 		style: 'currency', 
 		currency: selectedCurrency, 
-		maximumFractionDigits: ['XOF', 'XAF'].includes(selectedCurrency) ? 0 : 0 
+		minimumFractionDigits: Number.isInteger(v) ? 0 : 2,
+		maximumFractionDigits: Number.isInteger(v) ? 0 : 2
 	}).format(v);
 
 	const getPrice = (plan: Plan) => {
