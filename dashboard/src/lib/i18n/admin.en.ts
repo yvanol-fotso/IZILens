@@ -284,6 +284,7 @@ const admin: AdminDict = {
    "registration_certificate": "Registration certificate"
   },
   "o": {
+    "data_check": "Data verification",
    "active": "Active",
    "inactive": "Inactive",
    "suspended": "Suspended",

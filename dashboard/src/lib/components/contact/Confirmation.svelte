@@ -4,9 +4,11 @@
 	import { Button, CopyButton } from '$lib/components/shared';
 	let { reference }: { reference: string } = $props();
 	const { t } = getI18n();
+	// Le formulaire est long : sans défilement, la confirmation s'affiche hors de l'écran.
+	const show = (node: HTMLElement) => node.scrollIntoView({ block: 'center' });
 </script>
 
-<div class="ok" role="status">
+<div class="ok" role="status" use:show>
 	<CircleCheck size={56} />
 	<h2>{t('contact.confirm.title')}</h2>
 	<p>{t('contact.confirm.text')}</p>

@@ -1,34 +1,38 @@
 <script lang="ts">
 	import { getI18n } from '$lib/i18n/index.svelte';
-	import { PricingTables } from '$lib/components/billing';
-	import { PageHeader, Card, Button } from '$lib/components/shared';
-	import { signupHref } from '$lib/config/services';
-	
+	import mkFr from '$lib/i18n/mk.fr';
+	import mkEn from '$lib/i18n/mk.en';
+	import { PricingExplorer } from '$lib/components/marketing';
+	import { Card, Button, PageHero } from '$lib/components/shared';
+	import { quoteHref } from '$lib/config/services';
+
 	let { data } = $props();
-	const { t } = getI18n();
+	const i18n = getI18n();
+	const { t } = i18n;
+	const c = $derived((i18n.locale === 'en' ? mkEn : mkFr).rates);
 </script>
 
 <svelte:head>
-	<title>{t('marketing.pricing.title')} | IZI LENS</title>
-	<meta name="description" content={t('marketing.pricing.subtitle')} />
+	<title>{c.heroKicker} | IZI LENS</title>
+	<meta name="description" content={c.heroText} />
 </svelte:head>
 
+<PageHero kicker={c.heroKicker} title={c.heroTitle}>
+	<p>{c.heroText}</p>
+	<p>✓ {c.heroPoints.join('   ✓ ')}</p>
+</PageHero>
+
 <div class="container marketing-pricing">
-	<PageHeader 
-		title={t('marketing.pricing.title')} 
-		subtitle={t('marketing.pricing.subtitle')} 
-	/>
-	
-	<PricingTables data={data.pricing} />
-	
-	<div class="faq-section">
+	<PricingExplorer data={data.pricing} />
+
+	<div class="narrow">
 		<Card title={t('marketing.pricing.faq')}>
 			<p class="muted">{t('marketing.pricing.faqBilling')}</p>
 			<p class="muted">{t('marketing.pricing.faqTaxes')}</p>
 		</Card>
 	</div>
 
-	<div class="cta-section">
+	<div class="narrow">
 		<Card>
 			<div class="cta-content">
 				<div>
@@ -37,7 +41,7 @@
 				</div>
 				<div class="cta-actions">
 					<Button href="/register" variant="brand">{t('marketing.pricing.start')}</Button>
-					<Button href={signupHref} variant="outline">{t('marketing.pricing.contact')}</Button>
+					<Button href={quoteHref()} variant="outline">{t('marketing.pricing.contact')}</Button>
 				</div>
 			</div>
 		</Card>
@@ -45,15 +49,10 @@
 </div>
 
 <style lang="scss">
-	.marketing-pricing { padding: 4rem 1rem; max-width: 1200px; margin: 0 auto; }
-	.faq-section { margin-top: 3rem; max-width: 800px; margin-left: auto; margin-right: auto; }
-	.cta-section { margin-top: 2rem; max-width: 800px; margin-left: auto; margin-right: auto; }
+	.marketing-pricing { padding: 2.5rem 0 4rem; }
+	.narrow { margin: 2rem auto 0; max-width: 800px; }
 	.cta-content { display: flex; justify-content: space-between; align-items: center; gap: 2rem; flex-wrap: wrap; }
 	.cta-content h3 { margin: 0 0 0.5rem 0; font-size: var(--fs-xl); }
 	.cta-actions { display: flex; gap: 1rem; flex-wrap: wrap; }
 	.muted { color: var(--fg-muted); font-size: var(--fs-sm); line-height: 1.6; margin-bottom: 1rem; }
-	@media (max-width: 768px) {
-		.cta-content { flex-direction: column; text-align: center; }
-		.cta-actions { justify-content: center; }
-	}
 </style>
