@@ -1,10 +1,12 @@
 import type { Dictionary } from './fr';
 import pages from './pages.en';
 import admin from './admin.en';
+import mk from './mk.en';
 
 const en: Dictionary = {
 	...pages,
 	...admin, // <--- IMPORTANT : same as fr.ts (rx.*, adm.*, etc.)
+	mk,
 	meta: {
 		siteTitle: 'IZI LENS — Verify identities, build digital trust',
 		siteDescription:

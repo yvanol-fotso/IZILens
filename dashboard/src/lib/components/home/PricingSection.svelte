@@ -15,7 +15,7 @@
 			<p class="intro">{t('home.pricing.intro')}</p>
 			<BulletList items={list('home.pricing.points')} />
 			<div class="row">
-				<Button href={quoteHref()} variant="brand">{t('home.pricing.primary')}</Button>
+				<Button href="/pricing" variant="brand">{t('home.pricing.primary')}</Button>
 				<Button href={quoteHref()} variant="outline">{t('home.pricing.secondary')}</Button>
 			</div>
 		</div>

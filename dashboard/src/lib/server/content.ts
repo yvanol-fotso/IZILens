@@ -1,12 +1,12 @@
 import { backendJson } from '$lib/server/backend';
-import { DEFAULT_PRICING_GRID } from '$lib/config/pricing';
+import { DEFAULT_PRICING_GRID, withDefaults } from '$lib/config/pricing';
 import type { Locale } from '$lib/i18n/locales';
 import { buildDoc, loadDoc, type LegalDoc } from '$lib/server/markdown';
 
 export async function loadPricing(): Promise<{ version: number; data: typeof DEFAULT_PRICING_GRID }> {
 	try {
 		const r = await backendJson<{ version: number; data: typeof DEFAULT_PRICING_GRID }>('/public/pricing');
-		if (r?.data?.plans) return r;
+		if (r?.data) return { ...r, data: withDefaults(r.data, DEFAULT_PRICING_GRID) };
 	} catch {
 	}
 	return { version: 0, data: DEFAULT_PRICING_GRID };

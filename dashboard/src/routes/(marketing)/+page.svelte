@@ -1,7 +1,7 @@
 <script lang="ts">
 	import { getI18n } from '$lib/i18n/index.svelte';
 	import { ApiSection, FinalCta, Hero, HowItWorks, Presentation, PricingSection, SectorsSection, SecuritySection, ServicesSection, WhyUs } from '$lib/components/home';
-	import { PhotoBanner, PhotoMarquee, PhotoMosaic, PhotoStrip } from '$lib/components/marketing';
+	import { Partners, PhotoBanner, PhotoMarquee, PhotoMosaic, PhotoStrip } from '$lib/components/marketing';
 	const { t } = getI18n();
 </script>
 
@@ -11,6 +11,7 @@
 </svelte:head>
 
 <Hero />
+<Partners compact />
 <Presentation />
 <PhotoBanner id="faceScan" scan />
 <ServicesSection />

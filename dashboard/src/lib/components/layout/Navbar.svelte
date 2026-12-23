@@ -48,7 +48,7 @@
 					</div>
 				{/if}
 			</div>
-			{#each links as l (l.key)}<a href={l.href} aria-current={active(l.href) ? 'page' : undefined} class:act={active(l.href)}>{t(`nav.${l.key}`)}</a>{/each}
+			{#each links as l (l.key)}<a href={l.href} aria-current={active(l.href) ? 'page' : undefined} class:act={active(l.href)}>{t(l.label ?? `nav.${l.key}`)}</a>{/each}
 		</nav>
 
 		<div class="right">
@@ -72,7 +72,9 @@
 		<nav>
 			<a href="/services">{t('nav.services')}</a>
 			{#each SERVICES as s (s.id)}<a class="sub" href="/services/{s.slug}">{t(`svc.items.${s.id}.code`)}</a>{/each}
-			{#each links as l (l.key)}<a href={l.href}>{t(`nav.${l.key}`)}</a>{/each}
+			{#each links as l (l.key)}<a href={l.href}>{t(l.label ?? `nav.${l.key}`)}</a>{/each}
+			<a href="/faq">{t('mk.nav.faq')}</a>
+			<a href="/careers">{t('mk.nav.careers')}</a>
 		</nav>
 		<div class="d-foot">
 			<div class="row"><LanguageSwitcher variant="light" placement="up" /><ThemeToggle variant="light" /></div>
@@ -136,11 +138,11 @@
 	@keyframes slide { from { transform: translateX(30px); opacity: 0; } }
 
 	/* Écrans moyens : on masque « Se connecter » (il reste disponible dans le menu mobile). */
-	@media (max-width: 1360px) {
+	@media (max-width: 1500px) {
 		.signin { display: none; }
 	}
 	/* En dessous : menu burger. */
-	@media (max-width: 1200px) {
+	@media (max-width: 1340px) {
 		.links, .signin, .right :global(.cta) { display: none; }
 		.burger { display: grid; }
 		.bar { justify-content: space-between; }
