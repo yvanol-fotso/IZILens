@@ -66,8 +66,14 @@ def test_fingerprint_ignores_case_and_accents():
     assert analyze().identity_fingerprint == analyze(cni_lines(surname="ATANGANA MOHAMMADOU")).identity_fingerprint
 
 
+def test_document_without_cni_header_is_recognized_from_its_labels():
+    # Tous pays, tous documents : les étiquettes lisibles suffisent, sans en-tête camerounais.
+    assert statuses(analyze(cni_lines(header=False)))["document_recognition"] == "passed"
+
+
 def test_unrecognized_and_empty_documents():
-    assert statuses(analyze(cni_lines(header=False)))["document_recognition"] == "failed"
+    other = analyze([line("FACTURE 2026", 0.99, 30, 20, 300, 50), line("TOTAL 15000 FCFA", 0.98, 30, 80, 300, 110)])
+    assert statuses(other)["document_recognition"] == "failed" and "DOCUMENT_TYPE_UNRECOGNIZED" in codes(other)
     empty = analyze([])
     assert statuses(empty)["document_recognition"] == "failed" and "NO_TEXT_DETECTED" in codes(empty)
 

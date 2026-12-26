@@ -27,6 +27,7 @@ from app.core import security  # noqa: E402
 from app.core.database import Base, get_engine, session_scope  # noqa: E402
 from app.core.rate_limit import limiter  # noqa: E402
 from app.core.security import hash_password  # noqa: E402
+from app.core.time import utcnow  # noqa: E402
 
 security._hasher = PasswordHasher(time_cost=1, memory_cost=1024, parallelism=1)  # hachage allégé : tests rapides
 from app.main import app  # noqa: E402
@@ -76,6 +77,7 @@ def _create_user(email: str, role: UserRole, organization_id=None, password: str
             role=role,
             organization_id=organization_id,
             password_hash=hash_password(password) if password else None,
+            email_verified_at=utcnow(),
         )
         db.add(user)
         db.commit()

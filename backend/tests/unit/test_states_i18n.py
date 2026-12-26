@@ -9,7 +9,7 @@ from app.shared.i18n import messages as i18n
 def test_every_status_is_described_and_terminal_states_are_final():
     assert set(TRANSITIONS) == set(CaseStatus)
     assert all(not TRANSITIONS[s] for s in TERMINAL)
-    assert {CaseStatus.VERIFIED, CaseStatus.NOT_VERIFIED, CaseStatus.EXPIRED} == TERMINAL
+    assert {CaseStatus.VERIFIED, CaseStatus.NOT_VERIFIED, CaseStatus.EXPIRED, CaseStatus.DONE, CaseStatus.UNREADABLE} == TERMINAL
     assert set(CaseStatus) >= UPLOADABLE | EXPIRABLE
 
 
@@ -65,7 +65,7 @@ def test_every_flag_code_can_be_rendered_in_both_languages():
         for lang in ("fr", "en"):
             assert i18n.flag_message({"code": code, "field": "surname", "score_label": "70%"}, lang)
     assert i18n.reason_message("IMAGE_QUALITY", "en") != i18n.reason_message("IMAGE_QUALITY", "fr")
-    assert i18n.normalize_lang("de") == "fr"
+    assert i18n.normalize_lang("de") == "en"
 
 
 def test_analysis_only_emits_flag_codes_that_have_a_message():
