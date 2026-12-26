@@ -39,7 +39,7 @@ def _principal_from_token(db: Session, token: str, ip: str | None) -> Principal:
     if user.organization_id is not None:
         organization = db.get(Organization, user.organization_id)
         if organization is None or not organization.is_active:
-            raise Forbidden("Organisation désactivée", code="ORGANIZATION_DISABLED")
+            raise Forbidden("Organization disabled", code="ORGANIZATION_DISABLED")
         modules = frozenset(organization.enabled_modules)
         sandbox = not organization.production_enabled
     return Principal(
@@ -76,7 +76,7 @@ def require_access(*roles: UserRole, module: str | None = None, tenant: bool = T
         if tenant and principal.organization_id is None:
             raise Forbidden("Une organisation est requise", code="ORGANIZATION_REQUIRED")
         if module and module not in principal.enabled_modules:
-            raise Forbidden(f"Le module '{module}' n'est pas activé pour votre organisation", code="MODULE_NOT_ENABLED")
+            raise Forbidden(f"The '{module}' module is not enabled for your organization", code="MODULE_NOT_ENABLED")
         return principal
 
     return dependency

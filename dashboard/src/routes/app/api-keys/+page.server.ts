@@ -28,8 +28,8 @@ export const actions: Actions = {
 		const front = d.get('front');
 		const back = d.get('back');
 		const [country, documentType] = String(d.get('document') ?? '').split(':');
-		if (!(front instanceof File) || !front.size) return fail(400, { error: 'Le recto est obligatoire.' });
-		if (front.size > MAX || (back instanceof File && back.size > MAX)) return fail(413, { error: 'Image trop lourde (8 Mo maximum).' });
+		if (!(front instanceof File) || !front.size) return fail(400, { error: 'The front side is required.' });
+		if (front.size > MAX || (back instanceof File && back.size > MAX)) return fail(413, { error: 'Image too large (8 MB maximum).' });
 		const out = new FormData();
 		out.set('country_code', country);
 		out.set('document_type', documentType);
@@ -62,7 +62,7 @@ export const actions: Actions = {
 		const caseId = String(d.get('case_id') ?? '');
 		const video = d.get('video');
 		const video2 = d.get('video_2');
-		if (!(video instanceof File) || !video.size) return fail(400, { mode: 'video', caseId, error: 'Ajoutez une vidéo.' });
+		if (!(video instanceof File) || !video.size) return fail(400, { mode: 'video', caseId, error: 'Add a video.' });
 		const body = new FormData();
 		body.append('video', video, video.name || 'video.mp4');
 		if (video2 instanceof File && video2.size) body.append('video_2', video2, video2.name || 'video-2.mp4');

@@ -43,7 +43,7 @@ def public_legal(kind: str, response: Response, locale: str = LOCALE, db: Sessio
         raise NotFound("Document inconnu", code="LEGAL_NOT_FOUND")
     doc = service.current_legal(db, kind, locale)
     if doc is None:
-        raise NotFound("Aucune version publiée", code="LEGAL_NOT_FOUND")
+        raise NotFound("No published version", code="LEGAL_NOT_FOUND")
     response.headers["Cache-Control"] = "public, max-age=60"
     return service.legal_dict(doc)
 
@@ -78,7 +78,7 @@ def admin_legal_version(doc_id: uuid.UUID, _: Principal = Depends(super_only), d
 
     doc = db.get(LegalDocument, doc_id)
     if doc is None:
-        raise NotFound("Version introuvable", code="LEGAL_VERSION_NOT_FOUND")
+        raise NotFound("Version not found", code="LEGAL_VERSION_NOT_FOUND")
     return service.legal_dict(doc)
 
 

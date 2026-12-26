@@ -12,7 +12,6 @@
 	const c = $derived(data.item);
 	const can = (a: string) => (c.allowed_actions ?? []).includes(a);
 	let busy = $state(false);
-	let reason = $state('');
 
 	// Rafraîchit tant que l'analyse automatique tourne.
 	let timer: ReturnType<typeof setInterval> | null = null;
@@ -23,14 +22,13 @@
 	onDestroy(() => timer && clearInterval(timer));
 
 	const dt = (iso: string) => new Date(iso.endsWith('Z') || iso.includes('+') ? iso : `${iso}Z`).toLocaleString(i18n.locale === 'en' ? 'en-GB' : 'fr-FR', { dateStyle: 'medium', timeStyle: 'short' });
-	const tone = (s: string) => (s === 'approved' ? 'ok' : s === 'rejected' ? 'ko' : s === 'processing' ? 'info' : 'warn');
+	const tone = (s: string) => (s === 'done' ? 'ok' : s === 'failed' ? 'ko' : s === 'processing' ? 'info' : 'warn');
 	const size = (b: number) => (b > 1048576 ? `${(b / 1048576).toFixed(1)} Mo` : `${Math.max(1, Math.round(b / 1024))} Ko`);
 	const docUrl = (docId: string) => `/api/v1/kyb/cases/${c.id}/documents/${docId}/content`;
 	const submit = () => {
 		busy = true;
 		return async ({ update, result }: any) => {
 			await update({ reset: result.type === 'success' });
-			if (result.type === 'success') reason = '';
 			busy = false;
 		};
 	};
@@ -52,7 +50,6 @@
 </header>
 
 {#if form?.error}<p class="msg err" role="alert">{form.error}</p>{/if}
-{#if form?.ok === "decided"}<p class="msg ok">{tx.decided}</p>{/if}
 {#if c.status === 'processing'}<p class="msg info"><RefreshCw size={15} class="spin" />{tx.processing}</p>{/if}
 {#if c.missing_documents?.length}
 	<p class="msg warn"><TriangleAlert size={15} />{tx.missing} : {c.missing_documents.map((d: string) => tx.docs[d]?.replace(' *', '') ?? d).join(', ')}</p>
@@ -104,6 +101,30 @@
 		</section>
 
 		<section class="card">
+			<h2>{tx.extracted}</h2>
+			{#if c.extracted?.scores}
+				<div class="scores">
+					{#each [[tx.scoreOverall, c.extracted.scores.overall_match_pct], [tx.scoreName, c.extracted.scores.name_match_pct], [tx.scoreNumber, c.extracted.scores.registration_number_match_pct]] as [label, pct] (label)}
+						<div class="score"><span>{label}</span><b>{pct} %</b><i style="--w: {pct}%"></i></div>
+					{/each}
+				</div>
+				{@const d = c.extracted.detected ?? {}}
+				{#if d.registration_numbers?.length || d.tax_ids?.length || d.dates?.length}
+					<dl>
+						{#if d.registration_numbers?.length}<div><dt>{tx.detectedRegs}</dt><dd>{d.registration_numbers.join(', ')}</dd></div>{/if}
+						{#if d.tax_ids?.length}<div><dt>{tx.detectedTax}</dt><dd>{d.tax_ids.join(', ')}</dd></div>{/if}
+						{#if d.dates?.length}<div><dt>{tx.detectedDates}</dt><dd>{d.dates.join(', ')}</dd></div>{/if}
+					</dl>
+				{:else}
+					<p class="muted">{tx.nothingDetected}</p>
+				{/if}
+				{#if c.extracted.text_excerpt}<details><summary>{tx.textExcerpt}</summary><pre class="excerpt">{c.extracted.text_excerpt}</pre></details>{/if}
+			{:else}
+				<p class="muted">{c.status === 'processing' ? tx.processing : tx.nothingDetected}</p>
+			{/if}
+		</section>
+
+		<section class="card">
 			<div class="row"><h2>{tx.checks}</h2>
 				{#if can('reanalyze')}<form method="POST" action="?/reanalyze" use:enhance={submit}><button class="btn sm" disabled={busy}><RefreshCw size={14} /></button></form>{/if}
 			</div>
@@ -113,6 +134,7 @@
 						{#if ch.status === 'passed'}<CheckCircle2 size={18} />{:else if ch.status === 'failed'}<XCircle size={18} />{:else if ch.status === 'warning'}<CircleAlert size={18} />{:else}<CircleHelp size={18} />{/if}
 						<div>
 							<b>{tx.checkNames[ch.type] ?? ch.type}</b>
+							{#if ch.details?.overall_match_pct != null}<small>{tx.scoreOverall} : {ch.details.overall_match_pct} %</small>{/if}
 							{#if ch.details?.reason === 'no_text'}<small>{tx.noText}</small>{/if}
 							{#if ch.details?.missing?.length}<small>{ch.details.missing.map((m: string) => tx.docs[m]?.replace(' *', '') ?? m).join(', ')}</small>{/if}
 						</div>
@@ -131,26 +153,9 @@
 
 	<aside class="side">
 		<section class="card">
-			<h2>{tx.decision}</h2>
-			{#if can('approve') || can('reject')}
-				<p class="muted hint">{tx.decisionHint}</p>
-				<form method="POST" use:enhance={submit} class="decide">
-					<label>{tx.comment}<textarea name="reason" rows="4" maxlength="2000" bind:value={reason}></textarea></label>
-					<div class="btns">
-						<button class="btn ok" formaction="?/approve" disabled={busy}><CheckCircle2 size={16} />{tx.approve}</button>
-						<button class="btn ko" formaction="?/reject" disabled={busy || !reason.trim()} title={reason.trim() ? '' : tx.reasonRequired}><XCircle size={16} />{tx.reject}</button>
-					</div>
-					{#if can('request_info')}<button class="btn ghost" formaction="?/info" disabled={busy || reason.trim().length < 3}>{tx.requestInfo}</button>{/if}
-				</form>
-			{:else if c.decided_at}
-				<p><span class="pill {tone(c.status)}">{tx.st[c.status]}</span></p>
-				<p class="muted hint">{tx.decidedOn} {dt(c.decided_at)}</p>
-				{#if c.decision_reason}<blockquote>{c.decision_reason}</blockquote>{/if}
-			{:else}
-				<p><span class="pill {tone(c.status)}">{tx.st[c.status]}</span></p>
-				<p class="muted hint">{tx.reviewing}</p>
-				{#if c.decision_reason}<blockquote>{c.decision_reason}</blockquote>{/if}
-			{/if}
+			<h2>{tx.result}</h2>
+			<p><span class="pill {tone(c.status)}">{tx.st[c.status] ?? c.status}</span></p>
+			{#if c.status === 'done'}<p class="muted hint">{tx.resultText}</p>{/if}
 		</section>
 
 		<section class="card">
@@ -203,6 +208,9 @@
 	}
 	.flags { list-style: none; padding: 0; margin: 0; display: grid; gap: 0.35rem; li { display: flex; gap: 0.4rem; align-items: center; font-size: var(--fs-sm); &.high { color: var(--danger); } &.medium { color: var(--warning); } &.low { color: var(--fg-muted); } } }
 	.hint { font-size: var(--fs-xs); }
+	.scores { display: grid; grid-template-columns: repeat(auto-fit, minmax(190px, 1fr)); gap: 0.8rem; }
+	.score { position: relative; display: grid; gap: 0.15rem; padding: 0.7rem 0.8rem 0.9rem; border: 1px solid var(--border); border-radius: var(--radius); overflow: hidden; span { font-size: var(--fs-xs); color: var(--fg-muted); font-weight: 700; } b { font-size: var(--fs-xl, 1.4rem); } i { position: absolute; left: 0; bottom: 0; height: 4px; width: var(--w); background: var(--success); } }
+	.excerpt { white-space: pre-wrap; font-size: var(--fs-xs); background: var(--surface-2); padding: 0.7rem; border-radius: var(--radius-sm); max-height: 240px; overflow: auto; }
 	.decide { display: grid; gap: 0.6rem; label { display: grid; gap: 0.3rem; font-size: var(--fs-xs); font-weight: 700; color: var(--fg-muted); }
 		textarea { padding: 0.6rem; border: 1px solid var(--border-strong); border-radius: var(--radius-sm); background: var(--surface); color: var(--fg); font: inherit; font-size: var(--fs-sm); resize: vertical; }
 	}

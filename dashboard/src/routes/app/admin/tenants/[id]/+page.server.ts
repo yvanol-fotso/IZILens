@@ -15,7 +15,7 @@ async function change(event: any, kind: 'suspend' | 'reactivate') {
 	const d = await event.request.formData();
 	const confirm_email = String(d.get('confirm_email') ?? '').trim();
 	const reason = String(d.get('reason') ?? '').trim();
-	if (!confirm_email) return fail(400, { ok: false, message: 'Saisissez votre adresse e-mail pour confirmer.' });
+	if (!confirm_email) return fail(400, { ok: false, message: 'Enter your e-mail address to confirm.' });
 	try {
 		await createApi(event).post(kind === 'suspend' ? EP.admin.suspend(event.params.id) : EP.admin.reactivate(event.params.id), {
 			confirm_email,

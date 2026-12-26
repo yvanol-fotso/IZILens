@@ -50,8 +50,8 @@ export const actions: Actions = {
 		const liveness = String(d.get('liveness') ?? 'none');
 		const withLiveness = liveness === 'link' || liveness === 'video';
 
-		if (!(front instanceof File) || front.size === 0) return fail(400, { ok: false, message: 'Le recto du document est obligatoire.' });
-		if (front.size > MAX || (back instanceof File && back.size > MAX)) return fail(413, { ok: false, message: 'Image trop lourde (8 Mo maximum).' });
+		if (!(front instanceof File) || front.size === 0) return fail(400, { ok: false, message: 'The front of the document is required.' });
+		if (front.size > MAX || (back instanceof File && back.size > MAX)) return fail(413, { ok: false, message: 'Image too large (8 MB maximum).' });
 
 		const out = new FormData();
 		out.set('country_code', (country || 'CM').toUpperCase());

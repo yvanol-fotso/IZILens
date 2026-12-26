@@ -30,16 +30,17 @@
 
 	<Card title={L('À traiter', 'To process')} padded={false}>
 		<Table caption={L('File de traitement', 'Queue')}>
-			<thead><tr><th>{L('Organisation', 'Organization')}</th><th>{L('Document', 'Document')}</th><th>{L('Pays', 'Country')}</th><th>{L('Reçue le', 'Received')}</th><th></th></tr></thead>
+			<thead><tr><th>{L('Demandeur', 'Requester')}</th><th>{L('Organisation', 'Organization')}</th><th>{L('Document', 'Document')}</th><th>{L('Pays', 'Country')}</th><th>{L('Reçue le', 'Received')}</th><th></th></tr></thead>
 			<tbody>
 				{#each v.queue as r (r.id)}
 					<tr>
+						<td><div class="req"><b>{r.requester_name ?? '—'}</b><small>{r.requester_email ?? ''}</small></div></td>
 						<td><a class="cell-link" href="/app/admin/tenants/{r.organization_id}">{r.organization}</a></td>
 						<td>{r.document_type}</td><td>{r.country_code}</td><td>{when(r.created_at)}</td>
 						<td><a class="cell-link" href="/app/admin/verifications/{r.id}">{L('Examiner', 'Review')} →</a></td>
 					</tr>
 				{:else}
-					<tr><td colspan="5" class="muted">{L('Aucune demande en attente.', 'No pending request.')}</td></tr>
+					<tr><td colspan="6" class="muted">{L('Aucune demande en attente.', 'No pending request.')}</td></tr>
 				{/each}
 			</tbody>
 		</Table>
@@ -47,17 +48,18 @@
 
 	<Card title={L('Historique des décisions', 'Decision history')} padded={false}>
 		<Table caption={L('Historique', 'History')}>
-			<thead><tr><th>{L('Organisation', 'Organization')}</th><th>{L('Décision', 'Decision')}</th><th>{L('Traitée par', 'Processed by')}</th><th>{L('Le', 'On')}</th><th>{L('Motif', 'Reason')}</th><th></th></tr></thead>
+			<thead><tr><th>{L('Demandeur', 'Requester')}</th><th>{L('Organisation', 'Organization')}</th><th>{L('Décision', 'Decision')}</th><th>{L('Traitée par', 'Processed by')}</th><th>{L('Le', 'On')}</th><th>{L('Motif', 'Reason')}</th><th></th></tr></thead>
 			<tbody>
 				{#each v.history as r (r.id)}
 					<tr>
+						<td><div class="req"><b>{r.requester_name ?? '—'}</b><small>{r.requester_email ?? ''}</small></div></td>
 						<td>{r.organization}</td>
 						<td><Badge tone={r.status === 'verified' ? 'success' : 'danger'} dot>{statusLabel(r.status)}</Badge></td>
 						<td>{r.decided_by ?? '—'}</td><td>{when(r.decided_at)}</td><td>{r.decision_reason ?? '—'}</td>
 						<td><a class="cell-link" href="/app/admin/verifications/{r.id}">{L('Voir', 'View')}</a></td>
 					</tr>
 				{:else}
-					<tr><td colspan="6" class="muted">{L('Aucune décision pour le moment.', 'No decision yet.')}</td></tr>
+					<tr><td colspan="7" class="muted">{L('Aucune décision pour le moment.', 'No decision yet.')}</td></tr>
 				{/each}
 			</tbody>
 		</Table>
@@ -80,5 +82,6 @@
 </div>
 
 <style lang="scss">
+	.req { display: grid; line-height: 1.25; small { color: var(--fg-muted); } }
 	.stats { display: grid; grid-template-columns: repeat(auto-fit, minmax(190px, 1fr)); gap: 0.9rem; }
 </style>

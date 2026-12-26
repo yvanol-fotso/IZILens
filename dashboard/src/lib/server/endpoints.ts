@@ -14,8 +14,6 @@ export const EP = {
 		one: (id: string) => `/organizations/${id}`
 	},
 	users: {
-		list: '/users',
-		one: (id: string) => `/users/${id}`,
 		me: '/users/me'
 	},
 	apiKeys: {
@@ -28,7 +26,6 @@ export const EP = {
 		cases: '/kyc/cases',
 		one: (id: string) => `/kyc/cases/${id}`,
 		result: (id: string) => `/kyc/cases/${id}/result`,
-		decision: (id: string) => `/kyc/cases/${id}/decision`,
 		content: (id: string, docId: string) => `/kyc/cases/${id}/documents/${docId}/content`
 	},
 	liveness: {
@@ -45,8 +42,6 @@ export const EP = {
 		cases: '/kyb/cases',
 		stats: '/kyb/stats',
 		one: (id: string) => `/kyb/cases/${id}`,
-		decision: (id: string) => `/kyb/cases/${id}/decision`,
-		requestInfo: (id: string) => `/kyb/cases/${id}/request-info`,
 		documents: (id: string) => `/kyb/cases/${id}/documents`,
 		content: (id: string, docId: string) => `/kyb/cases/${id}/documents/${docId}/content`,
 		reanalyze: (id: string) => `/kyb/cases/${id}/reanalyze`
@@ -67,14 +62,20 @@ export const EP = {
 		contentLegal: '/admin/content/legal',
 		contentLegalVersion: (id: string) => `/admin/content/legal/versions/${id}`,
 		contentLegalRestore: (id: string) => `/admin/content/legal/versions/${id}/restore`,
+		cms: '/admin/cms',
+		cmsOne: (id: string) => `/admin/cms/${id}`,
+		cmsPublish: (id: string) => `/admin/cms/${id}/publish`,
+		cmsUnpublish: (id: string) => `/admin/cms/${id}/unpublish`,
+		publicRequests: '/admin/public-requests',
+		publicRequest: (id: string) => `/admin/public-requests/${id}`,
+		publicRequestStatus: (id: string) => `/admin/public-requests/${id}/status`,
+		publicRequestNotes: (id: string) => `/admin/public-requests/${id}/notes`,
 		members: '/admin/members',
 		subscriptions: '/admin/subscriptions',
 		developersUsage: '/admin/developers/usage',
 		accessRequests: '/admin/developers/access-requests',
-		audit: '/admin/audit'
 	},
 	public: { contact: '/public/contact-requests' },
-	audit: '/audit-logs',
 	health: '/health'
 } as const;
 

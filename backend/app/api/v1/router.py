@@ -1,7 +1,6 @@
 from fastapi import APIRouter
 
 from app.modules.api_keys.routes import router as api_keys_router
-from app.modules.audit.routes import router as audit_router
 from app.modules.auth.routes import router as auth_router
 from app.modules.backoffice.platform import router as platform_router
 from app.modules.credits.routes import admin_router as credits_admin_router
@@ -52,7 +51,6 @@ for module_router in (
     requests_public_router,
     requests_admin_router,
     security_router,
-    audit_router,
     content_public_router,
     content_admin_router,
 ):

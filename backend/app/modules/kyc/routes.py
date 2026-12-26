@@ -20,12 +20,9 @@ from app.modules.billing.schemas import UsageLine
 from app.modules.kyc import journeys, repository, service, visibility
 from app.modules.kyc.journey_schemas import CoverageOverview, CoverageRead, JourneyCreate, JourneyRead, JourneyUpdate
 from app.modules.kyc.schemas import (
-    ActionRequest,
-    AssignRequest,
     CaseCreated,
     CaseDetail,
     CaseSummary,
-    DecisionRequest,
     DeclaredIdentity,
     EventRead,
     SessionInfo,
@@ -57,7 +54,7 @@ def parse_declared(
             surname=surname, given_names=given_names, date_of_birth=date_of_birth, nationality=nationality
         ).to_storage()  # type: ignore[arg-type]
     except ValidationError as exc:
-        raise ValidationFailed("Identité déclarée invalide", code="DECLARED_IDENTITY_INVALID") from exc
+        raise ValidationFailed("Invalid declared identity", code="DECLARED_IDENTITY_INVALID") from exc
 
 
 def notify(background_tasks: BackgroundTasks, case_id: uuid.UUID, attempt_id: uuid.UUID | None) -> None:
@@ -111,7 +108,7 @@ def create_case(
         description="Pays de délivrance (ISO 3166-1) ; déduit du type de document s'il est unique dans la matrice",
     ),
     document_type: str = Form(..., pattern=r"^[a-z0-9_]{2,32}$", description="Type de document, voir GET /kyc/coverage"),
-    language: str = Form("fr", pattern=r"^(fr|en)$"),
+    language: str = Form("en", pattern=r"^(fr|en)$"),
     reference: str | None = Form(None, max_length=64, description="Référence de votre système (unique)"),
     journey_code: str | None = Form(None, max_length=40),
     declared_surname: str | None = Form(None, max_length=80),
@@ -165,30 +162,6 @@ def list_cases(
         country_code=country_code,
         risk_level=risk_level or None,
         search=search or None,
-    )
-    return Page(items=[visibility.summarize(c, lang) for c in items], total=total, page=page, page_size=page_size)
-
-
-@router.get("/review-queue", response_model=Page[CaseSummary], summary="Dossiers en revue pour l'équipe cliente")
-def review_queue(
-    mine: bool = False,
-    unassigned: bool = False,
-    page: int = Query(1, ge=1),
-    page_size: int = Query(20, ge=1, le=100),
-    lang: str | None = Query(None, pattern=r"^(fr|en)$"),
-    principal: Principal = Depends(review_access),
-    db: Session = Depends(get_db),
-):
-    items, total = repository.list_cases(
-        db,
-        principal.organization_id,
-        page=page,
-        page_size=page_size,
-        oldest_first=True,
-        status=CaseStatus.MANUAL_REVIEW,
-        review_teams=["client", "either"],
-        assigned_to=principal.actor_id if mine else None,
-        unassigned=unassigned,
     )
     return Page(items=[visibility.summarize(c, lang) for c in items], total=total, page=page, page_size=page_size)
 
@@ -273,44 +246,6 @@ def rotate_session(case_id: uuid.UUID, principal: Principal = Depends(submit_acc
     case = service.scoped_case(db, principal, case_id)
     token, url = service.rotate_session(db, principal, case)
     return SessionInfo(token=token, hosted_url=url, expires_at=case.expires_at)
-
-
-@router.post("/cases/{case_id}/assign", response_model=CaseDetail, summary="Assigner un dossier en revue")
-def assign(
-    case_id: uuid.UUID,
-    payload: AssignRequest,
-    background_tasks: BackgroundTasks,
-    principal: Principal = Depends(review_access),
-    db: Session = Depends(get_db),
-):
-    case = service.assign_case(db, principal, service.scoped_case(db, principal, case_id), payload.assignee_user_id)
-    return visibility.detail(case, principal.role)
-
-
-@router.post("/cases/{case_id}/decision", response_model=CaseDetail, summary="Valider ou refuser un dossier en revue")
-def decide(
-    case_id: uuid.UUID,
-    payload: DecisionRequest,
-    background_tasks: BackgroundTasks,
-    principal: Principal = Depends(review_access_or_platform),
-    db: Session = Depends(get_db),
-):
-    case = service.decide(db, principal, service.scoped_case(db, principal, case_id), payload)
-    notify(background_tasks, case.id, None)
-    return visibility.detail(case, principal.role)
-
-
-@router.post("/cases/{case_id}/request-action", response_model=CaseDetail, summary="Demander un complément à la personne")
-def request_action(
-    case_id: uuid.UUID,
-    payload: ActionRequest,
-    background_tasks: BackgroundTasks,
-    principal: Principal = Depends(review_access),
-    db: Session = Depends(get_db),
-):
-    case = service.request_action(db, principal, service.scoped_case(db, principal, case_id), payload.reason)
-    notify(background_tasks, case.id, None)
-    return visibility.detail(case, principal.role)
 
 
 @router.post(

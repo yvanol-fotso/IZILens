@@ -32,7 +32,7 @@ class CurrencyPrices(BaseModel):
     def _unit(cls, value: dict[str, Decimal]) -> dict[str, Decimal]:
         known = {e.value for e in BillingEventType}
         if set(value) - known or any(v < 0 or v.as_tuple().exponent < -2 for v in value.values()):
-            raise ValueError("Prix unitaires invalides (types connus, montants positifs à 2 décimales)")
+            raise ValueError("Invalid unit prices (known types, positive amounts with 2 decimals)")
         return value
 
 
@@ -46,7 +46,7 @@ class PlanCreate(BaseModel):
     @classmethod
     def _currencies(cls, value: dict[str, CurrencyPrices]) -> dict[str, CurrencyPrices]:
         if not value or set(value) - CURRENCIES:
-            raise ValueError(f"Devises autorisées : {', '.join(sorted(CURRENCIES))}")
+            raise ValueError(f"Allowed currencies: {', '.join(sorted(CURRENCIES))}")
         return value
 
 
@@ -60,7 +60,7 @@ class PlanUpdate(BaseModel):
     @classmethod
     def _currencies(cls, value):
         if value is not None and (not value or set(value) - CURRENCIES):
-            raise ValueError(f"Devises autorisées : {', '.join(sorted(CURRENCIES))}")
+            raise ValueError(f"Allowed currencies: {', '.join(sorted(CURRENCIES))}")
         return value
 
 
@@ -87,7 +87,7 @@ class SubscriptionCreate(BaseModel):
     @classmethod
     def _currency(cls, value: str) -> str:
         if value not in CURRENCIES:
-            raise ValueError("Devise non autorisée")
+            raise ValueError("Currency not allowed")
         return value
 
 
@@ -112,7 +112,7 @@ class InvoiceGenerate(BaseModel):
     @model_validator(mode="after")
     def _period(self) -> "InvoiceGenerate":
         if self.period_end < self.period_start or (self.period_end - self.period_start).days > 366:
-            raise ValueError("Période invalide (fin après début, 366 jours maximum)")
+            raise ValueError("Invalid period (end after start, 366 days maximum)")
         return self
 
 

@@ -83,7 +83,7 @@ const en: Dictionary = {
 		brand: {
 			title: 'One dashboard for all your identity verifications',
 			points: {
-				one: 'KYC cases, human review and full traceability',
+				one: 'KYC extraction, KYB checks and full traceability',
 				two: 'Switchable modules: liveness, biometrics, AML',
 				three: 'Strict data isolation per organization'
 			}
@@ -151,9 +151,9 @@ const en: Dictionary = {
 		nav: {
 			overview: 'Overview',
 			billing: 'Billing',
-			verifications: 'Verifications',
-			newVerification: 'New verification',
-			kyb: 'Business verification (KYB)',
+			verifications: 'History',
+			newVerification: 'Test our solution (KYC)',
+			kyb: 'Test our solution (KYB)',
 			liveness: 'Liveness & face',
 			biometrics: 'Biometrics',
 			aml: 'AML screening',
@@ -198,17 +198,17 @@ const en: Dictionary = {
 		empty: { title: 'No cases yet', desc: 'Submit a first document to see your statistics appear.' }
 	},
 	verifications: {
-		title: 'Verifications',
-		subtitle: 'All KYC cases submitted by your organization.',
-		new: 'New verification',
+		title: 'History',
+		subtitle: 'Documents you tested with our solution.',
+		new: 'Test our solution (KYC)',
 		searchPlaceholder: 'Reference or ID…',
 		allStatuses: 'All statuses',
 		allRisks: 'All risk levels',
-		columns: { reference: 'Reference', type: 'Document', status: 'Status', risk: 'Risk', confidence: 'OCR confidence', date: 'Submitted' },
-		empty: { title: 'No cases found', desc: 'Change your filters or submit a new verification.' },
+		columns: { reference: 'Ref', type: 'Document', status: 'Status', risk: 'Risk', confidence: 'OCR confidence', date: 'Submitted' },
+		empty: { title: 'No tests yet', desc: 'Upload a document to see the data our solution extracts.' },
 		upload: {
 			title: 'Submit a document',
-			subtitle: 'The document is analyzed automatically; uncertain cases go to human review.',
+			subtitle: 'The document is analyzed automatically and the extracted data is returned to you.',
 			docType: 'Document type',
 			reference: 'Your internal reference',
 			referenceHint: 'Optional. Helps you find the case in your own system.',
@@ -320,7 +320,7 @@ const en: Dictionary = {
 	},
 	modules: {
 		status: { live: 'Active', soon: 'Soon', disabled: 'Not enabled' },
-		kyc: { title: 'Document verification', desc: 'OCR, quality checks, risk signals and human review.' },
+		kyc: { title: 'Document verification', desc: 'OCR, quality checks, risk signals and complete data extraction.' },
 		kyb: { title: 'Business verification (KYB)', desc: 'Registry, articles, directors and beneficial owners.' },
 		liveness: { title: 'Liveness & face detection', desc: 'Real presence (link / QR code or video) and match with the document photo.' },
 		biometrics: { title: 'Biometrics (fingerprint)', desc: 'Fingerprint capture and matching.' },
@@ -481,8 +481,10 @@ const en: Dictionary = {
 		manual_review: 'Under review',
 		verified: 'Verified',
 		not_verified: 'Not verified',
-		failed: 'Technical incident',
-		expired: 'Expired'
+		failed: 'Failed',
+		expired: 'Expired',
+		done: 'Done',
+		unreadable: 'Could not read'
 	},
 	risk: { low: 'Low', medium: 'Medium', high: 'High', none: 'Not assessed' },
 	roles: {

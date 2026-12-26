@@ -1,6 +1,6 @@
 import uuid
 from datetime import datetime
-from typing import Any, Literal
+from typing import Any
 
 from pydantic import BaseModel, ConfigDict, Field, field_validator
 
@@ -97,19 +97,9 @@ class KybCaseDetail(KybCaseSummary):
     missing_documents: list[str]
 
 
-class KybDecision(BaseModel):
-    decision: Literal["approved", "rejected"]
-    reason: str | None = Field(default=None, max_length=2000, description="Obligatoire pour un refus ; commentaire pour une validation")
-
-
-class KybRequestInfo(BaseModel):
-    message: str = Field(min_length=3, max_length=2000)
-
-
 class KybStats(BaseModel):
     total: int
     processing: int
-    manual_review: int
+    done: int
     action_required: int
-    approved: int
-    rejected: int
+    failed: int

@@ -2,7 +2,6 @@ import { fail } from '@sveltejs/kit';
 import { BackendError } from '$lib/server/backend';
 import { rateLimited, submitContact, type RequestKind } from '$lib/server/contact';
 import { MARKETS, OTHER_SECTORS, SECTORS } from '$lib/config/lead-profile';
-import { translate } from '$lib/i18n/translate';
 import type { Actions, PageServerLoad } from './$types';
 
 const EMAIL = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
@@ -47,20 +46,11 @@ async function handle(kind: RequestKind, { request, getClientAddress, locals }: 
 	if (rateLimited(ip)) return fail(429, { ok: false, kind, message: 'contact.errors.server', values });
 
 	const services = d.getAll('services').map(String).filter((x) => SERVICES.includes(x));
-	// Le profil est aussi ajouté au message pour rester lisible même si le back-office ignore les nouveaux champs.
-	const label = (k: string) => translate('fr', k);
-	const profile = [
-		values.sector && `${label('mk.lead.sector')} ${label(values.sector_other ? `mk.lead.others.${values.sector_other}` : `mk.lead.sectors.${values.sector}`)}`,
-		values.headquarters && `${label('mk.lead.headquarters')} ${values.headquarters}`,
-		values.markets && `${label('mk.lead.markets')} ${label(`mk.lead.marketOptions.${values.markets}`)}`
-	].filter(Boolean).join('\n');
-	const message = profile ? `${body.slice(0, 3998 - profile.length)}\n\n${profile}` : body;
-
 	try {
 		const { reference } = await submitContact({
 			kind,
 			locale: locals.locale,
-			fields: { ...values, type: values.type, services, message, consent_privacy: true, consent_marketing: d.get('marketing') === 'on' }
+			fields: { ...values, type: values.type, services, message: body, consent_privacy: true, consent_marketing: d.get('marketing') === 'on' }
 		});
 		return { ok: true, kind, reference };
 	} catch (e) {

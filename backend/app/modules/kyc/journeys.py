@@ -49,7 +49,7 @@ def platform_journey(db: Session) -> KycJourney:
         )
     )
     if journey is None:
-        raise NotFound("Aucun parcours plateforme configuré", code="JOURNEY_NOT_CONFIGURED")
+        raise NotFound("No platform journey configured", code="JOURNEY_NOT_CONFIGURED")
     return journey
 
 
@@ -114,7 +114,7 @@ def create_journey(db: Session, principal: Principal, payload: JourneyCreate, or
         )
     )
     if exists:
-        raise Conflict("Ce code de parcours existe déjà", code="JOURNEY_CODE_ALREADY_USED")
+        raise Conflict("This journey code already exists", code="JOURNEY_CODE_ALREADY_USED")
     if payload.is_default:
         _clear_default(db, organization_id)
     journey = KycJourney(organization_id=organization_id, **config)
@@ -148,12 +148,12 @@ def update_journey(
 ) -> KycJourney:
     journey = db.get(KycJourney, journey_id)
     if journey is None or (not platform and journey.organization_id != scope):
-        raise NotFound("Parcours introuvable", code="JOURNEY_NOT_FOUND")
+        raise NotFound("Journey not found", code="JOURNEY_NOT_FOUND")
     if journey.organization_id is None and not platform:
-        raise Forbidden("Le parcours plateforme n'est pas modifiable ici", code="FORBIDDEN")
+        raise Forbidden("The platform journey cannot be edited here", code="FORBIDDEN")
     changes = payload.model_dump(exclude_unset=True)
     if not platform and "parameters_validated" in changes:
-        raise Forbidden("Seule la plateforme valide les paramètres", code="FORBIDDEN")
+        raise Forbidden("Only the platform validates these settings", code="FORBIDDEN")
     if journey.organization_id is not None and "required_checks" in changes and changes["required_checks"] is not None:
         _check_not_weaker_than_platform(db, changes["required_checks"])
     if changes.get("is_default"):
@@ -204,7 +204,7 @@ def require_supported_document(db: Session, country_code: str, document_type: st
         )
     )
     if row is None or row.status != "supported":
-        raise ValidationFailed("Ce document n'est pas pris en charge pour ce pays", code="DOCUMENT_NOT_SUPPORTED")
+        raise ValidationFailed("This document is not supported for this country", code="DOCUMENT_NOT_SUPPORTED")
     return row
 
 
@@ -223,7 +223,7 @@ def upsert_coverage(db: Session, principal: Principal, payload: CoverageUpsert) 
         )
     )
     if row is not None:
-        raise Conflict("Ce document existe déjà pour ce pays", code="COVERAGE_ALREADY_EXISTS")
+        raise Conflict("This document already exists for this country", code="COVERAGE_ALREADY_EXISTS")
     row = KycDocumentCoverage(**payload.model_dump())
     if payload.status == "supported":
         row.validated_at, row.validated_by_user_id = utcnow(), principal.actor_id
@@ -237,7 +237,7 @@ def upsert_coverage(db: Session, principal: Principal, payload: CoverageUpsert) 
 def update_coverage(db: Session, principal: Principal, coverage_id: uuid.UUID, payload: CoverageUpdate) -> KycDocumentCoverage:
     row = db.get(KycDocumentCoverage, coverage_id)
     if row is None:
-        raise NotFound("Couverture introuvable", code="COVERAGE_NOT_FOUND")
+        raise NotFound("Coverage not found", code="COVERAGE_NOT_FOUND")
     changes = payload.model_dump(exclude_unset=True)
     for key, value in changes.items():
         if value is not None:
@@ -263,4 +263,4 @@ def resolve_country(db: Session, country_code: str | None, document_type: str) -
     countries = {row.country_code for row in supported_documents(db) if row.document_type == document_type}
     if len(countries) == 1:
         return countries.pop()
-    raise ValidationFailed("Le pays de délivrance est requis", code="COUNTRY_REQUIRED")
+    raise ValidationFailed("The issuing country is required", code="COUNTRY_REQUIRED")

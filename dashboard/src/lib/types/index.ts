@@ -1,6 +1,8 @@
 export * from './auth';
 
 export type CaseStatus =
+	| 'done'
+	| 'unreadable'
 	| 'created'
 	| 'in_progress'
 	| 'action_required'
@@ -45,6 +47,9 @@ export interface ExtractedField {
 
 export interface KycCase {
 	id: string;
+	ref?: string;
+	other_data?: { fields?: Record<string, { value: string; score: number; method?: string }>; mrz?: Record<string, any> | null; lines?: { text: string; score: number }[] } | null;
+	requester?: { full_name: string | null; email: string | null; organization: string | null } | null;
 	reference: string;
 	document_type: string;
 	country_code?: string;

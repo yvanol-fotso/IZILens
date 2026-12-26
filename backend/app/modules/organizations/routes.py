@@ -37,7 +37,7 @@ def list_organizations(
 @router.get("/me", response_model=OrganizationRead, summary="Organisation de l'utilisateur connecté")
 def my_organization(principal: Principal = Depends(get_principal), db: Session = Depends(get_db)):
     if principal.organization_id is None:
-        raise NotFound("Aucune organisation rattachée", code="ORGANIZATION_NOT_FOUND")
+        raise NotFound("No organization attached", code="ORGANIZATION_NOT_FOUND")
     return service.get_organization(db, principal.organization_id)
 
 

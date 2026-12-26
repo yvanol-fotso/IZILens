@@ -13,7 +13,7 @@ from app.core.dependencies import require_access
 from app.core.exceptions import ValidationFailed
 from app.core.principal import Principal
 from app.modules.kyb import service
-from app.modules.kyb.schemas import KybCaseDetail, KybCaseSummary, KybDecision, KybRequestInfo, KybStats
+from app.modules.kyb.schemas import KybCaseDetail, KybCaseSummary, KybStats
 
 router = APIRouter(prefix="/kyb", tags=["KYB"])
 admin_router = APIRouter(prefix="/admin/kyb", tags=["Back-office KYB"])
@@ -24,7 +24,7 @@ write_access = require_access(UserRole.ADMIN, UserRole.REVIEWER, UserRole.INTEGR
 decide_access = require_access(UserRole.ADMIN, UserRole.REVIEWER, *PLATFORM_ROLES, module="kyb")
 platform = require_access(*PLATFORM_ROLES, tenant=False)
 
-STATUS_PATTERN = r"^(processing|manual_review|action_required|approved|rejected)$"
+STATUS_PATTERN = r"^(processing|done|action_required|failed)$"
 
 
 def _people(raw: str | None, field: str) -> list[dict]:
@@ -190,30 +190,6 @@ def reanalyze(case_id: uuid.UUID, principal: Principal = Depends(write_access), 
     return _detail(case, principal)
 
 
-@router.post("/cases/{case_id}/decision", response_model=KybCaseDetail, summary="Valider ou refuser (motif obligatoire si refus)")
-def decision(
-    case_id: uuid.UUID,
-    payload: KybDecision,
-    background_tasks: BackgroundTasks,
-    principal: Principal = Depends(decide_access),
-    db: Session = Depends(get_db),
-):
-    case = service.decide(db, principal, service.scoped_case(db, principal, case_id), payload.decision, payload.reason)
-    tasks.enqueue(background_tasks, "webhooks.dispatch")
-    return _detail(case, principal)
-
-
-@router.post("/cases/{case_id}/request-info", response_model=KybCaseDetail, summary="Demander un complément")
-def request_info(
-    case_id: uuid.UUID, payload: KybRequestInfo, principal: Principal = Depends(decide_access), db: Session = Depends(get_db)
-):
-    case = service.request_info(db, principal, service.scoped_case(db, principal, case_id), payload.message)
-    return _detail(case, principal)
-
-
-# ----------------------------------------------------------------------------- back-office Kafintech
-
-
 @admin_router.get("/cases", response_model=Page[KybCaseSummary], summary="Tous les dossiers KYB (toutes organisations)")
 def admin_list(
     status: str | None = Query(None, pattern=STATUS_PATTERN),
@@ -244,22 +220,6 @@ def admin_document(
 ):
     data, document = service.document_content(service.scoped_case(db, principal, case_id), document_id)
     return Response(content=data, media_type=document.mime_type, headers={"Cache-Control": "no-store"})
-
-
-@admin_router.post("/cases/{case_id}/decision", response_model=KybCaseDetail, summary="Décision Kafintech")
-def admin_decision(
-    case_id: uuid.UUID, payload: KybDecision, principal: Principal = Depends(platform), db: Session = Depends(get_db)
-):
-    case = service.decide(db, principal, service.scoped_case(db, principal, case_id), payload.decision, payload.reason)
-    return _detail(case, principal)
-
-
-@admin_router.post("/cases/{case_id}/request-info", response_model=KybCaseDetail, summary="Demander un complément")
-def admin_request_info(
-    case_id: uuid.UUID, payload: KybRequestInfo, principal: Principal = Depends(platform), db: Session = Depends(get_db)
-):
-    case = service.request_info(db, principal, service.scoped_case(db, principal, case_id), payload.message)
-    return _detail(case, principal)
 
 
 def _rows(items: list[dict]) -> dict:

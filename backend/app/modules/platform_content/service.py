@@ -20,13 +20,18 @@ def _money(cad, usd, eur, xof):
 
 DEFAULT_PRICING = {
     "plans": {
-        "starter": {"monthly": _money(99, 79, 69, 49000), "annual": _money(990, 790, 690, 490000), "minimum_commitment": _money(0, 0, 0, 0)},
-        "business": {"monthly": _money(299, 239, 209, 149000), "annual": _money(2990, 2390, 2090, 1490000), "minimum_commitment": _money(0, 0, 0, 0)},
-        "enterprise": {"monthly": _money(999, 799, 699, 499000), "annual": _money(9990, 7990, 6990, 4990000), "minimum_commitment": _money(1500, 1200, 1100, 750000)},
+        "starter": {"monthly": _money(100, 79, 69, 49000), "annual": _money(1000, 790, 690, 490000), "minimum_commitment": _money(0, 0, 0, 0)},
+        "business": {"monthly": _money(300, 239, 209, 149000), "annual": _money(3000, 2390, 2090, 1490000), "minimum_commitment": _money(0, 0, 0, 0)},
+        "enterprise": {"monthly": _money(1000, 799, 699, 499000), "annual": _money(10000, 7990, 6990, 4990000), "minimum_commitment": _money(0, 0, 0, 0)},
     },
-    "usage": {"kyc": _money(1.5, 1.2, 1.1, 750), "kyb": _money(4.5, 3.6, 3.3, 2250), "biometrics": _money(0.8, 0.65, 0.6, 400)},
-    "options": {"monitoring_monthly": _money(49, 39, 35, 24000)},
-    "integration_fee": {"enabled": True, "amounts": _money(2500, 2000, 1800, 1200000)},
+    "usage": {
+        "kyc": _money(1.25, 1.00, 0.92, 625),
+        "kyb": _money(8.00, 6.40, 5.85, 4000),
+        "biometrics": _money(0.90, 0.73, 0.68, 450),
+        "data_check": _money(0.04, 0.03, 0.03, 20),
+    },
+    "options": {"monitoring_monthly": _money(50, 40, 36, 24500)},
+    "integration_fee": {"enabled": False, "amounts": _money(2500, 2000, 1800, 1200000)},
 }
 
 
@@ -41,7 +46,7 @@ def validate_pricing(data: dict) -> dict:
                 walk(v)
         elif isinstance(node, (int, float)) and not isinstance(node, bool):
             if node < 0:
-                raise ValidationFailed("Un montant ne peut pas être négatif", code="INVALID_PRICING")
+                raise ValidationFailed("An amount cannot be negative", code="INVALID_PRICING")
 
     walk(data)
     merged = copy.deepcopy(DEFAULT_PRICING)
@@ -125,7 +130,7 @@ def save_legal(
 def restore_legal(db: Session, principal: Principal, doc_id: uuid.UUID) -> LegalDocument:
     source = db.get(LegalDocument, doc_id)
     if source is None:
-        raise NotFound("Version introuvable", code="LEGAL_VERSION_NOT_FOUND")
+        raise NotFound("Version not found", code="LEGAL_VERSION_NOT_FOUND")
     return save_legal(
         db, principal, kind=source.kind, locale=source.locale, title=source.title, body=source.body,
         label=f"Restauration v{source.version}",

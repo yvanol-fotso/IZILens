@@ -5,7 +5,8 @@ from app.common.constants import SHARPNESS_MIN
 from app.common.enums import CheckStatus, CheckType, FlagSeverity, RiskLevel
 from app.core.security import keyed_digest
 from app.modules.kyc import matching
-from app.shared.ocr.cni_cameroun import extract_cni_cameroun
+from app.shared.ocr.cni_cameroun import CniExtraction, _norm, extract_cni_cameroun
+from app.shared.ocr.generic_document import build_other_data, extract_generic
 from app.shared.ocr.types import OcrLine
 from app.shared.validation import fields as fv
 
@@ -29,6 +30,7 @@ class DocumentAnalysis:
     checks: list[CheckResult]
     confidence: float | None
     identity_fingerprint: str | None
+    other_data: dict | None = None
 
 
 def _normalize(name: str, raw_text: str, today: date) -> tuple[str | None, str | None]:
@@ -69,6 +71,10 @@ def analyze_document(
 ) -> DocumentAnalysis:
     """Transforme les lignes OCR du recto en champs normalisés et en résultats de contrôles."""
     extraction = extract_cni_cameroun(lines, min_line_score)
+    # Tous pays, tous documents : hors CNI camerounaise, zone MRZ (OACI) et étiquettes multilingues.
+    generic = extract_generic(lines, min_line_score, today)
+    if not (extraction.line_count > 0 and extraction.header_found) and generic.recognized:
+        extraction = CniExtraction(fields=generic.fields, header_found=True, line_count=generic.line_count)
     review_threshold = thresholds.get("ocr_review", 0.9)
     fields: dict[str, dict] = {}
     for name in (*REQUIRED_FIELDS, *OPTIONAL_FIELDS, "date_of_expiry"):
@@ -136,7 +142,9 @@ def analyze_document(
             )
         )
         fingerprint = keyed_digest(identity)
-    return DocumentAnalysis(fields, checks, confidence, fingerprint)
+    core_texts = {_norm(f.text) for f in extraction.fields.values()}
+    other_data = build_other_data(generic, lines, core_texts, min_line_score)
+    return DocumentAnalysis(fields, checks, confidence, fingerprint, other_data)
 
 
 def _flag(code: str, severity: FlagSeverity, **extra: object) -> dict:

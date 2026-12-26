@@ -113,7 +113,7 @@ def rotate(db: Session, principal: Principal, environment: str) -> dict:
         raise NotFound("Environnement inconnu", code="ENVIRONMENT_NOT_FOUND")
     organization = db.get(Organization, principal.organization_id)
     if environment == "production" and organization.live_status != "live":
-        raise Forbidden("Passez en Live pour obtenir une clé de production", code="PRODUCTION_ACCESS_REQUIRED")
+        raise Forbidden("Go Live to get a production key", code="PRODUCTION_ACCESS_REQUIRED")
     current = _active(db, organization.id, environment)
     if current is not None:
         current.is_active, current.revoked_at = False, utcnow()
@@ -140,7 +140,7 @@ def list_api_keys(db: Session, principal: Principal) -> list[ApiKey]:
 
 def authenticate_api_key(db: Session, raw_key: str, ip: str | None) -> Principal:
     """Résout une clé API en identité ; toute anomalie renvoie le même message pour ne rien révéler."""
-    invalid = Unauthorized("Clé API invalide", code="INVALID_API_KEY")
+    invalid = Unauthorized("Invalid API key", code="INVALID_API_KEY")
     prefix = parse_api_key_prefix(raw_key)
     if prefix is None:
         raise invalid

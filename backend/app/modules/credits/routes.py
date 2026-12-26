@@ -87,7 +87,7 @@ def go_live_identity(
     background_tasks: BackgroundTasks,
     document_type: str = Form(..., pattern=r"^[a-z0-9_]{2,32}$"),
     country_code: str | None = Form(None, pattern=r"^[A-Za-z]{2}$"),
-    language: str = Form("fr", pattern=r"^(fr|en)$"),
+    language: str = Form("en", pattern=r"^(fr|en)$"),
     front: UploadFile = File(...),
     back: UploadFile | None = File(None),
     principal: Principal = Depends(tenant),

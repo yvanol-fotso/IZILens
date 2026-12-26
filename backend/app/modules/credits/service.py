@@ -48,7 +48,7 @@ def consume(db: Session, principal: Principal, kind: str, *, case=None) -> None:
     )
     if result.rowcount == 0:
         raise InsufficientCredits(
-            "Crédits insuffisants : rechargez votre compte (Facturation) pour continuer.", code="INSUFFICIENT_CREDITS"
+            "Insufficient credits: top up your account (Billing) to continue.", code="INSUFFICIENT_CREDITS"
         )
     organization = db.get(Organization, principal.organization_id)
     db.refresh(organization)
@@ -58,7 +58,7 @@ def consume(db: Session, principal: Principal, kind: str, *, case=None) -> None:
 def grant(db: Session, principal: Principal, organization_id: uuid.UUID, amount: int, note: str | None) -> Organization:
     organization = db.get(Organization, organization_id)
     if organization is None:
-        raise NotFound("Organisation introuvable", code="ORGANIZATION_NOT_FOUND")
+        raise NotFound("Organization not found", code="ORGANIZATION_NOT_FOUND")
     if amount == 0 or organization.credits_balance + amount < 0:
         raise ValidationFailed("Montant invalide", code="INVALID_AMOUNT")
     organization.credits_balance += amount
@@ -99,7 +99,7 @@ def require_can_start_onboarding(db: Session, principal: Principal) -> Organizat
     if organization is None:
         raise Forbidden("Une organisation est requise", code="ORGANIZATION_REQUIRED")
     if organization.live_status in ("identity_pending", "identity_approved", "live"):
-        raise Conflict("La vérification de votre identité est déjà en cours ou validée", code="ONBOARDING_ALREADY_DONE")
+        raise Conflict("Your identity check is already in progress or validated", code="ONBOARDING_ALREADY_DONE")
     return organization
 
 
@@ -116,15 +116,15 @@ def subscribe(db: Session, principal: Principal, plan_code: str, currency: str =
     organization = db.get(Organization, principal.organization_id)
     plan = get_plan(plan_code)
     if plan is None:
-        raise NotFound("Forfait introuvable", code="PLAN_NOT_FOUND")
+        raise NotFound("Plan not found", code="PLAN_NOT_FOUND")
     if organization.live_status not in ("identity_approved", "live"):
         raise Forbidden(
-            "Faites d'abord valider votre identité (pièce + liveness) pour passer en Live", code="IDENTITY_NOT_APPROVED"
+            "Have your identity validated first (document + liveness) to go Live", code="IDENTITY_NOT_APPROVED"
         )
     grid = current_pricing(db)["data"]["plans"].get(plan_code) or {}
     price = (grid.get("annual" if cycle == "annual" else "monthly") or {}).get(currency)
     if price is None:
-        raise ValidationFailed("Ce forfait n'est pas tarifé dans cette devise", code="CURRENCY_NOT_IN_PLAN")
+        raise ValidationFailed("This plan has no price in this currency", code="CURRENCY_NOT_IN_PLAN")
 
     billing_plan = db.scalar(select(BillingPlan).where(BillingPlan.code == plan_code))
     if billing_plan is None:

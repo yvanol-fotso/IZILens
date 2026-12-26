@@ -5,12 +5,14 @@
 	import { KycDecisionPanel } from '$lib/components/admin';
 	import { CaseSummary, DocumentViewer } from '$lib/components/verifications';
 	import { ExtractionPanel, LivenessPanel } from '$lib/components/kyc';
-	import { Button, PageHeader } from '$lib/components/shared';
+	import { Button, Card, PageHeader } from '$lib/components/shared';
 
 	let { data, form } = $props();
 	const i18n = getI18n();
 	const { t } = i18n;
 	const kyc = $derived(data.kyc as typeof data.kyc & Record<string, any>);
+	const L = (fr: string, e: string) => (i18n.locale === 'en' ? e : fr);
+	const who = $derived(kyc.requester ?? { full_name: null, email: null, organization: data.organization });
 	const processing = $derived(kyc.status === 'processing' || kyc.status === 'created');
 	const pending = $derived(kyc.status === 'manual_review' && (kyc.allowed_actions ?? ['decide']).includes('decide'));
 
@@ -21,14 +23,21 @@
 	});
 </script>
 
-<svelte:head><title>{kyc.reference || kyc.id.slice(0, 8)} · KYC · Kafintech</title></svelte:head>
+<svelte:head><title>{who.full_name ?? who.organization ?? 'KYC'} · Kafintech</title></svelte:head>
 
-<PageHeader title={kyc.reference || kyc.id.slice(0, 8)} subtitle={`${data.organization ?? ''} · ${kyc.id}`}>
+<PageHeader title={who.full_name ?? who.organization ?? '—'} subtitle={[who.organization, who.email].filter(Boolean).join(' · ')}>
 	{#snippet actions()}<Button href="/app/admin/verifications" variant="ghost">{#snippet icon()}<ArrowLeft size={18} />{/snippet}{t('common.back')}</Button>{/snippet}
 </PageHeader>
 
 <div class="layout">
 	<div class="main stack">
+		<Card title={L('Informations saisies par le client', 'Information entered by the client')}>
+			<dl class="who">
+				<div><dt>{L('Nom', 'Name')}</dt><dd>{who.full_name ?? '—'}</dd></div>
+				<div><dt>{L('E-mail', 'Email')}</dt><dd>{who.email ?? '—'}</dd></div>
+				<div><dt>{L('Organisation', 'Organization')}</dt><dd>{who.organization ?? '—'}</dd></div>
+			</dl>
+		</Card>
 		<CaseSummary {kyc} staff />
 		<ExtractionPanel {kyc} result={null} />
 		{#if kyc.liveness || kyc.biometrics_required}
@@ -41,6 +50,7 @@
 
 <style lang="scss">
 	.layout { display: grid; grid-template-columns: minmax(0, 1fr) 340px; gap: 1.25rem; align-items: start; }
+	.who { display: grid; grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); gap: 1rem; margin: 0; dt { color: var(--fg-muted); font-size: var(--fs-xs); font-weight: 700; text-transform: uppercase; letter-spacing: 0.04em; } dd { margin: 0.2rem 0 0; font-weight: 700; } }
 	aside { position: sticky; top: 84px; }
 	@media (max-width: 1000px) { .layout { grid-template-columns: 1fr; } aside { position: static; } }
 </style>

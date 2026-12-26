@@ -25,21 +25,21 @@ def create_request(db: Session, principal: Principal, payload: AccessRequestCrea
     user = db.get(User, principal.actor_id)
     organization = db.get(Organization, user.organization_id) if user.organization_id else None
     if payload.environment == "sandbox" and organization is not None:
-        raise Conflict("Votre compte est déjà rattaché à une organisation", code="ALREADY_HAS_ORGANIZATION")
+        raise Conflict("Your account already belongs to an organization", code="ALREADY_HAS_ORGANIZATION")
     if payload.environment == "production":
         if organization is None or user.role != UserRole.ADMIN:
             raise Conflict(
                 "Seul l'administrateur d'une organisation demande l'accès Production", code="ORGANIZATION_ADMIN_REQUIRED"
             )
         if organization.production_enabled:
-            raise Conflict("L'accès Production est déjà activé", code="ALREADY_PRODUCTION")
+            raise Conflict("Production access is already enabled", code="ALREADY_PRODUCTION")
     pending = db.scalar(
         select(DeveloperAccessRequest.id).where(
             DeveloperAccessRequest.user_id == user.id, DeveloperAccessRequest.status == "pending"
         )
     )
     if pending:
-        raise Conflict("Une demande est déjà en cours d'examen", code="REQUEST_ALREADY_PENDING")
+        raise Conflict("A request is already under review", code="REQUEST_ALREADY_PENDING")
     request = DeveloperAccessRequest(
         reference=f"DEV-{utcnow().year}-{next_value(db, f'DEV-{utcnow().year}'):06d}",
         user_id=user.id,
@@ -95,9 +95,9 @@ def _slug_for(db: Session, wanted: str | None, company: str) -> str:
 def decide(db: Session, principal: Principal, request_id: uuid.UUID, payload: AccessDecision) -> DeveloperAccessRequest:
     request = db.get(DeveloperAccessRequest, request_id)
     if request is None:
-        raise NotFound("Demande introuvable", code="REQUEST_NOT_FOUND")
+        raise NotFound("Request not found", code="REQUEST_NOT_FOUND")
     if request.status != "pending":
-        raise Conflict("Cette demande a déjà été traitée", code="INVALID_STATE")
+        raise Conflict("This request has already been processed", code="INVALID_STATE")
     user = db.get(User, request.user_id)
     if payload.decision == "rejected" and not (payload.note and payload.note.strip()):
         raise ValidationFailed("Un motif est requis pour un refus", code="NOTE_REQUIRED")

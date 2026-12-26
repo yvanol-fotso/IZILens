@@ -28,12 +28,20 @@ export const actions: Actions = {
 			kind: String(d.get('kind')),
 			locale: String(d.get('locale')),
 			title: String(d.get('title') ?? '').trim(),
-			body: String(d.get('body') ?? ''),
+			body: String(d.get('body') ?? '').replace(/\r\n/g, '\n'),
 			label: String(d.get('label') ?? '').trim() || null
 		};
 		if (body.title.length < 2 || body.body.trim().length < 10) return fail(400, { ok: false, message: 'Titre et contenu requis.' });
 		try {
-			await createApi(event).post(EP.admin.contentLegal, body);
+			const api = createApi(event);
+			const { current } = await api.get<{ current: { title: string; body: string } | null }>(`${EP.admin.contentLegal}?kind=${body.kind}&locale=${body.locale}`);
+			if (current && current.title === body.title && current.body === body.body) return fail(400, { ok: false, message: 'Aucune modification à publier.' });
+			// Première modification : le texte d'origine du site est d'abord sauvegardé comme version 1.
+			if (!current) {
+				const original = staticMarkdown(body.locale === 'en' ? 'en' : 'fr', body.kind);
+				await api.post(EP.admin.contentLegal, { kind: body.kind, locale: body.locale, ...original, label: 'Version d’origine' });
+			}
+			await api.post(EP.admin.contentLegal, body);
 		} catch (e) {
 			return fail(400, { ok: false, message: actionError(e).message });
 		}

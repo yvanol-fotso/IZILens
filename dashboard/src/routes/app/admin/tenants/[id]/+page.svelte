@@ -4,7 +4,7 @@
 	import { ArrowLeft, Ban, RotateCcw } from '@lucide/svelte';
 	import { getI18n } from '$lib/i18n/index.svelte';
 	import { formatDate } from '$lib/utils/format';
-	import { Avatar, Badge, Button, Card, FormAlert, Input, Modal, PageHeader, Table, Textarea } from '$lib/components/shared';
+	import { Avatar, Badge, Button, Card, FormAlert, Input, Modal, PageHeader, Textarea } from '$lib/components/shared';
 
 	let { data, form } = $props();
 	const i18n = getI18n();
@@ -44,22 +44,17 @@
 			<dt>{L('Crédits restants', 'Credits left')}</dt><dd>{o.credits_balance}</dd>
 		</dl>
 	</Card>
-	<Card title={L('Membres', 'Members')} padded={false}>
-		<Table caption={L('Membres', 'Members')}>
-			<thead><tr><th>{L('Membre', 'Member')}</th><th>{L('Rôle', 'Role')}</th><th>{L('E-mail', 'Email')}</th><th>{L('Dernière connexion', 'Last sign-in')}</th></tr></thead>
-			<tbody>
-				{#each o.members as m (m.id)}
-					<tr>
-						<td><div class="who"><Avatar name={m.full_name} size={30} /><b>{m.full_name}</b></div></td>
-						<td>{i18n.t(`roles.${m.role}`)}</td>
-						<td>{m.email} {#if !m.email_verified}<Badge tone="warning">{L('non vérifié', 'unverified')}</Badge>{/if}</td>
-						<td>{m.last_login_at ? formatDate(m.last_login_at, i18n.locale, true) : '—'}</td>
-					</tr>
-				{:else}
-					<tr><td colspan="4" class="muted">{L('Aucun membre.', 'No member.')}</td></tr>
-				{/each}
-			</tbody>
-		</Table>
+	<Card title={L('Propriétaire', 'Owner')}>
+		{#if o.owner}
+			<div class="who"><Avatar name={o.owner.full_name} size={44} /><div class="id"><b>{o.owner.full_name}</b><span>{o.owner.email}</span></div></div>
+			<dl class="owner">
+				<dt>{L('Organisation', 'Organization')}</dt><dd>{o.name}</dd>
+				<dt>{L('E-mail', 'Email')}</dt><dd>{o.owner.email} {#if !o.owner.email_verified}<Badge tone="warning">{L('non vérifié', 'unverified')}</Badge>{/if}</dd>
+				<dt>{L('Dernière connexion', 'Last sign-in')}</dt><dd>{o.owner.last_login_at ? formatDate(o.owner.last_login_at, i18n.locale, true) : '—'}</dd>
+			</dl>
+		{:else}
+			<p class="muted">{L('Aucun propriétaire.', 'No owner.')}</p>
+		{/if}
 	</Card>
 </div>
 
@@ -76,6 +71,7 @@
 <style lang="scss">
 	.grid { display: grid; grid-template-columns: 380px 1fr; gap: 1.25rem; align-items: start; @media (max-width: 960px) { grid-template-columns: 1fr; } }
 	dl { display: grid; grid-template-columns: auto 1fr; gap: 0.7rem 1rem; margin: 0; dt { color: var(--fg-muted); font-size: var(--fs-sm); } dd { margin: 0; font-weight: 600; } }
-	.who { display: flex; align-items: center; gap: 0.6rem; }
+	.who { display: flex; align-items: center; gap: 0.8rem; margin-bottom: 1rem; .id { display: grid; line-height: 1.3; span { color: var(--fg-muted); font-size: var(--fs-sm); } } }
+	.owner { margin-top: 0.4rem; }
 	.confirm { display: grid; gap: 1rem; }
 </style>

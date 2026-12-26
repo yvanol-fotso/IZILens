@@ -26,7 +26,7 @@ class RequestContextMiddleware(BaseHTTPMiddleware):
             declared = request.headers.get("content-length")
             if declared and declared.isdigit() and int(declared) > settings.max_request_mb * 1024 * 1024:
                 response: Response = JSONResponse(
-                    {"error": {"code": "PAYLOAD_TOO_LARGE", "message": "Requête trop volumineuse", "request_id": request_id}},
+                    {"error": {"code": "PAYLOAD_TOO_LARGE", "message": "Request too large", "request_id": request_id}},
                     status_code=413,
                 )
             else:

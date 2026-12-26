@@ -219,7 +219,7 @@
 				<tbody>
 					{#each items as row (row.id)}
 						<tr>
-							<td class="mono">{row.case_reference ?? `${row.case_id.slice(0, 8)} · ${tx.noRef}`}</td>
+							<td class="mono">{row.case_ref ?? row.case_reference ?? tx.noRef}</td>
 							<td>{date(row.created_at)}</td>
 							<td>{row.source === 'video' ? 'Vidéo' : 'Lien'}</td>
 							<td><span class="pill {tone(row.status)}">{tx.st[row.status] ?? row.status}</span></td>

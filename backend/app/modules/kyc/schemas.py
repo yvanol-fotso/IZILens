@@ -108,6 +108,7 @@ class ScopeRead(BaseModel):
 
 class CaseSummary(BaseModel):
     id: uuid.UUID
+    ref: str = Field(default="", description="Short display reference (not the database identifier)")
     is_onboarding: bool = False
     reference: str | None
     country_code: str
@@ -143,6 +144,9 @@ class CaseDetail(CaseSummary):
     declared_identity: dict[str, Any] | None
     extracted: dict[str, ExtractedField] | None
     extracted_data: dict[str, Any] | None = None
+    other_data: dict[str, Any] | None = Field(
+        default=None, description="Everything else read on the document: additional fields, MRZ and free text lines"
+    )
     failure_reason: str | None = None
     checks: list[CheckRead]
     attempts: list[AttemptRead]
@@ -158,6 +162,9 @@ class CaseDetail(CaseSummary):
         default=None, description="Photo extraite du document : statut, score de détection et image (data URL, rôles autorisés)"
     )
     biometrics_required: bool = False
+    requester: dict[str, Any] | None = Field(
+        default=None, description="Platform staff only: who submitted the case (name, e-mail, organization)"
+    )
     liveness: dict[str, Any] | None = Field(default=None, description="Dernière session de liveness du dossier")
 
 

@@ -20,23 +20,6 @@ function originBase(url: URL): string | undefined {
 }
 
 export const actions: Actions = {
-	/** Le client valide ou refuse les identités de ses propres clients (comparaison photo / vidéo / document). */
-	decide: async (event) => {
-		requirePermission(event, 'cases:decide');
-		const d = await event.request.formData();
-		const decision = String(d.get('decision'));
-		const reason = String(d.get('reason') ?? '').trim();
-		if (!['approved', 'rejected'].includes(decision)) return fail(400, { ok: false, message: 'errors.generic' });
-		if (decision === 'rejected' && !reason) return fail(400, { ok: false, message: 'verifications.detail.reasonRequired' });
-		try {
-			await createApi(event).post(EP.kyc.decision(event.params.id), { decision, reason });
-		} catch (e) {
-			const err = actionError(e);
-			return fail(err.status === 409 ? 409 : 400, { ok: false, message: err.status === 409 ? 'verifications.detail.alreadyDecided' : err.message });
-		}
-		return { ok: true };
-	},
-
 	/** Liveness par lien / QR code. */
 	link: async (event) => {
 		requirePermission(event, 'cases:read');
@@ -61,7 +44,7 @@ export const actions: Actions = {
 		const d = await event.request.formData();
 		const video = d.get('video');
 		const video2 = d.get('video_2');
-		if (!(video instanceof File) || !video.size) return fail(400, { mode: 'video', caseId: event.params.id, error: 'Ajoutez une vidéo.' });
+		if (!(video instanceof File) || !video.size) return fail(400, { mode: 'video', caseId: event.params.id, error: 'Add a video.' });
 		const body = new FormData();
 		body.append('video', video, video.name || 'video.mp4');
 		if (video2 instanceof File && video2.size) body.append('video_2', video2, video2.name || 'video-2.mp4');

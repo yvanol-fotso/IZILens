@@ -15,15 +15,15 @@ export const POST: RequestHandler = async ({ params, request }) => {
 	try {
 		frames = (await request.json())?.frames;
 	} catch {
-		return json({ message: 'Requête invalide' }, { status: 400 });
+		return json({ message: 'Invalid request' }, { status: 400 });
 	}
 	if (!Array.isArray(frames) || !frames.length || frames.length > 6 || frames.some((f) => typeof f !== 'string' || !PREFIX.test(f))) {
-		return json({ message: 'Captures invalides' }, { status: 400 });
+		return json({ message: 'Invalid captures' }, { status: 400 });
 	}
 	const out = new FormData();
 	for (const [i, frame] of (frames as string[]).entries()) {
 		const bytes = Buffer.from(frame.replace(PREFIX, ''), 'base64');
-		if (!bytes.length || bytes.length > MAX_FRAME) return json({ message: 'Captures invalides' }, { status: 400 });
+		if (!bytes.length || bytes.length > MAX_FRAME) return json({ message: 'Invalid captures' }, { status: 400 });
 		out.append('frames', new Blob([bytes], { type: 'image/jpeg' }), `frame-${i}.jpg`);
 	}
 	try {
@@ -38,6 +38,6 @@ export const POST: RequestHandler = async ({ params, request }) => {
 		}
 		return json(await res.json());
 	} catch {
-		return json({ message: 'Service momentanément indisponible' }, { status: 503 });
+		return json({ message: 'Service temporarily unavailable' }, { status: 503 });
 	}
 };

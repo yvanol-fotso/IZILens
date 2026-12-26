@@ -45,6 +45,15 @@ def public_list(
     return Page(items=[EntryListItem.model_validate(i) for i in items], total=total, page=page, page_size=page_size)
 
 
+@public_router.get("/faq", response_model=list[EntryRead], summary="FAQ publiée, réponses comprises (page /faq)")
+def public_faq(response: Response, locale: str = Query("fr", pattern=r"^(fr|en)$"), db: Session = Depends(get_db)):
+    response.headers["Cache-Control"] = "public, max-age=60"
+    items, _ = service.list_entries(
+        db, kind="faq", locale=locale, category=None, search=None, tag=None, published_only=True, page=1, page_size=200
+    )
+    return [EntryRead.model_validate(i) for i in items]
+
+
 @public_router.get("/{kind}/{slug}", response_model=EntryRead, summary="Lire un contenu publié")
 def public_get(
     response: Response, kind: str, slug: str, locale: str = Query("fr", pattern=r"^(fr|en)$"), db: Session = Depends(get_db)

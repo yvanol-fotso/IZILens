@@ -27,6 +27,8 @@ class CaseStatus(StrEnum):
     NOT_VERIFIED = "not_verified"
     FAILED = "failed"
     EXPIRED = "expired"
+    DONE = "done"  # test case: extraction finished, data returned to the organization
+    UNREADABLE = "unreadable"  # test case: the document could not be read
 
 
 class RiskLevel(StrEnum):

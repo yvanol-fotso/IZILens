@@ -58,7 +58,7 @@ def enroll(db: Session, principal: Principal) -> dict:
     user = db.get(User, principal.actor_id)
     record = _record(db, user.id)
     if record and record.enabled:
-        raise Conflict("L'authentification à deux facteurs est déjà activée", code="MFA_ALREADY_ENABLED")
+        raise Conflict("Two-factor authentication is already enabled", code="MFA_ALREADY_ENABLED")
     secret = totp.new_secret()
     if record is None:
         db.add(UserMfa(user_id=user.id, secret={"secret": secret}))
@@ -99,7 +99,7 @@ def disable(db: Session, principal: Principal, password: str, code: str) -> None
     user = db.get(User, principal.actor_id)
     record = _record(db, user.id)
     if record is None or not record.enabled:
-        raise NotFound("L'authentification à deux facteurs n'est pas activée", code="MFA_NOT_ENABLED")
+        raise NotFound("Two-factor authentication is not enabled", code="MFA_NOT_ENABLED")
     if not verify_password(password, user.password_hash) or not check_login_code(db, user, code):
         raise Unauthorized("Mot de passe ou code invalide", code="INVALID_CREDENTIALS")
     db.delete(record)
@@ -111,7 +111,7 @@ def disable(db: Session, principal: Principal, password: str, code: str) -> None
 def admin_reset(db: Session, principal: Principal, user_id) -> None:
     record = _record(db, user_id)
     if record is None:
-        raise NotFound("Aucune authentification à deux facteurs à réinitialiser", code="MFA_NOT_ENABLED")
+        raise NotFound("No two-factor authentication to reset", code="MFA_NOT_ENABLED")
     user = db.get(User, user_id)
     db.delete(record)
     user.token_version += 1

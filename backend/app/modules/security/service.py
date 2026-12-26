@@ -77,7 +77,7 @@ def locked_accounts(db: Session) -> list[dict]:
 def _user(db: Session, user_id: uuid.UUID) -> User:
     user = db.get(User, user_id)
     if user is None:
-        raise NotFound("Utilisateur introuvable", code="USER_NOT_FOUND")
+        raise NotFound("User not found", code="USER_NOT_FOUND")
     return user
 
 

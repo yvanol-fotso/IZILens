@@ -17,9 +17,9 @@
 		<div><dt>{t('verifications.detail.ocr')}</dt><dd class="big">{formatPercent(kyc.ocr_confidence, i18n.locale)}</dd></div>
 		<div><dt>{t('verifications.detail.created')}</dt><dd>{formatDate(kyc.created_at, i18n.locale, true)}</dd></div>
 		<div><dt>{t('verifications.detail.processed')}</dt><dd>{formatDate(kyc.processed_at, i18n.locale, true)}</dd></div>
-		{#if kyc.decided_at}<div><dt>{t('verifications.detail.decided')}</dt><dd>{formatDate(kyc.decided_at, i18n.locale, true)}</dd></div>{/if}
+		{#if kyc.decided_at && staff}<div><dt>{t('verifications.detail.decided')}</dt><dd>{formatDate(kyc.decided_at, i18n.locale, true)}</dd></div>{/if}
 	</dl>
-	{#if kyc.decision_reason}<p class="reason">« {kyc.decision_reason} »</p>{/if}
+	{#if kyc.decision_reason && staff}<p class="reason">« {kyc.decision_reason} »</p>{/if}
 	{#if kyc.failure_reason}<p class="fail"><b>{t('verifications.detail.failure')} :</b> {kyc.failure_reason}</p>{/if}
 </Card>
 

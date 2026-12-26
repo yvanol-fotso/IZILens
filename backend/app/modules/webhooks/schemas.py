@@ -17,7 +17,7 @@ class WebhookCreate(BaseModel):
     def _known(cls, value: list[str]) -> list[str]:
         unknown = set(value) - {"*", *WEBHOOK_EVENTS}
         if unknown or not value:
-            raise ValueError("Événements inconnus ou liste vide")
+            raise ValueError("Unknown events or empty list")
         return sorted(set(value))
 
 

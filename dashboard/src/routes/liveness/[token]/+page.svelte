@@ -1,5 +1,7 @@
 <script lang="ts">
 	import { onDestroy } from 'svelte';
+	import { goto } from '$app/navigation';
+	import { page } from '$app/state';
 	import { Camera, CircleCheck, CircleX, RotateCcw, ShieldCheck } from '@lucide/svelte';
 	import { Logo } from '$lib/components/shared';
 
@@ -147,13 +149,17 @@
 			flash = false;
 			await sleep(250);
 		}
+		stop(); // toutes les captures sont prises : on éteint la caméra tout de suite
 		phase = 'sending';
+		const abort = new AbortController();
+		const timer = setTimeout(() => abort.abort(), 90_000);
 		try {
 			// JSON (et non multipart) : pas de blocage CSRF de SvelteKit derrière un tunnel https.
 			const res = await fetch(`/liveness/${encodeURIComponent(data.token)}/submit`, {
 				method: 'POST',
 				headers: { 'content-type': 'application/json' },
-				body: JSON.stringify({ frames })
+				body: JSON.stringify({ frames }),
+				signal: abort.signal
 			});
 			const payload = await res.json().catch(() => ({}));
 			if (!res.ok) {
@@ -165,13 +171,34 @@
 			left = result.submissions_left;
 			if (result.final) {
 				phase = 'done';
-				stop();
+				void backToSpace();
 			} else {
 				phase = 'retry';
 			}
 		} catch {
 			message = tx.unavailable;
 			phase = 'error';
+		} finally {
+			clearTimeout(timer);
+		}
+	}
+
+	/** Chemin interne uniquement (pas d'URL externe) : jamais de redirection ouverte. */
+	function safeReturn(): string | null {
+		const r = page.url.searchParams.get('return');
+		return r && r.startsWith('/') && !r.startsWith('//') ? r : null;
+	}
+
+	/** Capture terminée : si la personne est connectée, on la ramène dans son espace ; sinon l'écran de fin reste affiché. */
+	async function backToSpace() {
+		await sleep(2500);
+		if (cancelled) return;
+		try {
+			const res = await fetch('/api/auth/session', { headers: { accept: 'application/json' } });
+			const body = res.ok ? await res.json() : null;
+			if (body?.user) await goto(safeReturn() ?? '/app');
+		} catch {
+			/* écran de fin conservé */
 		}
 	}
 

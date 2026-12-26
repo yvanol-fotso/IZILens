@@ -19,7 +19,7 @@ def create(db: Session, principal: Principal, payload: EntryCreate) -> CmsEntry:
         db.flush()
     except IntegrityError as exc:
         db.rollback()
-        raise Conflict("Ce contenu existe déjà dans cette langue", code="SLUG_ALREADY_USED") from exc
+        raise Conflict("This content already exists in this language", code="SLUG_ALREADY_USED") from exc
     audit.record(
         db,
         action="cms.created",
@@ -35,7 +35,7 @@ def create(db: Session, principal: Principal, payload: EntryCreate) -> CmsEntry:
 def get(db: Session, entry_id: uuid.UUID) -> CmsEntry:
     entry = db.get(CmsEntry, entry_id)
     if entry is None:
-        raise NotFound("Contenu introuvable", code="CONTENT_NOT_FOUND")
+        raise NotFound("Content not found", code="CONTENT_NOT_FOUND")
     return entry
 
 
@@ -128,5 +128,5 @@ def get_public(db: Session, kind: str, slug: str, locale: str) -> CmsEntry:
         )
     )
     if entry is None:
-        raise NotFound("Contenu introuvable", code="CONTENT_NOT_FOUND")
+        raise NotFound("Content not found", code="CONTENT_NOT_FOUND")
     return entry

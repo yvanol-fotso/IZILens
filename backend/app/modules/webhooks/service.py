@@ -38,17 +38,17 @@ def validate_target_url(url: str) -> None:
     allow_http = get_settings().webhook_allow_http
     parts = urlsplit(url)
     if parts.scheme not in (("https", "http") if allow_http else ("https",)) or not parts.hostname:
-        raise ValidationFailed("L'URL doit être en HTTPS", code="INVALID_WEBHOOK_URL")
+        raise ValidationFailed("The URL must use HTTPS", code="INVALID_WEBHOOK_URL")
     if parts.username or parts.password:
         raise ValidationFailed("Identifiants dans l'URL interdits", code="INVALID_WEBHOOK_URL")
     try:
         addresses = _resolve(parts.hostname)
     except OSError as exc:
-        raise ValidationFailed("Nom d'hôte introuvable", code="INVALID_WEBHOOK_URL") from exc
+        raise ValidationFailed("Host name not found", code="INVALID_WEBHOOK_URL") from exc
     for address in addresses:
         ip = ipaddress.ip_address(address)
         if not allow_http and (ip.is_private or ip.is_loopback or ip.is_link_local or ip.is_reserved or ip.is_multicast):
-            raise ValidationFailed("Adresse de destination non autorisée", code="INVALID_WEBHOOK_URL")
+            raise ValidationFailed("Destination address not allowed", code="INVALID_WEBHOOK_URL")
 
 
 def create_endpoint(db: Session, principal: Principal, payload: WebhookCreate) -> tuple[WebhookEndpoint, str]:

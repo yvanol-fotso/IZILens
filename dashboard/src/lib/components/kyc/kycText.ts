@@ -5,8 +5,8 @@
  */
 const fr = {
 	// Nouvelle vérification
-	newTitle: 'Nouvelle vérification',
-	newSubtitle: "Déposez le document : les informations et la photo sont extraites automatiquement, puis un analyste les contrôle.",
+	newTitle: 'Tester notre solution (KYC)',
+	newSubtitle: "Déposez le document : toutes les informations et la photo sont extraites automatiquement et vous sont renvoyées.",
 	document: 'Document',
 	documentHint: 'Pays et type de pièce pris en charge.',
 	reference: 'Votre référence interne (facultatif)',
@@ -104,6 +104,11 @@ const fr = {
 	knownIdentity: 'Personne déjà enregistrée',
 	knownIdentityHint: 'Cette personne existe déjà dans votre organisation avec :',
 	knownReference: 'réf.',
+	otherData: 'Autres informations lues sur le document',
+	otherDataHint: 'Tout ce que la solution a lu en plus des champs principaux.',
+	freeText: 'Texte lu',
+	mrzTitle: 'Zone lisible par machine (MRZ)',
+	extraFields: { nationality: 'Nationalité', document_number: 'Numéro du document', personal_number: 'Numéro personnel', issue_date: 'Date de délivrance', issuing_authority: 'Autorité de délivrance', issuing_country: 'Pays de délivrance', address: 'Adresse', father_name: 'Père', mother_name: 'Mère', marital_status: 'Situation familiale', blood_group: 'Groupe sanguin' } as Record<string, string>,
 	docKinds: { cni: 'CNI', id: "Carte d'identité", passport: 'Passeport', residence: 'Titre de séjour' } as Record<string, string>,
 	checkNames: {
 		document_quality: 'Qualité de l’image',
@@ -121,8 +126,8 @@ const fr = {
 type Text = typeof fr;
 
 const en: Text = {
-	newTitle: 'New verification',
-	newSubtitle: 'Upload the document: data and photo are extracted automatically, then an analyst reviews them.',
+	newTitle: 'Test our solution (KYC)',
+	newSubtitle: 'Upload the document: all the data and the photo are extracted automatically and returned to you.',
 	document: 'Document',
 	documentHint: 'Supported country and document type.',
 	reference: 'Your internal reference (optional)',
@@ -218,6 +223,11 @@ const en: Text = {
 	knownIdentity: 'Person already registered',
 	knownIdentityHint: 'This person already exists in your organization with:',
 	knownReference: 'ref.',
+	otherData: 'Other information read on the document',
+	otherDataHint: 'Everything the solution read in addition to the main fields.',
+	freeText: 'Text read',
+	mrzTitle: 'Machine readable zone (MRZ)',
+	extraFields: { nationality: 'Nationality', document_number: 'Document number', personal_number: 'Personal number', issue_date: 'Issue date', issuing_authority: 'Issuing authority', issuing_country: 'Issuing country', address: 'Address', father_name: 'Father', mother_name: 'Mother', marital_status: 'Marital status', blood_group: 'Blood group' } as Record<string, string>,
 	docKinds: { cni: 'ID card', id: 'ID card', passport: 'Passport', residence: 'Residence permit' } as Record<string, string>,
 	checkNames: {
 		document_quality: 'Image quality',

@@ -35,7 +35,7 @@ manager = require_access(UserRole.SUPER_ADMIN, UserRole.BILLING_MANAGER, tenant=
 def my_subscription(principal: Principal = Depends(tenant_admin), db: Session = Depends(get_db)):
     subscription = service.active_subscription(db, principal.organization_id)
     if subscription is None:
-        raise NotFound("Aucun abonnement actif", code="NO_SUBSCRIPTION")
+        raise NotFound("No active subscription", code="NO_SUBSCRIPTION")
     return subscription
 
 

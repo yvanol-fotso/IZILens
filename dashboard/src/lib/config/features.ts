@@ -10,8 +10,6 @@ export const FEATURES = {
 	developers: 'live',
 	settings: 'live',
 	billing: 'live',
-	team: 'hidden',
-	audit: 'hidden',
 	biometrics: 'soon',
 	aml: 'soon',
 
@@ -21,10 +19,11 @@ export const FEATURES = {
 	adminSubscriptions: 'live',
 	adminDevelopers: 'live',
 	adminMembers: 'live',
-	adminPricing: 'hidden',
-	adminLegal: 'hidden',
-	adminAudit: 'hidden',
-	adminSystem: 'live'
+	adminSystem: 'live',
+	adminContactRequests: 'live',
+	adminFaq: 'live',
+	adminLegal: 'live',
+	adminPricing: 'live'
 } as const satisfies Record<string, Availability>;
 
 export type FeatureKey = keyof typeof FEATURES;

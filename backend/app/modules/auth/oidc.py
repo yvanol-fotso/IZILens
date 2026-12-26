@@ -47,7 +47,7 @@ def set_key_resolver(resolver: KeyResolver | None) -> None:
 def _require_enabled() -> None:
     settings = get_settings()
     if not settings.oidc_enabled or not settings.google_client_id:
-        raise Forbidden("La connexion Google n'est pas activée", code="OIDC_DISABLED")
+        raise Forbidden("Google sign-in is not enabled", code="OIDC_DISABLED")
 
 
 def providers() -> dict[str, dict]:
@@ -75,7 +75,7 @@ def verify_id_token(id_token: str, nonce: str | None) -> dict[str, Any]:
     if claims.get("iss") not in GOOGLE_ISSUERS:
         raise invalid
     if not claims.get("email") or claims.get("email_verified") is not True:
-        raise Unauthorized("Adresse e-mail Google non vérifiée", code="EMAIL_NOT_VERIFIED")
+        raise Unauthorized("Google e-mail address not verified", code="EMAIL_NOT_VERIFIED")
     if nonce is not None and claims.get("nonce") != nonce:
         raise invalid
     return claims
@@ -105,7 +105,7 @@ def login_with_claims(db: Session, claims: dict[str, Any], ip: str | None) -> To
         )
     if identity is None:
         if db.scalar(select(UserIdentity).where(UserIdentity.user_id == user.id, UserIdentity.provider == "google")):
-            raise Forbidden("Ce compte est déjà lié à une autre identité Google", code="IDENTITY_MISMATCH")
+            raise Forbidden("This account is already linked to another Google identity", code="IDENTITY_MISMATCH")
         db.add(UserIdentity(user_id=user.id, provider="google", subject=subject, email=email))
     locked = user.locked_until is not None and as_utc(user.locked_until) > utcnow()
     if not user.is_active or locked or not _organization_usable(db, user) or user.role == UserRole.INTEGRATION:
@@ -118,7 +118,7 @@ def login_with_claims(db: Session, claims: dict[str, Any], ip: str | None) -> To
             details={"ip": ip},
         )
         db.commit()
-        raise Unauthorized("Connexion refusée", code="INVALID_CREDENTIALS")
+        raise Unauthorized("Sign-in refused", code="INVALID_CREDENTIALS")
     if user.email_verified_at is None:
         user.email_verified_at = utcnow()  # Google a vérifié l'adresse
     user.last_login_at = utcnow()
@@ -143,7 +143,7 @@ def authorize_url(redirect_uri: str, state: str, nonce: str, code_challenge: str
     _require_enabled()
     settings = get_settings()
     if redirect_uri not in settings.oidc_allowed_redirect_uris:
-        raise ValidationFailed("redirect_uri non autorisée", code="REDIRECT_URI_NOT_ALLOWED")
+        raise ValidationFailed("redirect_uri not allowed", code="REDIRECT_URI_NOT_ALLOWED")
     query = urlencode(
         {
             "client_id": settings.google_client_id,
@@ -164,7 +164,7 @@ def exchange_code(code: str, redirect_uri: str, code_verifier: str, *, client: h
     _require_enabled()
     settings = get_settings()
     if redirect_uri not in settings.oidc_allowed_redirect_uris:
-        raise ValidationFailed("redirect_uri non autorisée", code="REDIRECT_URI_NOT_ALLOWED")
+        raise ValidationFailed("redirect_uri not allowed", code="REDIRECT_URI_NOT_ALLOWED")
     data = {
         "grant_type": "authorization_code",
         "code": code,
@@ -179,11 +179,11 @@ def exchange_code(code: str, redirect_uri: str, code_verifier: str, *, client: h
         response = http.post(GOOGLE_TOKEN_ENDPOINT, data=data)
     except httpx.HTTPError as exc:
         logger.warning("Échec de l'échange de code OIDC")
-        raise Unauthorized("Échange du code impossible", code="OIDC_EXCHANGE_FAILED") from exc
+        raise Unauthorized("Code exchange failed", code="OIDC_EXCHANGE_FAILED") from exc
     finally:
         if client is None:
             http.close()
     id_token = response.json().get("id_token") if response.status_code == 200 else None
     if not id_token:
-        raise Unauthorized("Échange du code refusé", code="OIDC_EXCHANGE_FAILED")
+        raise Unauthorized("Code exchange refused", code="OIDC_EXCHANGE_FAILED")
     return id_token

@@ -31,7 +31,7 @@ def read_upload(upload: UploadFile, max_bytes: int) -> bytes:
     """Lit le fichier avec plafond strict, sans jamais charger plus que la limite autorisée."""
     data = upload.file.read(max_bytes + 1)
     if len(data) > max_bytes:
-        raise PayloadTooLarge(f"Fichier supérieur à {max_bytes // (1024 * 1024)} Mo", code="FILE_TOO_LARGE")
+        raise PayloadTooLarge(f"File larger than {max_bytes // (1024 * 1024)} MB", code="FILE_TOO_LARGE")
     if not data:
         raise ValidationFailed("Fichier vide", code="EMPTY_FILE")
     return data
@@ -51,20 +51,20 @@ def _sharpness(image: Image.Image) -> float:
 def normalize_image(raw: bytes, *, min_long_side: int, min_short_side: int) -> NormalizedImage:
     """Valide le contenu réel, corrige l'orientation, supprime les métadonnées et ré-encode en JPEG."""
     if not raw.startswith(IMAGE_SIGNATURES):
-        raise UnsupportedMedia("Format non supporté (JPEG ou PNG uniquement)", code="UNSUPPORTED_IMAGE_FORMAT")
+        raise UnsupportedMedia("Unsupported format (JPEG or PNG only)", code="UNSUPPORTED_IMAGE_FORMAT")
     try:
         with Image.open(io.BytesIO(raw)) as probe:
             probe.verify()
         with Image.open(io.BytesIO(raw)) as opened:
             if opened.format not in ALLOWED_IMAGE_FORMATS:
-                raise UnsupportedMedia("Format non supporté (JPEG ou PNG uniquement)", code="UNSUPPORTED_IMAGE_FORMAT")
+                raise UnsupportedMedia("Unsupported format (JPEG or PNG only)", code="UNSUPPORTED_IMAGE_FORMAT")
             image = ImageOps.exif_transpose(opened).convert("RGB")
     except (UnidentifiedImageError, Image.DecompressionBombError, OSError, SyntaxError) as exc:
         raise ValidationFailed("Image illisible ou corrompue", code="INVALID_IMAGE") from exc
 
     long_side, short_side = max(image.size), min(image.size)
     if long_side < min_long_side or short_side < min_short_side:
-        raise ValidationFailed(f"Résolution insuffisante (minimum {min_long_side}x{min_short_side} px)", code="IMAGE_TOO_SMALL")
+        raise ValidationFailed(f"Resolution too low (minimum {min_long_side}x{min_short_side} px)", code="IMAGE_TOO_SMALL")
     if long_side > MAX_IMAGE_SIDE_PX:
         ratio = MAX_IMAGE_SIDE_PX / long_side
         image = image.resize((round(image.width * ratio), round(image.height * ratio)), Image.Resampling.LANCZOS)

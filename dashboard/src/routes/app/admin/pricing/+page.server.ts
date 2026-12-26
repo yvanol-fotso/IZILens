@@ -1,5 +1,5 @@
 import { fail } from '@sveltejs/kit';
-import { PRICING_CURRENCIES } from '$lib/config/admin-config';
+import { DEFAULT_PRICING_GRID, withDefaults } from '$lib/config/pricing';
 import { actionError, createApi } from '$lib/server/api';
 import { EP } from '$lib/server/endpoints';
 import { requireSuperAdmin } from '$lib/server/guards';
@@ -12,7 +12,7 @@ export const load: PageServerLoad = async (event) => {
 		api.get<{ version: number; data: any }>(EP.admin.contentPricing),
 		api.safe(api.list<any>(EP.admin.contentPricingHistory), [])
 	]);
-	return { pricing: { ...pricing.data, version: pricing.version }, history, currencies: PRICING_CURRENCIES };
+	return { pricing: { ...withDefaults(pricing.data, DEFAULT_PRICING_GRID), version: pricing.version }, history, currencies: ['CAD', 'USD', 'EUR', 'XOF', 'XAF'] };
 };
 
 function nest(entries: [string, string][]) {
