@@ -2,7 +2,7 @@ import type { Component } from 'svelte';
 import {
 	LayoutDashboard, FileCheck2, FilePlus2, Fingerprint, ShieldAlert, 
 	KeyRound, Users, ScrollText, Settings, Code, Building2, Server, UserCog, Gauge,
-	CreditCard, Building, Tags, Scale
+	CreditCard, Building, Tags, Scale, Inbox, CircleHelp
 } from '@lucide/svelte';
 import { isHidden, isSoon, type FeatureKey } from './features';
 import type { ModuleId, Role } from '$lib/types';
@@ -48,8 +48,6 @@ export const appNav: NavGroup[] = [
 		items: [
 			{ key: 'apiKeys', href: '/app/api-keys', icon: KeyRound, permission: 'keys:manage', feature: 'apiKeys' },
 			{ key: 'developers', href: '/app/developers', icon: Code, feature: 'developers' },
-			{ key: 'team', href: '/app/team', icon: Users, permission: 'users:manage', feature: 'team' },
-			{ key: 'audit', href: '/app/audit', icon: ScrollText, permission: 'audit:read', feature: 'audit' },
 			{ key: 'settings', href: '/app/settings', icon: Settings, feature: 'settings' }
 		]
 	},
@@ -65,10 +63,11 @@ export const adminNav: NavItem[] = [
 	{ key: 'adminVerifications', href: '/app/admin/verifications', icon: FileCheck2, feature: 'adminVerifications', labels: { fr: 'Vérifications', en: 'Verifications' } },
 	{ key: 'adminSubscriptions', href: '/app/admin/subscriptions', icon: CreditCard, feature: 'adminSubscriptions', labels: { fr: 'Abonnements', en: 'Subscriptions' } },
 	{ key: 'adminDevelopers', href: '/app/admin/developers', icon: Code, feature: 'adminDevelopers', labels: { fr: 'Développeurs', en: 'Developers' } },
-	{ key: 'adminMembers', href: '/app/admin/members', icon: UserCog, feature: 'adminMembers', labels: { fr: 'Membres Kafintech', en: 'Kafintech members' } },
+	{ key: 'adminContactRequests', href: '/app/admin/requests', icon: Inbox, feature: 'adminContactRequests', labels: { fr: 'Demandes de contact', en: 'Contact requests' } },
+	{ key: 'adminFaq', href: '/app/admin/faq', icon: CircleHelp, feature: 'adminFaq', labels: { fr: 'FAQ', en: 'FAQ' } },
+	{ key: 'adminLegal', href: '/app/admin/legal', icon: Scale, feature: 'adminLegal', labels: { fr: 'Confidentialité et conditions', en: 'Privacy and terms' } },
 	{ key: 'adminPricing', href: '/app/admin/pricing', icon: Tags, feature: 'adminPricing', labels: { fr: 'Tarifs', en: 'Pricing' } },
-	{ key: 'adminLegal', href: '/app/admin/legal', icon: Scale, feature: 'adminLegal', labels: { fr: 'Documents légaux', en: 'Legal documents' } },
-	{ key: 'adminAudit', href: '/app/admin/audit', icon: ScrollText, feature: 'adminAudit', labels: { fr: 'Journal d’audit', en: 'Audit log' } },
+	{ key: 'adminMembers', href: '/app/admin/members', icon: UserCog, feature: 'adminMembers', labels: { fr: 'Membres Kafintech', en: 'Kafintech members' } },
 	{ key: 'adminSystem', href: '/app/admin/system', icon: Server, feature: 'adminSystem', labels: { fr: 'Système', en: 'System' } },
 	{ key: 'adminSettings', href: '/app/settings', icon: Settings, labels: { fr: 'Paramètres', en: 'Settings' } }
 ];

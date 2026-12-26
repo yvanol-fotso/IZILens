@@ -77,13 +77,13 @@ def create_organization(db: Session, principal: Principal, payload: Organization
         db.flush()
     except IntegrityError as exc:
         db.rollback()
-        raise Conflict("Ce slug est déjà utilisé", code="SLUG_ALREADY_USED") from exc
+        raise Conflict("This slug is already used", code="SLUG_ALREADY_USED") from exc
     if payload.admin_email:
         try:
             _invite_admin(db, organization, payload)
         except IntegrityError as exc:
             db.rollback()
-            raise Conflict("Cet email est déjà utilisé", code="EMAIL_ALREADY_USED") from exc
+            raise Conflict("This e-mail is already used", code="EMAIL_ALREADY_USED") from exc
     audit.record(
         db,
         action="organization.created",
@@ -100,7 +100,7 @@ def create_organization(db: Session, principal: Principal, payload: Organization
 def get_organization(db: Session, organization_id: uuid.UUID) -> Organization:
     organization = db.get(Organization, organization_id)
     if organization is None:
-        raise NotFound("Organisation introuvable", code="ORGANIZATION_NOT_FOUND")
+        raise NotFound("Organization not found", code="ORGANIZATION_NOT_FOUND")
     return organization
 
 

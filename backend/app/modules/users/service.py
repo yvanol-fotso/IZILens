@@ -26,15 +26,15 @@ def _target_organization(principal: Principal, requested: uuid.UUID | None) -> u
 
 def create_user(db: Session, principal: Principal, payload: UserCreate) -> User:
     if payload.password is None and not get_settings().oidc_enabled:
-        raise ValidationFailed("Un mot de passe est requis tant que la connexion Google est désactivée", code="PASSWORD_REQUIRED")
+        raise ValidationFailed("A password is required while Google sign-in is disabled", code="PASSWORD_REQUIRED")
     if payload.role in STAFF_ASSIGNABLE:
         if principal.role != UserRole.SUPER_ADMIN:
-            raise Forbidden("Seul le super administrateur crée les comptes de la plateforme", code="INSUFFICIENT_ROLE")
+            raise Forbidden("Only the super administrator creates platform accounts", code="INSUFFICIENT_ROLE")
         organization_id = None
     else:
         organization_id = _target_organization(principal, payload.organization_id)
         if db.get(Organization, organization_id) is None:
-            raise NotFound("Organisation introuvable", code="ORGANIZATION_NOT_FOUND")
+            raise NotFound("Organization not found", code="ORGANIZATION_NOT_FOUND")
     user = User(
         email_verified_at=utcnow(),  # compte créé par un administrateur : adresse considérée comme vérifiée
         organization_id=organization_id,
@@ -48,7 +48,7 @@ def create_user(db: Session, principal: Principal, payload: UserCreate) -> User:
         db.flush()
     except IntegrityError as exc:
         db.rollback()
-        raise Conflict("Cet email est déjà utilisé", code="EMAIL_ALREADY_USED") from exc
+        raise Conflict("This e-mail is already used", code="EMAIL_ALREADY_USED") from exc
     audit.record(
         db,
         action="user.created",
@@ -78,7 +78,7 @@ def _manageable(db: Session, principal: Principal, user_id: uuid.UUID) -> User:
     user = db.get(User, user_id)
     in_scope = user is not None and (principal.role == UserRole.SUPER_ADMIN or user.organization_id == principal.organization_id)
     if not in_scope:
-        raise NotFound("Utilisateur introuvable", code="USER_NOT_FOUND")
+        raise NotFound("User not found", code="USER_NOT_FOUND")
     if user.role in STAFF_ROLES and principal.role != UserRole.SUPER_ADMIN:
         raise Forbidden("Action interdite", code="FORBIDDEN")
     return user
@@ -92,23 +92,23 @@ def update_user(db: Session, principal: Principal, user_id: uuid.UUID, payload: 
     user = _manageable(db, principal, user_id)
     changes = payload.model_dump(exclude_unset=True, exclude_none=True)
     if user.id == principal.actor_id and ({"role", "is_active", "organization_id"} & set(changes)):
-        raise Forbidden("Vous ne pouvez pas modifier votre propre rôle ou statut", code="SELF_UPDATE_FORBIDDEN")
+        raise Forbidden("You cannot change your own role or status", code="SELF_UPDATE_FORBIDDEN")
     if user.role == UserRole.SUPER_ADMIN and principal.actor_id != user.id:
         raise Forbidden("Action interdite", code="FORBIDDEN")
     if "organization_id" in changes:
         if principal.role != UserRole.SUPER_ADMIN:
-            raise Forbidden("Seul le super administrateur rattache un compte à une organisation", code="INSUFFICIENT_ROLE")
+            raise Forbidden("Only the super administrator can attach an account to an organization", code="INSUFFICIENT_ROLE")
         if db.get(Organization, changes["organization_id"]) is None:
-            raise NotFound("Organisation introuvable", code="ORGANIZATION_NOT_FOUND")
+            raise NotFound("Organization not found", code="ORGANIZATION_NOT_FOUND")
         user.organization_id = changes["organization_id"]
     if "role" in changes:
         new_role: UserRole = changes["role"]
         if new_role in STAFF_ASSIGNABLE:
             if principal.role != UserRole.SUPER_ADMIN:
-                raise Forbidden("Seul le super administrateur attribue un rôle de la plateforme", code="INSUFFICIENT_ROLE")
+                raise Forbidden("Only the super administrator can assign a platform role", code="INSUFFICIENT_ROLE")
             user.organization_id = None
         elif new_role in TENANT_ROLES and user.organization_id is None:
-            raise ValidationFailed("Rattachez d'abord le compte à une organisation", code="ORGANIZATION_REQUIRED")
+            raise ValidationFailed("Attach the account to an organization first", code="ORGANIZATION_REQUIRED")
         if new_role != user.role:
             user.role = new_role
             user.token_version += 1  # les sessions ouvertes perdent l'ancien rôle
@@ -134,7 +134,7 @@ def update_user(db: Session, principal: Principal, user_id: uuid.UUID, payload: 
 def update_profile(db: Session, principal: Principal, full_name: str) -> User:
     user = db.get(User, principal.actor_id)
     if user is None:
-        raise NotFound("Utilisateur introuvable", code="USER_NOT_FOUND")
+        raise NotFound("User not found", code="USER_NOT_FOUND")
     user.full_name = full_name
     audit.record(db, action="user.profile_updated", resource_type="user", resource_id=user.id, principal=principal)
     db.commit()

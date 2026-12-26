@@ -60,7 +60,9 @@ def create_request(db: Session, payload: ContactRequestIn, ip: str | None) -> Pu
     request_type = fields.type
     team = TEAM_BY_TYPE.get(request_type, "sales")
     reference = f"IZL-{utcnow().year}-{next_value(db, f'REQ-{utcnow().year}'):06d}"
-    contact = fields.model_dump(include={"full_name", "company", "email", "role", "phone", "subject", "message"})
+    contact = fields.model_dump(
+        include={"full_name", "company", "email", "role", "phone", "subject", "message", "sector_other", "headquarters", "markets"}
+    )
     request = PublicRequest(
         reference=reference,
         kind=payload.kind,
@@ -114,7 +116,7 @@ def _summary(r: PublicRequest) -> RequestSummary:
 def get_request(db: Session, request_id: uuid.UUID) -> PublicRequest:
     request = db.get(PublicRequest, request_id)
     if request is None:
-        raise NotFound("Demande introuvable", code="REQUEST_NOT_FOUND")
+        raise NotFound("Request not found", code="REQUEST_NOT_FOUND")
     return request
 
 
@@ -170,7 +172,7 @@ def list_requests(
 
 def change_status(db: Session, principal: Principal, request: PublicRequest, status: str, note: str | None) -> PublicRequest:
     if status == request.status:
-        raise Conflict("Le statut est déjà celui demandé", code="INVALID_STATE")
+        raise Conflict("The status is already the requested one", code="INVALID_STATE")
     if status not in TRANSITIONS[request.status]:
         raise Conflict(f"Transition {request.status} → {status} interdite", code="INVALID_TRANSITION")
     _event(db, request, "status_changed", actor=principal.actor_id, from_status=request.status, to_status=status, note=note)

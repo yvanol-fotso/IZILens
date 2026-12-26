@@ -24,6 +24,7 @@ from fastapi import UploadFile
 from sqlalchemy import func, select
 from sqlalchemy.orm import Session
 
+from app.modules.kyc.visibility import public_ref
 from app.common.enums import CaseStatus, CheckStatus, CheckType, DocumentSide
 from app.core.config import get_settings
 from app.core.exceptions import Conflict, NotFound, Unauthorized, ValidationFailed
@@ -147,9 +148,9 @@ def start_session(
     base_url: str | None = None,
 ) -> tuple[LivenessSession, str]:
     if case.status == CaseStatus.PROCESSING:
-        raise Conflict("Le document est encore en cours d'analyse, réessayez dans quelques secondes", code="CASE_PROCESSING")
+        raise Conflict("The document is still being analyzed, try again in a few seconds", code="CASE_PROCESSING")
     if case.status not in STARTABLE:
-        raise Conflict("Le liveness n'est pas possible dans ce statut", code="INVALID_STATE")
+        raise Conflict("Liveness is not possible in this status", code="INVALID_STATE")
     from app.modules.credits import service as credits
 
     credits.consume(db, principal, "liveness", case=case)
@@ -353,13 +354,13 @@ def submit(db: Session, session: LivenessSession, uploads: list[UploadFile]) -> 
     case = kyc.scoped_case_by_id(db, session.case_id)
     lang = case.language if case.language in ("fr", "en") else "fr"
     if session.status != "pending":
-        raise Conflict("Ce lien n'est plus actif", code="LIVENESS_SESSION_CLOSED")
+        raise Conflict("This link is no longer active", code="LIVENESS_SESSION_CLOSED")
     if session.submissions >= session.max_submissions:
         raise Conflict("Nombre maximal d'essais atteint", code="ATTEMPTS_EXHAUSTED")
     if case.status not in kyc.BIOMETRIC_OPEN_STATUSES:
         session.status = "cancelled"
         db.commit()
-        raise Conflict("Le dossier n'attend plus de vérification faciale", code="INVALID_STATE")
+        raise Conflict("The case no longer expects a face check", code="INVALID_STATE")
 
     frames = _read_frames(uploads, len(session.challenge))
     session.submissions += 1
@@ -500,7 +501,7 @@ def _video_suffix(data: bytes) -> str:
     for offset, signature, suffix in VIDEO_SIGNATURES:
         if data[offset : offset + len(signature)] == signature:
             return suffix
-    raise ValidationFailed("Format vidéo non supporté (MP4, MOV, WebM ou AVI)", code="UNSUPPORTED_VIDEO_FORMAT")
+    raise ValidationFailed("Unsupported video format (MP4, MOV, WebM or AVI)", code="UNSUPPORTED_VIDEO_FORMAT")
 
 
 def _sample_video(data: bytes) -> list[np.ndarray]:
@@ -517,7 +518,7 @@ def _sample_video(data: bytes) -> list[np.ndarray]:
             out.write(data)
         capture = cv2.VideoCapture(path)
         if not capture.isOpened():
-            raise ValidationFailed("Vidéo illisible", code="INVALID_VIDEO")
+            raise ValidationFailed("Unreadable video", code="INVALID_VIDEO")
         total = int(capture.get(cv2.CAP_PROP_FRAME_COUNT) or 0)
         images: list[np.ndarray] = []
         if total > 0:
@@ -589,12 +590,12 @@ def analyze_videos(db: Session, principal: Principal, case: KycCase, uploads: li
     puis comparaison du visage de face avec la photo du document.
     """
     if case.status == CaseStatus.PROCESSING:
-        raise Conflict("Le document est encore en cours d'analyse, réessayez dans quelques secondes", code="CASE_PROCESSING")
+        raise Conflict("The document is still being analyzed, try again in a few seconds", code="CASE_PROCESSING")
     if case.status not in STARTABLE:
-        raise Conflict("Le liveness n'est pas possible dans ce statut", code="INVALID_STATE")
+        raise Conflict("Liveness is not possible in this status", code="INVALID_STATE")
     uploads = [u for u in uploads if u is not None and u.filename]
     if not uploads:
-        raise ValidationFailed("Ajoutez au moins une vidéo", code="VIDEO_REQUIRED")
+        raise ValidationFailed("Add at least one video", code="VIDEO_REQUIRED")
     from app.modules.credits import service as credits
 
     credits.consume(db, principal, "liveness", case=case)
@@ -602,7 +603,7 @@ def analyze_videos(db: Session, principal: Principal, case: KycCase, uploads: li
     for upload in uploads[:2]:
         images += _sample_video(read_upload(upload, MAX_VIDEO_MB * 1024 * 1024))
     if not images:
-        raise ValidationFailed("Aucune image exploitable dans la vidéo", code="INVALID_VIDEO")
+        raise ValidationFailed("No usable frame in the video", code="INVALID_VIDEO")
     frames, stats = _best_poses(images)
     challenge = ["center", "left", "right"]
     evaluation = evaluate_frames(case, challenge, frames)
@@ -681,7 +682,7 @@ def portrait_image(case: KycCase) -> str | None:
 def get_session_for_case(db: Session, case: KycCase, session_id: uuid.UUID) -> LivenessSession:
     session = db.get(LivenessSession, session_id)
     if session is None or session.case_id != case.id:
-        raise NotFound("Session introuvable", code="LIVENESS_SESSION_NOT_FOUND")
+        raise NotFound("Session not found", code="LIVENESS_SESSION_NOT_FOUND")
     return session
 
 
@@ -698,6 +699,7 @@ def list_item(session: LivenessSession) -> dict:
         "id": session.id,
         "case_id": session.case_id,
         "case_reference": case.reference if case else None,
+        "case_ref": public_ref(case.id) if case else None,
         "case_status": getattr(case.status, "value", str(case.status)) if case else "",
         "status": session.status,
         "created_at": session.created_at,

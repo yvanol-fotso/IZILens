@@ -20,9 +20,9 @@ export const actions: Actions = {
 		for (const k of TEXT) values[k] = String(d.get(k) ?? '').trim();
 		values.country_code = values.country_code.toUpperCase();
 		if (!values.company_name || !values.registration_number || values.country_code.length !== 2)
-			return fail(400, { values, error: 'Raison sociale, numéro d’immatriculation et pays sont obligatoires.' });
+			return fail(400, { values, error: 'Company name, registration number and country are required.' });
 		const cert = d.get('registration_certificate');
-		if (!(cert instanceof File) || !cert.size) return fail(400, { values, error: 'L’extrait d’immatriculation est obligatoire.' });
+		if (!(cert instanceof File) || !cert.size) return fail(400, { values, error: 'The registration certificate is required.' });
 
 		const body = new FormData();
 		for (const k of TEXT) if (values[k]) body.append(k, values[k]);

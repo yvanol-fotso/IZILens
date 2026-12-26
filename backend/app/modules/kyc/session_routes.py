@@ -23,7 +23,7 @@ from app.modules.kyc.states import EDITABLE_DECLARATION, TERMINAL, UPLOADABLE
 from app.shared.i18n import messages as i18n
 
 router = APIRouter(prefix="/kyc/session", tags=["Parcours hébergé"])
-FINAL_STATUSES = TERMINAL | {CaseStatus.MANUAL_REVIEW}
+FINAL_STATUSES = TERMINAL | {CaseStatus.MANUAL_REVIEW, CaseStatus.DONE, CaseStatus.UNREADABLE}
 
 
 def session_case(
@@ -93,7 +93,7 @@ def get_session(case: KycCase = Depends(session_case), db: Session = Depends(get
 @router.post("/consent", response_model=SessionView, summary="Accepter les conditions de traitement (preuve horodatée)")
 def consent(payload: ConsentRequest, request: Request, case: KycCase = Depends(session_case), db: Session = Depends(get_db)):
     if not payload.accepted:
-        raise ValidationFailed("Les conditions doivent être acceptées pour poursuivre", code="CONSENT_REQUIRED")
+        raise ValidationFailed("The terms must be accepted to continue", code="CONSENT_REQUIRED")
     service.record_consent(db, case, service.PERSON, payload.terms_version, client_ip(request))
     return _view(db, case)
 
@@ -106,7 +106,7 @@ def declared_identity(
     db: Session = Depends(get_db),
 ):
     if case.consent is None:
-        raise Conflict("Les conditions doivent d'abord être acceptées", code="CONSENT_REQUIRED")
+        raise Conflict("The terms must be accepted first", code="CONSENT_REQUIRED")
     attempt = service.update_declared_identity(db, case, service.PERSON, payload.to_storage())
     notify(background_tasks, case.id, attempt.id if attempt else None)
     return _view(db, case)
@@ -123,9 +123,9 @@ def upload(
     db: Session = Depends(get_db),
 ):
     if case.consent is None:
-        raise Conflict("Les conditions doivent d'abord être acceptées", code="CONSENT_REQUIRED")
+        raise Conflict("The terms must be accepted first", code="CONSENT_REQUIRED")
     if CheckType.DECLARED_MATCH.value in case.journey.required_checks and not case.declared_identity:
-        raise Conflict("Votre identité doit d'abord être renseignée", code="DECLARED_IDENTITY_REQUIRED")
+        raise Conflict("Your identity must be provided first", code="DECLARED_IDENTITY_REQUIRED")
     attempt = service.submit_documents(db, case, service.PERSON, front, back)
     notify(background_tasks, case.id, attempt.id)
     return _view(db, case)

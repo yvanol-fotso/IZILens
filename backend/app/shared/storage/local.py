@@ -19,7 +19,7 @@ class LocalEncryptedStorage:
     def _resolve(self, key: str) -> Path:
         path = (self._root / key).resolve()
         if self._root not in path.parents:
-            raise StorageError("Clé de stockage invalide")
+            raise StorageError("Invalid storage key")
         return path
 
     def save(self, *, organization_id: uuid.UUID, case_id: uuid.UUID, data: bytes) -> str:

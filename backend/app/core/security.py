@@ -71,7 +71,7 @@ def decode_token(token: str, expected_type: TokenType) -> dict[str, Any]:
             options={"require": ["sub", "exp", "iat", "typ"]},
         )
     except jwt.PyJWTError as exc:
-        raise Unauthorized("Jeton invalide ou expiré", code="INVALID_TOKEN") from exc
+        raise Unauthorized("Invalid or expired token", code="INVALID_TOKEN") from exc
     if claims.get("typ") != expected_type:
         raise Unauthorized("Type de jeton incorrect", code="INVALID_TOKEN")
     return claims

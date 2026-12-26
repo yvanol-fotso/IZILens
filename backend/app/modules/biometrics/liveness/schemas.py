@@ -69,6 +69,7 @@ class LivenessListItem(BaseModel):
     id: uuid.UUID
     case_id: uuid.UUID
     case_reference: str | None
+    case_ref: str | None = None
     case_status: str
     status: str
     created_at: datetime

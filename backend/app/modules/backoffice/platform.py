@@ -2,12 +2,11 @@
 
 import uuid
 
-from fastapi import APIRouter, Depends, Query
+from fastapi import APIRouter, Depends
 from sqlalchemy import func, select
 from sqlalchemy.orm import Session
 
 from app.common.enums import PLATFORM_ROLES, UserRole
-from app.common.schemas import Page
 from app.core.database import get_db
 from app.core.dependencies import require_access
 from app.core.exceptions import Forbidden, NotFound, ValidationFailed
@@ -15,8 +14,6 @@ from app.core.principal import Principal
 from app.core.time import utcnow
 from pydantic import BaseModel, Field
 from app.modules.api_keys.models import ApiKey
-from app.modules.audit.models import AuditLog
-from app.modules.audit.schemas import AuditLogRead
 from app.modules.billing.models import Subscription
 from app.modules.kyb.models import KybCase
 from app.modules.kyc.models import KycCase
@@ -170,26 +167,41 @@ def developers_usage(_: Principal = Depends(platform), db: Session = Depends(get
     return {"items": items, "total": len(items), "totals": totals}
 
 
-@router.get("/audit", response_model=Page[AuditLogRead], summary="Journal d'audit de la plateforme")
-def audit(
-    action: str | None = Query(None, max_length=64),
-    organization_id: uuid.UUID | None = None,
-    page: int = Query(1, ge=1),
-    page_size: int = Query(50, ge=1, le=200),
-    _: Principal = Depends(platform),
-    db: Session = Depends(get_db),
-):
-    from app.modules.audit import service as audit_service
+def _creator_id(case: KycCase):
+    """created_by vaut « user:<uuid> » pour une action faite depuis le tableau de bord."""
+    import uuid as _uuid
 
-    items, total = audit_service.list_logs(db, organization_id=organization_id, action=action, resource_id=None, page=page, page_size=page_size)
-    return Page(items=items, total=total, page=page, page_size=page_size)
+    label = case.created_by or ""
+    if label.startswith("user:"):
+        try:
+            return _uuid.UUID(label.split(":", 1)[1])
+        except ValueError:
+            return None
+    return None
 
 
+def requester_of(db: Session, case: KycCase) -> dict:
+    """Qui a soumis le dossier : nom, e-mail et organisation saisis à l'inscription (jamais le mot de passe)."""
+    creator = _creator_id(case)
+    user = db.get(User, creator) if creator else None
+    org = db.get(Organization, case.organization_id)
+    owner = user or db.scalar(select(User).where(User.organization_id == case.organization_id).order_by(User.created_at))
+    return {
+        "full_name": owner.full_name if owner else None,
+        "email": owner.email if owner else None,
+        "organization": org.name if org else None,
+    }
 
 
 def _case_row(c: KycCase, names: dict, users: dict) -> dict:
+    from app.modules.kyc.visibility import public_ref
+
+    owner = users.get(_creator_id(c)) or users.get(("org", c.organization_id)) or {}
     return {
         "id": str(c.id),
+        "ref": public_ref(c.id),
+        "requester_name": owner.get("full_name"),
+        "requester_email": owner.get("email"),
         "organization_id": str(c.organization_id),
         "organization": names.get(c.organization_id),
         "status": getattr(c.status, "value", c.status),
@@ -197,7 +209,7 @@ def _case_row(c: KycCase, names: dict, users: dict) -> dict:
         "document_type": c.document_type,
         "created_at": c.created_at.isoformat(),
         "decided_at": c.decided_at.isoformat() if c.decided_at else None,
-        "decided_by": users.get(c.decided_by_user_id),
+        "decided_by": (users.get(c.decided_by_user_id) or {}).get("full_name"),
         "decision_reason": c.decision_reason,
     }
 
@@ -205,7 +217,12 @@ def _case_row(c: KycCase, names: dict, users: dict) -> dict:
 @router.get("/verifications", summary="Vérifications d'identité des organisations clientes (passage en Live)")
 def verifications(_: Principal = Depends(platform), db: Session = Depends(get_db)):
     names = _org_names(db)
-    users = {u.id: u.full_name for u in db.scalars(select(User).where(User.organization_id.is_(None)))}
+    users: dict = {}
+    for u in db.scalars(select(User).order_by(User.created_at)):
+        info = {"full_name": u.full_name, "email": u.email}
+        users[u.id] = info
+        if u.organization_id is not None:
+            users.setdefault(("org", u.organization_id), info)
     cases = db.scalars(select(KycCase).where(KycCase.is_onboarding.is_(True)).order_by(KycCase.created_at.desc())).all()
     rows = [_case_row(c, names, users) for c in cases]
     done = {"verified", "rejected"}
@@ -225,6 +242,7 @@ def verifications(_: Principal = Depends(platform), db: Session = Depends(get_db
         }
         for o in db.scalars(select(Organization).order_by(Organization.name))
     ]
+    tenants.sort(key=lambda t: (t["identity_validated"], t["organization"] or ""))  # non validées en premier
     return {"counts": counts, "queue": [r for r in rows if r["status"] not in done], "history": [r for r in rows if r["status"] in done], "tenants": tenants}
 
 
@@ -238,33 +256,40 @@ class SuspendRequest(BaseModel):
 def _confirm_admin(db: Session, principal: Principal, confirm_email: str) -> None:
     actor = db.get(User, principal.actor_id)
     if actor is None or confirm_email.strip().lower() != actor.email.lower():
-        raise ValidationFailed("Saisissez votre propre adresse e-mail pour confirmer", code="CONFIRMATION_MISMATCH")
+        raise ValidationFailed("Enter your own e-mail address to confirm", code="CONFIRMATION_MISMATCH")
 
 
 def _org_or_404(db: Session, organization_id: uuid.UUID) -> Organization:
     org = db.get(Organization, organization_id)
     if org is None:
-        raise NotFound("Organisation introuvable", code="ORGANIZATION_NOT_FOUND")
+        raise NotFound("Organization not found", code="ORGANIZATION_NOT_FOUND")
     return org
 
 
-@router.get("/organizations", summary="Organisations clientes : plan, statut, date de création")
+@router.get("/organizations", summary="Client organizations: owner, plan, status, creation date (not validated first)")
 def organizations(_: Principal = Depends(platform), db: Session = Depends(get_db)):
-    counts = dict(db.execute(select(User.organization_id, func.count()).group_by(User.organization_id)).all())
+    owners: dict = {}
+    for u in db.scalars(select(User).where(User.organization_id.is_not(None)).order_by(User.created_at)):
+        owners.setdefault(u.organization_id, u)
     items = [
         {
             "id": str(o.id), "name": o.name, "is_active": o.is_active, "plan": o.plan_code, "live_status": o.live_status,
-            "members": counts.get(o.id, 0), "created_at": o.created_at.isoformat() if getattr(o, "created_at", None) else None,
+            "identity_validated": o.live_status in ("identity_approved", "live"),
+            "owner_name": owners[o.id].full_name if o.id in owners else None,
+            "owner_email": owners[o.id].email if o.id in owners else None,
+            "created_at": o.created_at.isoformat() if getattr(o, "created_at", None) else None,
         }
-        for o in db.scalars(select(Organization).order_by(Organization.name))
+        for o in db.scalars(select(Organization))
     ]
+    items.sort(key=lambda i: i["created_at"] or "", reverse=True)
+    items.sort(key=lambda i: i["identity_validated"])  # stable : non validées d'abord, les plus récentes en haut
     return {"items": items, "total": len(items)}
 
 
-@router.get("/organizations/{organization_id}", summary="Fiche d'une organisation : membres, plan, dates")
+@router.get("/organizations/{organization_id}", summary="Organization profile: owner, plan, dates")
 def organization_detail(organization_id: uuid.UUID, _: Principal = Depends(platform), db: Session = Depends(get_db)):
     org = _org_or_404(db, organization_id)
-    members = db.scalars(select(User).where(User.organization_id == org.id).order_by(User.created_at)).all()
+    owner = db.scalar(select(User).where(User.organization_id == org.id).order_by(User.created_at))
     sub = db.scalar(
         select(Subscription).where(Subscription.organization_id == org.id, Subscription.status == "active").order_by(Subscription.started_at.desc())
     )
@@ -283,14 +308,14 @@ def organization_detail(organization_id: uuid.UUID, _: Principal = Depends(platf
         "plan": org.plan_code,
         "subscribed_at": sub.started_at.isoformat() if sub else None,
         "credits_balance": org.credits_balance,
-        "members": [
-            {
-                "id": str(u.id), "full_name": u.full_name, "email": u.email, "role": getattr(u.role, "value", u.role),
-                "is_active": u.is_active, "email_verified": u.email_verified_at is not None,
-                "last_login_at": u.last_login_at.isoformat() if u.last_login_at else None,
-            }
-            for u in members
-        ],
+        "owner": {
+            "full_name": owner.full_name,
+            "email": owner.email,
+            "email_verified": owner.email_verified_at is not None,
+            "last_login_at": owner.last_login_at.isoformat() if owner.last_login_at else None,
+        }
+        if owner
+        else None,
     }
 
 
@@ -299,7 +324,7 @@ def suspend_organization(
     organization_id: uuid.UUID, payload: SuspendRequest, principal: Principal = Depends(platform), db: Session = Depends(get_db)
 ):
     if principal.role not in (UserRole.SUPER_ADMIN,):
-        raise Forbidden("Réservé au super administrateur", code="INSUFFICIENT_ROLE")
+        raise Forbidden("Restricted to the super administrator", code="INSUFFICIENT_ROLE")
     _confirm_admin(db, principal, payload.confirm_email)
     org = _org_or_404(db, organization_id)
     org.is_active, org.suspended_at, org.suspended_reason = False, utcnow(), payload.reason
@@ -315,7 +340,7 @@ def reactivate_organization(
     organization_id: uuid.UUID, payload: SuspendRequest, principal: Principal = Depends(platform), db: Session = Depends(get_db)
 ):
     if principal.role not in (UserRole.SUPER_ADMIN,):
-        raise Forbidden("Réservé au super administrateur", code="INSUFFICIENT_ROLE")
+        raise Forbidden("Restricted to the super administrator", code="INSUFFICIENT_ROLE")
     _confirm_admin(db, principal, payload.confirm_email)
     org = _org_or_404(db, organization_id)
     org.is_active, org.suspended_at, org.suspended_reason = True, None, None

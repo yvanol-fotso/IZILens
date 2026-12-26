@@ -52,7 +52,7 @@ def confirm(db: Session, token: str) -> User:
     try:
         claims = jwt.decode(token, settings.jwt_secret, algorithms=[settings.jwt_algorithm], options={"require": ["sub", "exp", "typ"]})
     except jwt.PyJWTError as exc:
-        raise Unauthorized("Lien invalide ou expiré. Demandez un nouveau lien.", code="INVALID_VERIFICATION_LINK") from exc
+        raise Unauthorized("Invalid or expired link. Request a new one.", code="INVALID_VERIFICATION_LINK") from exc
     if claims.get("typ") != _TYP:
         raise Unauthorized("Lien invalide", code="INVALID_VERIFICATION_LINK")
     import uuid

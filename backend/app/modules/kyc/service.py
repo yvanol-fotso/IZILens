@@ -181,9 +181,9 @@ def _validate_reference(db: Session, organization_id: uuid.UUID, reference: str 
     if reference is None:
         return
     if not REFERENCE_PATTERN.match(reference):
-        raise ValidationFailed("Référence invalide (1 à 64 caractères alphanumériques, . _ : -)", code="INVALID_REFERENCE")
+        raise ValidationFailed("Invalid reference (1 to 64 alphanumeric characters, . _ : -)", code="INVALID_REFERENCE")
     if repository.reference_exists(db, organization_id, reference):
-        raise Conflict("Cette référence existe déjà", code="REFERENCE_ALREADY_USED")
+        raise Conflict("This reference already exists", code="REFERENCE_ALREADY_USED")
 
 
 def normalize_uploads(
@@ -201,7 +201,7 @@ def normalize_uploads(
             )
     for side in required_sides:
         if DocumentSide(side) not in images:
-            raise ValidationFailed(f"Le document « {side} » est requis", code="DOCUMENT_SIDE_REQUIRED")
+            raise ValidationFailed(f"The '{side}' document is required", code="DOCUMENT_SIDE_REQUIRED")
     return images
 
 
@@ -332,9 +332,9 @@ def refresh_expiry(db: Session, case: KycCase) -> bool:
 
 def submit_documents(db: Session, case: KycCase, actor: Actor, front: UploadFile, back: UploadFile | None) -> KycAttempt:
     if refresh_expiry(db, case):
-        raise Conflict("La demande a expiré", code="CASE_EXPIRED")
+        raise Conflict("The request has expired", code="CASE_EXPIRED")
     if case.status not in UPLOADABLE:
-        raise Conflict("Le dépôt de documents n'est pas possible dans ce statut", code="INVALID_STATE")
+        raise Conflict("Uploading documents is not possible in this status", code="INVALID_STATE")
     coverage = journeys.require_supported_document(db, case.country_code, case.document_type)
     images = normalize_uploads(front, back, coverage.sides_required)
     saved: list[str] = []
@@ -350,9 +350,9 @@ def submit_documents(db: Session, case: KycCase, actor: Actor, front: UploadFile
 
 def update_declared_identity(db: Session, case: KycCase, actor: Actor, declared: dict[str, Any]) -> KycAttempt | None:
     if refresh_expiry(db, case):
-        raise Conflict("La demande a expiré", code="CASE_EXPIRED")
+        raise Conflict("The request has expired", code="CASE_EXPIRED")
     if case.status not in EDITABLE_DECLARATION:
-        raise Conflict("La modification n'est pas possible dans ce statut", code="INVALID_STATE")
+        raise Conflict("Editing is not possible in this status", code="INVALID_STATE")
     had_declared = case.declared_identity is not None
     processed = any(c.check_type == CheckType.OCR_EXTRACTION.value for c in case.checks)
     case.declared_identity = declared
@@ -404,6 +404,29 @@ def _add_check(
     )
 
 
+def _test_outcome(case: KycCase, checks: dict[str, dict]) -> tuple[CaseStatus, str]:
+    """Statut d'un dossier de test : IZI LENS ne décide pas, il renvoie les données extraites.
+
+    done (extraction terminée), unreadable (document illisible), failed (incident technique) ;
+    in_progress tant qu'une vérification faciale exigée par le parcours n'est pas arrivée.
+    """
+    if any(c["status"] == "error" for c in checks.values()):
+        return CaseStatus.FAILED, "TECHNICAL_ERROR"
+    fields = (case.extracted_data or {}).get("fields") or {}
+    read = sum(1 for f in fields.values() if isinstance(f, dict) and f.get("value"))
+    recognition = checks.get(CheckType.DOCUMENT_RECOGNITION.value, {}).get("status")
+    if read == 0 or recognition == "failed":
+        return CaseStatus.UNREADABLE, "DOCUMENT_UNREADABLE"
+    for biometric in (CheckType.LIVENESS, CheckType.FACE_MATCH):
+        if biometric.value in case.journey.required_checks and checks.get(biometric.value, {}).get("status") in (
+            None,
+            "pending",
+            "not_run",
+        ):
+            return CaseStatus.IN_PROGRESS, f"AWAITING_{biometric.name}"
+    return CaseStatus.DONE, "EXTRACTION_COMPLETED"
+
+
 def apply_evaluation(db: Session, case: KycCase, attempt: KycAttempt | None, actor: Actor) -> None:
     """Recalcule signaux, risque et statut à partir des derniers résultats de chaque contrôle."""
     journey = case.journey
@@ -411,6 +434,13 @@ def apply_evaluation(db: Session, case: KycCase, attempt: KycAttempt | None, act
     fields = (case.extracted_data or {}).get("fields")
     flags = derive_flags(fields, checks, today=utcnow().date(), thresholds=journey.thresholds)
     case.flags, case.risk_level = flags, compute_risk(flags)
+    if not case.is_onboarding:
+        status, reason = _test_outcome(case, checks)
+        if attempt is not None:
+            attempt.completed_at = utcnow()
+            attempt.status = {CaseStatus.FAILED: "failed"}.get(status, "completed")
+        transition(db, case, status, reason=reason, actor=actor)
+        return
     outcome = rules.evaluate(
         checks,
         flags,
@@ -564,6 +594,7 @@ def _execute(db: Session, case: KycCase, attempt: KycAttempt) -> None:
         case.extracted_data = {
             "engine": "paddleocr",
             "fields": analysis.fields,
+            "other_data": analysis.other_data,
             "portrait": _extract_portrait(db, case, attempt, front_bytes),
         }
         case.ocr_confidence, case.identity_fingerprint = analysis.confidence, analysis.identity_fingerprint
@@ -606,7 +637,7 @@ def run_pipeline(case_id: uuid.UUID, attempt_id: uuid.UUID) -> None:
 
 def reprocess_case(db: Session, case: KycCase, actor: Actor) -> KycAttempt:
     if case.status != CaseStatus.FAILED:
-        raise Conflict("Seul un dossier en incident technique peut être retraité", code="INVALID_STATE")
+        raise Conflict("Only a case with a technical incident can be reprocessed", code="INVALID_STATE")
     attempt = _start_attempt(db, case, AttemptKind.TECHNICAL_RETRY, actor, reason="REPROCESS")
     transition(db, case, CaseStatus.PROCESSING, reason="PROCESSING", actor=actor)
     db.commit()
@@ -625,7 +656,7 @@ def record_external_check(
 ) -> None:
     """Point d'entrée du module biométrique : enregistre un résultat puis réévalue le dossier sans toucher au reste."""
     if case.status not in (CaseStatus.IN_PROGRESS, CaseStatus.PROCESSING, CaseStatus.MANUAL_REVIEW):
-        raise Conflict("Ce dossier n'accepte pas de nouveau résultat de contrôle", code="INVALID_STATE")
+        raise Conflict("This case does not accept a new check result", code="INVALID_STATE")
     _add_check(db, case, None, CheckResult(check_type, status, details), engine=engine, version=version)
     billing.record(db, case, BillingEventType.EXTRA_CHECK)
     record_event(db, case, "check_recorded", actor=actor, details={"check_type": check_type.value, "status": status.value})
@@ -638,7 +669,7 @@ def record_external_check(
     db.commit()
 
 
-BIOMETRIC_OPEN_STATUSES = (CaseStatus.IN_PROGRESS, CaseStatus.PROCESSING, CaseStatus.MANUAL_REVIEW)
+BIOMETRIC_OPEN_STATUSES = (CaseStatus.IN_PROGRESS, CaseStatus.PROCESSING, CaseStatus.MANUAL_REVIEW, CaseStatus.DONE)
 
 
 def record_biometric_results(
@@ -650,7 +681,7 @@ def record_biometric_results(
     - dossier déjà en revue : seuls signaux et risque sont mis à jour, la décision reste humaine.
     """
     if case.status not in BIOMETRIC_OPEN_STATUSES:
-        raise Conflict("Ce dossier n'accepte pas de nouveau résultat de contrôle", code="INVALID_STATE")
+        raise Conflict("This case does not accept a new check result", code="INVALID_STATE")
     for result in results:
         _add_check(db, case, None, result, engine=engine, version=version)
         billing.record(db, case, BillingEventType.EXTRA_CHECK)
@@ -670,25 +701,27 @@ def record_biometric_results(
 
 
 def _review_authority(case: KycCase, principal: Principal) -> None:
+    if not case.is_onboarding:
+        raise Conflict("Only identity-verification requests are reviewed", code="NOT_REVIEWABLE")
     team = case.review_team or "either"
     if principal.role in PLATFORM_ROLES:
         allowed = team in ("platform", "either") or principal.role == UserRole.SUPER_ADMIN
     else:
         allowed = team in ("client", "either")
     if not allowed:
-        raise Forbidden("Ce dossier relève d'une autre équipe de revue", code="REVIEW_TEAM_MISMATCH")
+        raise Forbidden("This case belongs to another review team", code="REVIEW_TEAM_MISMATCH")
 
 
 def assign_case(db: Session, principal: Principal, case: KycCase, assignee_id: uuid.UUID | None) -> KycCase:
     from app.modules.users.models import User
 
     if case.status != CaseStatus.MANUAL_REVIEW:
-        raise Conflict("Le dossier n'est pas en revue", code="INVALID_STATE")
+        raise Conflict("The case is not under review", code="INVALID_STATE")
     _review_authority(case, principal)
     target = assignee_id or principal.actor_id
     user = db.get(User, target) if principal.kind == "user" or assignee_id else None
     if user is None or not user.is_active:
-        raise ValidationFailed("Analyste introuvable ou inactif", code="ASSIGNEE_INVALID")
+        raise ValidationFailed("Analyst not found or inactive", code="ASSIGNEE_INVALID")
     team = case.review_team or "either"
     is_platform = user.role in PLATFORM_ROLES
     same_org = user.organization_id == case.organization_id and user.role in (UserRole.ADMIN, UserRole.REVIEWER)
@@ -699,7 +732,7 @@ def assign_case(db: Session, principal: Principal, case: KycCase, assignee_id: u
         UserRole.SUPER_ADMIN,
         UserRole.PLATFORM_COMPLIANCE,
     ):
-        raise Forbidden("Seul un administrateur peut assigner à un tiers", code="INSUFFICIENT_ROLE")
+        raise Forbidden("Only an administrator can assign to someone else", code="INSUFFICIENT_ROLE")
     case.assigned_to_user_id, case.assigned_at = user.id, utcnow()
     record_event(db, case, "assigned", actor=Actor.of(principal), details={"assignee": str(user.id)})
     audit.record(
@@ -717,14 +750,14 @@ def assign_case(db: Session, principal: Principal, case: KycCase, assignee_id: u
 
 def decide(db: Session, principal: Principal, case: KycCase, payload: DecisionRequest) -> KycCase:
     if case.status != CaseStatus.MANUAL_REVIEW:
-        raise Conflict("Le dossier n'est pas en attente de revue", code="INVALID_STATE")
+        raise Conflict("The case is not awaiting review", code="INVALID_STATE")
     _review_authority(case, principal)
     if (
         case.assigned_to_user_id
         and case.assigned_to_user_id != principal.actor_id
         and principal.role not in (UserRole.ADMIN, UserRole.SUPER_ADMIN)
     ):
-        raise Forbidden("Ce dossier est assigné à un autre analyste", code="ASSIGNED_TO_ANOTHER")
+        raise Forbidden("This case is assigned to another analyst", code="ASSIGNED_TO_ANOTHER")
     reason = payload.reason.strip() if payload.reason else None
     approving = payload.decision == Decision.APPROVED
     if approving and case.risk_level and case.risk_level.value == "high" and (not reason or len(reason) < MIN_JUSTIFICATION):
@@ -767,7 +800,7 @@ def decide(db: Session, principal: Principal, case: KycCase, payload: DecisionRe
 
 def request_action(db: Session, principal: Principal, case: KycCase, reason: str) -> KycCase:
     if case.status != CaseStatus.MANUAL_REVIEW:
-        raise Conflict("Le dossier n'est pas en revue", code="INVALID_STATE")
+        raise Conflict("The case is not under review", code="INVALID_STATE")
     _review_authority(case, principal)
     transition(
         db, case, CaseStatus.ACTION_REQUIRED, reason="COMPLEMENT_REQUESTED", actor=Actor.of(principal), details={"note": reason}
@@ -790,7 +823,7 @@ def request_action(db: Session, principal: Principal, case: KycCase, reason: str
 def admin_transition(db: Session, principal: Principal, case: KycCase, to: CaseStatus, reason: str, exception: bool) -> KycCase:
     """Changement de statut encadré : validé par le diagramme d'états, motivé et audité ; jamais un contournement silencieux."""
     if principal.role != UserRole.SUPER_ADMIN:
-        raise Forbidden("Réservé au super administrateur", code="INSUFFICIENT_ROLE")
+        raise Forbidden("Restricted to the super administrator", code="INSUFFICIENT_ROLE")
     if to == CaseStatus.VERIFIED:
         missing = biometric_unsatisfied(case)
         if missing and not exception:
@@ -817,7 +850,7 @@ def admin_transition(db: Session, principal: Principal, case: KycCase, to: CaseS
 
 def grant_attempts(db: Session, principal: Principal, case: KycCase, kind: str, extra: int, reason: str) -> KycCase:
     if case.status in TERMINAL:
-        raise Conflict("Dossier terminé", code="INVALID_STATE")
+        raise Conflict("Case completed", code="INVALID_STATE")
     grants = dict(case.attempt_grants or {})
     grants[kind] = grants.get(kind, 0) + extra
     case.attempt_grants = grants
@@ -848,7 +881,7 @@ def expire_due_cases(db: Session) -> int:
 
 def rotate_session(db: Session, principal: Principal, case: KycCase) -> tuple[str, str]:
     if case.status in TERMINAL:
-        raise Conflict("Dossier terminé", code="INVALID_STATE")
+        raise Conflict("Case completed", code="INVALID_STATE")
     token, token_hash = new_session_token()
     case.session_token_hash = token_hash
     audit.record(
@@ -866,7 +899,7 @@ def rotate_session(db: Session, principal: Principal, case: KycCase) -> tuple[st
 def read_document(db: Session, principal: Principal, case: KycCase, document_id: uuid.UUID) -> tuple[bytes, str]:
     document = next((d for d in case.documents if d.id == document_id), None)
     if document is None:
-        raise NotFound("Document introuvable", code="DOCUMENT_NOT_FOUND")
+        raise NotFound("Document not found", code="DOCUMENT_NOT_FOUND")
     content = get_storage().load(document.storage_key)
     audit.record(
         db,
@@ -889,14 +922,14 @@ def scoped_case_by_id(db: Session, case_id: uuid.UUID) -> KycCase:
     """Lecture interne (parcours public par jeton) : le jeton a déjà limité l'accès à ce seul dossier."""
     case = repository.get_case(db, case_id, None)
     if case is None:
-        raise NotFound("Dossier introuvable", code="CASE_NOT_FOUND")
+        raise NotFound("Case not found", code="CASE_NOT_FOUND")
     return case
 
 
 def scoped_case(db: Session, principal: Principal, case_id: uuid.UUID) -> KycCase:
     case = repository.get_case(db, case_id, None if principal.role in PLATFORM_ROLES else principal.organization_id)
     if case is None:
-        raise NotFound("Dossier introuvable", code="CASE_NOT_FOUND")
+        raise NotFound("Case not found", code="CASE_NOT_FOUND")
     return case
 
 

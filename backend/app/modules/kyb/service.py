@@ -39,8 +39,7 @@ logger = logging.getLogger("app.kyb")
 
 OHADA = {"CM", "CI", "SN", "BJ", "TG", "GA", "CD", "CG", "BF", "ML", "NE", "TD", "CF", "GN", "GQ", "KM", "GW"}
 SIGNATURES = {b"%PDF": "application/pdf", b"\xff\xd8\xff": "image/jpeg", b"\x89PNG\r\n\x1a\n": "image/png"}
-OPEN_STATUSES = ("processing", "manual_review", "action_required")
-DECIDABLE = ("manual_review", "action_required")
+OPEN_STATUSES = ("processing", "action_required", "failed")  # statuts: processing, done, action_required, failed
 MAX_DOC_MB = 15
 
 
@@ -67,7 +66,7 @@ def _mime(data: bytes) -> str | None:
 def scoped_case(db: Session, principal: Principal, case_id: uuid.UUID) -> KybCase:
     case = db.get(KybCase, case_id)
     if case is None or (principal.role not in PLATFORM_ROLES and case.organization_id != principal.organization_id):
-        raise NotFound("Dossier KYB introuvable", code="KYB_CASE_NOT_FOUND")
+        raise NotFound("KYB case not found", code="KYB_CASE_NOT_FOUND")
     return case
 
 
@@ -128,11 +127,11 @@ def create_case(
     if len(company_name.strip()) < 2:
         raise ValidationFailed("Raison sociale requise", code="COMPANY_NAME_REQUIRED")
     if len(registration_number.strip()) < 3:
-        raise ValidationFailed("Numéro d'immatriculation requis", code="REGISTRATION_NUMBER_REQUIRED")
+        raise ValidationFailed("Registration number is required", code="REGISTRATION_NUMBER_REQUIRED")
     if not re.fullmatch(r"[A-Za-z]{2}", country_code or ""):
-        raise ValidationFailed("Pays invalide (code ISO à 2 lettres)", code="INVALID_COUNTRY")
+        raise ValidationFailed("Invalid country (2-letter ISO code)", code="INVALID_COUNTRY")
     if incorporation_date and not re.fullmatch(r"\d{4}-\d{2}-\d{2}", incorporation_date):
-        raise ValidationFailed("Date de création au format AAAA-MM-JJ", code="INVALID_DATE")
+        raise ValidationFailed("Incorporation date in YYYY-MM-DD format", code="INVALID_DATE")
     if not files:
         raise ValidationFailed("Ajoutez au moins l'extrait d'immatriculation", code="DOCUMENTS_REQUIRED")
     from app.modules.credits import service as credits
@@ -141,7 +140,7 @@ def create_case(
     if reference and db.scalar(
         select(KybCase.id).where(KybCase.organization_id == principal.organization_id, KybCase.reference == reference)
     ):
-        raise Conflict("Cette référence est déjà utilisée", code="REFERENCE_ALREADY_USED")
+        raise Conflict("This reference is already used", code="REFERENCE_ALREADY_USED")
 
     case = KybCase(
         organization_id=principal.organization_id,
@@ -189,9 +188,9 @@ def create_case(
 
 def add_documents(db: Session, principal: Principal, case: KybCase, files: list[tuple[str, UploadFile]]) -> KybCase:
     if case.status not in OPEN_STATUSES:
-        raise Conflict("Le dossier est clos", code="INVALID_STATE")
+        raise Conflict("The case is closed", code="INVALID_STATE")
     if not files:
-        raise ValidationFailed("Aucun document", code="DOCUMENTS_REQUIRED")
+        raise ValidationFailed("No document", code="DOCUMENTS_REQUIRED")
     for doc_type, upload in files:
         _store_document(db, case, doc_type, upload)
     case.status = "processing"
@@ -288,20 +287,33 @@ def analyze(db: Session, case: KybCase) -> KybCase:
     corpus = _norm(" ".join(texts))
     if not corpus:
         checks.append({"type": "name_in_documents", "status": "inconclusive", "required": False,
-                       "details": {"reason": "no_text", "hint": "PDF scanné sans texte ou OCR indisponible : contrôle visuel"}})
+                       "details": {"reason": "no_text", "hint": "Scanned PDF without text or OCR unavailable: visual check needed"}})
     else:
         name_tokens = [t for t in _norm(case.company_name).split() if len(t) > 2 and t not in {"sarl", "sas", "sa", "ltd", "inc", "suarl", "gie", "llc"}]
         found_tokens = [t for t in name_tokens if t in corpus.split()]
-        name_ok = bool(name_tokens) and len(found_tokens) / len(name_tokens) >= 0.6
+        name_pct = round(100 * len(found_tokens) / len(name_tokens)) if name_tokens else 0
+        name_ok = bool(name_tokens) and name_pct >= 60
         number_ok = _compact(case.registration_number) in corpus.replace(" ", "")
+        overall_pct = round((name_pct + (100 if number_ok else 0)) / 2)
         status = "passed" if name_ok and number_ok else "warning" if name_ok or number_ok else "failed"
         checks.append({"type": "name_in_documents", "status": status, "required": False,
                        "details": {"company_name_found": name_ok, "registration_number_found": number_ok,
-                                   "tokens_found": found_tokens}})
+                                   "tokens_found": found_tokens, "name_match_pct": name_pct,
+                                   "number_match_pct": 100 if number_ok else 0, "overall_match_pct": overall_pct}})
         if status == "failed":
             flags.append({"code": "NAME_NOT_IN_DOCUMENTS", "severity": "high",
-                          "message": "Ni la raison sociale ni le numéro d'immatriculation ne figurent dans les documents."})
-        case.extracted = {"text_excerpt": corpus[:1500], "characters": len(corpus)}
+                          "message": "Neither the company name nor the registration number appear in the documents."})
+        raw = " ".join(texts)
+        detected = {
+            "registration_numbers": sorted(set(re.findall(r"\b(?:RCCM|RC)[/ .:-]?[A-Z0-9]{2,}(?:[/ .-][A-Z0-9]{1,10}){1,4}\b", raw.upper())))[:10],
+            "tax_ids": sorted(set(re.findall(r"\b[MP]\d{9,12}[A-Z]\b", raw.upper())))[:10],
+            "dates": sorted(set(re.findall(r"\b\d{1,2}[./-]\d{1,2}[./-]\d{4}\b", raw)))[:10],
+            "company_name_tokens_found": found_tokens,
+        }
+        case.extracted = {
+            "text_excerpt": corpus[:1500], "characters": len(corpus), "detected": detected,
+            "scores": {"name_match_pct": name_pct, "registration_number_match_pct": 100 if number_ok else 0, "overall_match_pct": overall_pct},
+        }
 
     checks.append({"type": "representatives", "status": "passed" if case.directors else "warning", "required": False,
                    "details": {"directors": len(case.directors or []), "ubos": len(case.ubos or [])}})
@@ -326,15 +338,15 @@ def analyze(db: Session, case: KybCase) -> KybCase:
                    "details": {"same_company_cases": same_company, "reused_files": reused}})
     if same_company:
         flags.append({"code": "COMPANY_ALREADY_SUBMITTED", "severity": "medium",
-                      "message": "Cette entreprise a déjà un autre dossier dans votre organisation."})
+                      "message": "This company already has another case in your organization."})
     if reused:
         flags.append({"code": "DOCUMENT_REUSED", "severity": "high",
-                      "message": "Un fichier identique a déjà été soumis dans un autre dossier."})
+                      "message": "An identical file was already submitted in another case."})
     if missing:
         flags.append({"code": "REGISTRATION_CERTIFICATE_MISSING", "severity": "high",
-                      "message": "L'extrait d'immatriculation est obligatoire."})
+                      "message": "The registration certificate is required."})
     if broken:
-        flags.append({"code": "UNREADABLE_DOCUMENT", "severity": "high", "message": "Au moins un document est illisible ou corrompu."})
+        flags.append({"code": "UNREADABLE_DOCUMENT", "severity": "high", "message": "At least one document is unreadable or corrupted."})
 
     weights = {"failed": 30, "warning": 10, "inconclusive": 5}
     score = min(100, sum(weights.get(c["status"], 0) for c in checks) + sum(25 for f in flags if f["severity"] == "high"))
@@ -343,7 +355,7 @@ def analyze(db: Session, case: KybCase) -> KybCase:
     if missing or broken:
         case.status, case.status_reason = "action_required", "DOCUMENTS_INVALID" if broken else "DOCUMENTS_MISSING"
     else:
-        case.status, case.status_reason = "manual_review", "AWAITING_REVIEW"
+        case.status, case.status_reason = "done", "EXTRACTION_COMPLETED"
     _event(case, "analyzed", "system", status=case.status, risk_score=score)
     db.commit()
     return case
@@ -363,7 +375,7 @@ def run_analysis(case_id: uuid.UUID) -> None:
         logger.exception("Analyse KYB en échec pour %s", case_id)
         case = db.get(KybCase, case_id)
         if case is not None:
-            case.status, case.status_reason = "manual_review", "ANALYSIS_ERROR"
+            case.status, case.status_reason = "failed", "ANALYSIS_ERROR"
             db.commit()
     finally:
         db.close()
@@ -372,42 +384,8 @@ def run_analysis(case_id: uuid.UUID) -> None:
 # ----------------------------------------------------------------------------- revue
 
 
-def decide(db: Session, principal: Principal, case: KybCase, decision: str, reason: str | None) -> KybCase:
-    if case.status not in DECIDABLE:
-        raise Conflict("Ce dossier ne peut pas être décidé dans son statut actuel", code="INVALID_STATE")
-    reason = (reason or "").strip() or None
-    if decision == "rejected" and not reason:
-        raise ValidationFailed("Un motif est requis pour un refus", code="REASON_REQUIRED")
-    case.status, case.status_reason = decision, None
-    case.decision_reason = reason
-    case.decided_at = utcnow()
-    case.decided_by_user_id = principal.actor_id if principal.kind == "user" else None
-    _event(case, decision, principal.label, reason=reason)
-    audit.record(
-        db,
-        action=f"kyb.case_{decision}",
-        resource_type="kyb_case",
-        resource_id=case.id,
-        principal=principal,
-        organization_id=case.organization_id,
-    )
-    db.commit()
-    return case
-
-
-def request_info(db: Session, principal: Principal, case: KybCase, message: str) -> KybCase:
-    if case.status not in DECIDABLE:
-        raise Conflict("Ce dossier est clos", code="INVALID_STATE")
-    case.status, case.status_reason = "action_required", "INFORMATION_REQUESTED"
-    _event(case, "information_requested", principal.label, message=message)
-    db.commit()
-    return case
-
-
 def allowed_actions(case: KybCase, role: UserRole) -> list[str]:
     actions = []
-    if case.status in DECIDABLE and (role in PLATFORM_ROLES or role in (UserRole.ADMIN, UserRole.REVIEWER)):
-        actions += ["approve", "reject", "request_info"]
     if case.status in OPEN_STATUSES and role in (UserRole.ADMIN, UserRole.REVIEWER, UserRole.INTEGRATION, *PLATFORM_ROLES):
         actions += ["add_documents", "reanalyze"]
     return actions
@@ -483,14 +461,14 @@ def stats(db: Session, organization_id: uuid.UUID | None) -> dict:
     counts = dict(db.execute(query).all())
     return {
         "total": sum(counts.values()),
-        **{k: counts.get(k, 0) for k in ("processing", "manual_review", "action_required", "approved", "rejected")},
+        **{k: counts.get(k, 0) for k in ("processing", "done", "action_required", "failed")},
     }
 
 
 def document_content(case: KybCase, document_id: uuid.UUID) -> tuple[bytes, KybDocument]:
     document = next((d for d in case.documents if d.id == document_id), None)
     if document is None:
-        raise NotFound("Document introuvable", code="DOCUMENT_NOT_FOUND")
+        raise NotFound("Document not found", code="DOCUMENT_NOT_FOUND")
     try:
         return get_storage().load(document.storage_key), document
     except StorageError as exc:

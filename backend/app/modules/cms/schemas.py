@@ -10,7 +10,7 @@ _FORBIDDEN = re.compile(r"<\s*(script|iframe|object|embed)|javascript:|on\w+\s*=
 
 def _safe(value: str | None) -> str | None:
     if value is not None and _FORBIDDEN.search(value):
-        raise ValueError("Contenu non autorisé (balises actives)")
+        raise ValueError("Content not allowed (active tags)")
     return value
 
 

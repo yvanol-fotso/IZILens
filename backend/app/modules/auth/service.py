@@ -121,7 +121,7 @@ def change_password(db: Session, principal: Principal, current_password: str, ne
     if user is None or not verify_password(current_password, user.password_hash):
         raise ValidationFailed("Mot de passe actuel incorrect", code="WRONG_PASSWORD")
     if current_password == new_password:
-        raise ValidationFailed("Le nouveau mot de passe doit être différent", code="PASSWORD_UNCHANGED")
+        raise ValidationFailed("The new password must be different", code="PASSWORD_UNCHANGED")
     user.password_hash = hash_password(new_password)
     user.token_version += 1  # invalide les autres sessions
     audit.record(db, action="auth.password_changed", resource_type="user", resource_id=user.id, principal=principal)
@@ -197,7 +197,7 @@ def create_account(
 
     email = email.strip().lower()
     if db.scalar(select(User.id).where(User.email == email)):
-        raise Conflict("Un compte existe déjà avec cette adresse. Connectez-vous.", code="EMAIL_ALREADY_USED")
+        raise Conflict("An account already exists with this address. Please sign in.", code="EMAIL_ALREADY_USED")
     organization = None
     if get_settings().is_platform_admin_email(email):
         role = UserRole.SUPER_ADMIN
@@ -225,7 +225,7 @@ def create_account(
         db.flush()
     except IntegrityError as exc:
         db.rollback()
-        raise Conflict("Un compte existe déjà avec cette adresse. Connectez-vous.", code="EMAIL_ALREADY_USED") from exc
+        raise Conflict("An account already exists with this address. Please sign in.", code="EMAIL_ALREADY_USED") from exc
     if organization is not None:
         audit.record(
             db,
@@ -259,7 +259,7 @@ def register(
     from app.core.exceptions import Forbidden
 
     if not get_settings().self_signup_enabled and not get_settings().is_platform_admin_email(email):
-        raise Forbidden("Les inscriptions sont fermées. Contactez Kafintech.", code="SIGNUP_DISABLED")
+        raise Forbidden("Sign-ups are closed. Contact Kafintech.", code="SIGNUP_DISABLED")
     user = create_account(
         db,
         full_name=full_name,

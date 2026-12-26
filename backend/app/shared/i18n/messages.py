@@ -56,6 +56,11 @@ FLAGS: dict[str, dict[str, str]] = {
 }
 
 REASONS: dict[str, dict[str, str]] = {
+    "EXTRACTION_COMPLETED": {"fr": "Extraction terminée", "en": "Extraction completed"},
+    "DOCUMENT_UNREADABLE": {
+        "fr": "Le document n'a pas pu être lu. Utilisez une image nette, bien éclairée et sans reflet.",
+        "en": "The document could not be read. Use a sharp, well-lit image without glare.",
+    },
     "IMAGE_QUALITY": {
         "fr": "L'image est de qualité insuffisante. Merci de refaire la capture dans un endroit bien éclairé.",
         "en": "The image quality is insufficient. Please retake it in a well-lit place.",
@@ -137,6 +142,8 @@ REASONS: dict[str, dict[str, str]] = {
 }
 
 STATUS_LABELS: dict[str, dict[str, str]] = {
+    "done": {"fr": "Terminé", "en": "Done"},
+    "unreadable": {"fr": "Document illisible", "en": "Could not read the document"},
     "created": {"fr": "Demande créée", "en": "Request created"},
     "in_progress": {"fr": "En cours", "en": "In progress"},
     "action_required": {"fr": "Action requise", "en": "Action required"},
@@ -174,7 +181,7 @@ SCOPE_DISCLAIMER = {
 
 
 def normalize_lang(lang: str | None) -> str:
-    return lang if lang in SUPPORTED else "fr"
+    return lang if lang in SUPPORTED else "en"
 
 
 def _render(table: dict[str, dict[str, str]], key: str | None, lang: str, **params: Any) -> str | None:

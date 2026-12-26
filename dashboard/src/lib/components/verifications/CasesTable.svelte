@@ -23,7 +23,7 @@
 		<tbody>
 			{#each cases as c (c.id)}
 				<tr>
-					<td><a class="cell-link" href="/app/verifications/{c.id}">{c.reference || c.id.slice(0, 8)}</a></td>
+					<td><a class="cell-link" href="/app/verifications/{c.id}">{c.ref || 'REF-' + c.id.slice(0, 6).toUpperCase()}</a></td>
 					<td>{t(`docTypes.${c.document_type}`) === `docTypes.${c.document_type}` ? c.document_type : t(`docTypes.${c.document_type}`)}</td>
 					<td><StatusBadge status={c.status} /></td>
 					<td class="num">{formatPercent(c.ocr_confidence, i18n.locale)}</td>

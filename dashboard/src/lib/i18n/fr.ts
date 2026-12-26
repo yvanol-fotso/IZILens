@@ -86,7 +86,7 @@ const fr = {
 		brand: {
 			title: "Un seul tableau de bord pour toutes vos vérifications d'identité",
 			points: {
-				one: 'Dossiers KYC, revue humaine et traçabilité complète',
+				one: 'Extraction KYC, contrôles KYB et traçabilité complète',
 				two: 'Modules activables : vivacité, biométrie, AML',
 				three: 'Isolation stricte des données par organisation'
 			}
@@ -148,9 +148,9 @@ const fr = {
 		nav: {
 			overview: "Vue d'ensemble",
 			billing: 'Facturation',
-			verifications: 'Vérifications',
-			newVerification: 'Nouvelle vérification',
-			kyb: 'Vérification entreprise (KYB)',
+			verifications: 'Historique',
+			newVerification: 'Tester notre solution (KYC)',
+			kyb: 'Tester notre solution (KYB)',
 			liveness: 'Liveness & visage',
 			biometrics: 'Biométrie',
 			aml: 'Filtrage AML',
@@ -195,17 +195,17 @@ const fr = {
 		empty: { title: 'Aucun dossier pour le moment', desc: 'Soumettez un premier document pour voir apparaître vos statistiques.' }
 	},
 	verifications: {
-		title: 'Vérifications',
-		subtitle: "Tous les dossiers KYC soumis par votre organisation.",
-		new: 'Nouvelle vérification',
+		title: 'Historique',
+		subtitle: "Les documents que vous avez testés avec notre solution.",
+		new: 'Tester notre solution (KYC)',
 		searchPlaceholder: 'Référence ou identifiant…',
 		allStatuses: 'Tous les statuts',
 		allRisks: 'Tous les risques',
-		columns: { reference: 'Référence', type: 'Document', status: 'Statut', risk: 'Risque', confidence: 'Confiance OCR', date: 'Soumis le' },
-		empty: { title: 'Aucun dossier trouvé', desc: 'Modifiez vos filtres ou soumettez une nouvelle vérification.' },
+		columns: { reference: 'Réf', type: 'Document', status: 'Statut', risk: 'Risque', confidence: 'Confiance OCR', date: 'Soumis le' },
+		empty: { title: 'Aucun test pour le moment', desc: 'Envoyez un document pour voir les données extraites par notre solution.' },
 		upload: {
 			title: 'Soumettre un document',
-			subtitle: "Le document est analysé automatiquement ; les cas incertains passent en revue humaine.",
+			subtitle: "Le document est analysé automatiquement et les données extraites vous sont renvoyées.",
 			docType: 'Type de document',
 			reference: 'Votre référence interne',
 			referenceHint: 'Facultatif. Sert à retrouver le dossier dans votre système.',
@@ -317,7 +317,7 @@ const fr = {
 	},
 	modules: {
 		status: { live: 'Actif', soon: 'Bientôt', disabled: 'Non activé' },
-		kyc: { title: 'Vérification de documents', desc: 'OCR, contrôles de qualité, signaux de risque et revue humaine.' },
+		kyc: { title: 'Vérification de documents', desc: 'OCR, contrôles de qualité, signaux de risque et extraction complète des données.' },
 		kyb: { title: 'Vérification entreprise (KYB)', desc: 'Registre, statuts, dirigeants et bénéficiaires effectifs.' },
 		liveness: { title: 'Liveness & détection faciale', desc: 'Présence réelle (lien / QR code ou vidéo) et comparaison avec la photo du document.' },
 		biometrics: { title: 'Biométrie (empreinte digitale)', desc: "Capture et comparaison d'empreintes digitales." },
@@ -478,8 +478,10 @@ const fr = {
 		manual_review: 'En cours de vérification',
 		verified: 'Vérifiée',
 		not_verified: 'Non vérifiée',
-		failed: 'Incident technique',
-		expired: 'Expirée'
+		failed: 'Échec',
+		expired: 'Expirée',
+		done: 'Terminé',
+		unreadable: 'Illisible'
 	},
 	risk: { low: 'Faible', medium: 'Moyen', high: 'Élevé', none: 'Non évalué' },
 	roles: {

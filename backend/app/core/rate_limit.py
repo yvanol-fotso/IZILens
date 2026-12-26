@@ -23,7 +23,7 @@ class SlidingWindowLimiter:
                 hits.popleft()
             if len(hits) >= limit:
                 retry_after = max(1, int(window_seconds - (now - hits[0])))
-                raise TooManyRequests("Trop de requêtes, réessayez plus tard", headers={"Retry-After": str(retry_after)})
+                raise TooManyRequests("Too many requests, please try again later", headers={"Retry-After": str(retry_after)})
             hits.append(now)
 
     def reset(self) -> None:

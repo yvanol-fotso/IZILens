@@ -88,7 +88,7 @@ def _dump_prices(prices: dict) -> dict:
 
 def create_plan(db: Session, principal: Principal, payload: PlanCreate) -> BillingPlan:
     if db.scalar(select(BillingPlan.id).where(BillingPlan.code == payload.code)):
-        raise Conflict("Ce code de forfait existe déjà", code="PLAN_CODE_ALREADY_USED")
+        raise Conflict("This plan code already exists", code="PLAN_CODE_ALREADY_USED")
     plan = BillingPlan(code=payload.code, name=payload.name, description=payload.description, prices=_dump_prices(payload.prices))
     db.add(plan)
     db.flush()
@@ -100,7 +100,7 @@ def create_plan(db: Session, principal: Principal, payload: PlanCreate) -> Billi
 def update_plan(db: Session, principal: Principal, plan_id: uuid.UUID, payload: PlanUpdate) -> BillingPlan:
     plan = db.get(BillingPlan, plan_id)
     if plan is None:
-        raise NotFound("Forfait introuvable", code="PLAN_NOT_FOUND")
+        raise NotFound("Plan not found", code="PLAN_NOT_FOUND")
     changes = payload.model_dump(exclude_unset=True, exclude_none=True)
     if "prices" in changes:
         plan.prices = _dump_prices(payload.prices)  # type: ignore[arg-type]
@@ -121,11 +121,11 @@ def subscribe(db: Session, principal: Principal, payload: SubscriptionCreate) ->
 
     plan = db.get(BillingPlan, payload.plan_id)
     if plan is None or not plan.is_active:
-        raise NotFound("Forfait introuvable ou inactif", code="PLAN_NOT_FOUND")
+        raise NotFound("Plan not found or inactive", code="PLAN_NOT_FOUND")
     if payload.currency not in plan.prices:
-        raise ValidationFailed("Ce forfait n'est pas tarifé dans cette devise", code="CURRENCY_NOT_IN_PLAN")
+        raise ValidationFailed("This plan has no price in this currency", code="CURRENCY_NOT_IN_PLAN")
     if db.get(Organization, payload.organization_id) is None:
-        raise NotFound("Organisation introuvable", code="ORGANIZATION_NOT_FOUND")
+        raise NotFound("Organization not found", code="ORGANIZATION_NOT_FOUND")
     today = utcnow().date()
     for previous in db.scalars(
         select(Subscription).where(Subscription.organization_id == payload.organization_id, Subscription.status == "active")
@@ -235,7 +235,7 @@ def consumption(db: Session, organization_id: uuid.UUID, start: date, end: date)
 def generate_invoice(db: Session, principal: Principal, payload: InvoiceGenerate) -> Invoice:
     subscription = active_subscription(db, payload.organization_id)
     if subscription is None:
-        raise ValidationFailed("Aucun abonnement actif pour cette organisation", code="NO_SUBSCRIPTION")
+        raise ValidationFailed("No active subscription for this organization", code="NO_SUBSCRIPTION")
     clash = db.scalar(
         select(Invoice.id).where(
             Invoice.organization_id == payload.organization_id,
@@ -245,7 +245,7 @@ def generate_invoice(db: Session, principal: Principal, payload: InvoiceGenerate
         )
     )
     if clash:
-        raise Conflict("Une facture existe déjà pour cette période", code="INVOICE_ALREADY_EXISTS")
+        raise Conflict("An invoice already exists for this period", code="INVOICE_ALREADY_EXISTS")
     lines = _price_lines(
         db, subscription, _consumption(db, payload.organization_id, payload.period_start, payload.period_end), with_fee=True
     )
@@ -282,7 +282,7 @@ def get_invoice(db: Session, invoice_id: uuid.UUID, organization_id: uuid.UUID |
     if invoice is None or (
         organization_id is not None and (invoice.organization_id != organization_id or invoice.status == "draft")
     ):
-        raise NotFound("Facture introuvable", code="INVOICE_NOT_FOUND")
+        raise NotFound("Invoice not found", code="INVOICE_NOT_FOUND")
     return invoice
 
 
@@ -305,7 +305,7 @@ def list_invoices(
 
 def issue_invoice(db: Session, principal: Principal, invoice: Invoice) -> Invoice:
     if invoice.status != "draft":
-        raise Conflict("Seule une facture brouillon peut être émise", code="INVALID_STATE")
+        raise Conflict("Only a draft invoice can be issued", code="INVALID_STATE")
     year = utcnow().year
     invoice.number = f"INV-{year}-{next_value(db, f'INV-{year}'):06d}"
     invoice.status, invoice.issued_at = "issued", utcnow()
@@ -325,7 +325,7 @@ def issue_invoice(db: Session, principal: Principal, invoice: Invoice) -> Invoic
 
 def mark_paid(db: Session, principal: Principal, invoice: Invoice) -> Invoice:
     if invoice.status != "issued":
-        raise Conflict("Seule une facture émise peut être marquée payée", code="INVALID_STATE")
+        raise Conflict("Only an issued invoice can be marked as paid", code="INVALID_STATE")
     invoice.status, invoice.paid_at = "paid", utcnow()
     audit.record(
         db,
@@ -341,10 +341,10 @@ def mark_paid(db: Session, principal: Principal, invoice: Invoice) -> Invoice:
 
 def void_invoice(db: Session, principal: Principal, invoice: Invoice) -> Invoice:
     if invoice.status not in ("draft", "issued"):
-        raise Conflict("Une facture payée s'annule par un avoir", code="INVALID_STATE")
+        raise Conflict("A paid invoice is cancelled with a credit note", code="INVALID_STATE")
     credited = db.scalar(select(func.coalesce(func.sum(CreditNote.amount), 0)).where(CreditNote.invoice_id == invoice.id)) or 0
     if credited:
-        raise Conflict("Cette facture a déjà des avoirs", code="INVALID_STATE")
+        raise Conflict("This invoice already has credit notes", code="INVALID_STATE")
     invoice.status, invoice.voided_at = "void", utcnow()
     audit.record(
         db,
@@ -364,11 +364,11 @@ def credit_notes_of(db: Session, invoice_id: uuid.UUID) -> list[CreditNote]:
 
 def issue_credit_note(db: Session, principal: Principal, invoice: Invoice, payload: CreditNoteCreate) -> CreditNote:
     if invoice.status not in ("issued", "paid"):
-        raise Conflict("Un avoir ne s'applique qu'à une facture émise ou payée", code="INVALID_STATE")
+        raise Conflict("A credit note only applies to an issued or paid invoice", code="INVALID_STATE")
     already = sum((n.amount for n in credit_notes_of(db, invoice.id)), Decimal("0"))
     amount = _money(payload.amount)
     if already + amount > invoice.total:
-        raise ValidationFailed("Le total des avoirs dépasse le montant de la facture", code="CREDIT_EXCEEDS_INVOICE")
+        raise ValidationFailed("Credit notes exceed the invoice amount", code="CREDIT_EXCEEDS_INVOICE")
     year = utcnow().year
     note = CreditNote(
         number=f"CN-{year}-{next_value(db, f'CN-{year}'):06d}",

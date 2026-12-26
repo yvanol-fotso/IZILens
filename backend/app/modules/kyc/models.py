@@ -83,7 +83,7 @@ class KycCase(UUIDPrimaryKeyMixin, TimestampMixin, Base):
     reference: Mapped[str | None] = mapped_column(String(64))
     country_code: Mapped[str] = mapped_column(String(2))
     document_type: Mapped[str] = mapped_column(String(32))
-    language: Mapped[str] = mapped_column(String(2), default="fr")
+    language: Mapped[str] = mapped_column(String(2), default="en")
 
     status: Mapped[CaseStatus] = mapped_column(_enum(CaseStatus, "case_status", 16), default=CaseStatus.CREATED)
     status_reason: Mapped[str | None] = mapped_column(String(48))

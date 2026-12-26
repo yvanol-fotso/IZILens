@@ -21,10 +21,11 @@
 		reference?: string | null;
 		status: string;
 		document_type: string;
-		country_code: string;
+		country_code?: string;
 		ocr_confidence?: number | null;
 		extracted?: Record<string, Field> | null;
 		extracted_data?: Record<string, unknown> | null;
+		other_data?: { fields?: Record<string, { value: string; score: number }>; mrz?: Record<string, any> | null; lines?: { text: string; score: number }[] } | null;
 		portrait?: { status?: string; score?: number | null; image?: string | null } | null;
 		checks?: CheckRow[];
 		flags?: { code: string; severity: string; message: string; document_types?: string[]; references?: string[] }[];
@@ -51,6 +52,8 @@
 		for (const c of kyc.checks ?? []) map.set(c.check_type, c);
 		return [...map.values()];
 	});
+	const extraRows = $derived(Object.entries(kyc.other_data?.fields ?? {}).map(([key, v]) => ({ key, ...v })));
+	const freeLines = $derived(kyc.other_data?.lines ?? []);
 	const shownChecks = $derived(latestChecks.filter((c) => c.check_type !== 'known_identity'));
 	function docLabel(type: string) {
 		const translated = i18n.t(`docTypes.${type}`);
@@ -167,6 +170,25 @@
 				<p class="muted">{tx.noData}</p>
 			{/if}
 
+			{#if extraRows.length || freeLines.length}
+				<h3>{tx.otherData}</h3>
+				<p class="muted small">{tx.otherDataHint}</p>
+				{#if extraRows.length}
+					<table>
+						<tbody>
+							{#each extraRows as r (r.key)}
+								<tr><td>{tx.extraFields[r.key] ?? r.key}</td><td class="v">{r.value}</td><td class="r"><span class="score" class:low={(r.score ?? 1) < 0.9}>{pct(r.score)}</span></td></tr>
+							{/each}
+						</tbody>
+					</table>
+				{/if}
+				{#if freeLines.length}
+					<details class="free"><summary>{tx.freeText} ({freeLines.length})</summary>
+						<ul>{#each freeLines as l, i (i)}<li>{l.text}<em>{pct(l.score)}</em></li>{/each}</ul>
+					</details>
+				{/if}
+			{/if}
+
 			{#if shownChecks.length}
 				<h3>{tx.checks}</h3>
 				<ul class="checks">
@@ -211,6 +233,8 @@
 		.r { text-align: right; }
 		tr.bad .v { color: var(--danger); }
 	}
+	.small { font-size: var(--fs-xs); margin: 0.2rem 0 0.6rem; }
+	.free { margin-top: 0.8rem; font-size: var(--fs-sm); summary { cursor: pointer; font-weight: 700; color: var(--fg-muted); } ul { list-style: none; padding: 0.5rem 0 0; margin: 0; display: grid; gap: 0.25rem; } li { display: flex; justify-content: space-between; gap: 1rem; font-family: var(--font-mono); font-size: 0.82rem; } em { color: var(--fg-subtle); font-style: normal; } }
 	.tag { margin-left: 0.35rem; color: var(--warning); font-weight: 800; }
 	.score { font-size: var(--fs-xs); font-weight: 700; color: var(--success); &.low { color: var(--warning); } }
 	h3 { font-size: var(--fs-sm); margin: 1.2rem 0 0.5rem; }

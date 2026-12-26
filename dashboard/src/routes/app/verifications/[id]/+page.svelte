@@ -4,7 +4,7 @@
 	import { getI18n } from '$lib/i18n/index.svelte';
 	import { can } from '$lib/config/permissions';
 	import { moduleEnabled } from '$lib/config/modules';
-	import { CaseSummary, DecisionPanel, DocumentViewer, ReviewStatusNote } from '$lib/components/verifications';
+	import { CaseSummary, DocumentViewer } from '$lib/components/verifications';
 	import { ExtractionPanel, LivenessPanel, kycText } from '$lib/components/kyc';
 	import { LivenessLauncher } from '$lib/components/liveness';
 	import { page } from '$app/state';
@@ -22,7 +22,6 @@
 	const canStartLiveness = $derived(livenessAllowed && can(data.user.role, 'cases:create') && (kyc.allowed_actions ?? []).includes('start_liveness'));
 	const showLiveness = $derived(livenessAllowed && (kyc.biometrics_required || kyc.liveness || canStartLiveness));
 
-	const decidable = $derived(can(data.user.role, 'cases:decide') && (kyc.allowed_actions ?? []).includes('decide'));
 	const showLauncher = $derived(canStartLiveness && kyc.liveness?.status !== 'passed');
 	const lForm = $derived((form as any)?.mode ? (form as any) : null);
 
@@ -34,7 +33,7 @@
 	});
 </script>
 
-<PageHeader title={kyc.reference || kyc.id.slice(0, 8)} subtitle={kyc.id}>
+<PageHeader title={kyc.ref || 'REF-' + kyc.id.slice(0, 6).toUpperCase()} subtitle={kyc.reference ?? ''}>
 	{#snippet actions()}<Button href="/app/verifications" variant="ghost">{#snippet icon()}<ArrowLeft size={18} />{/snippet}{t('common.back')}</Button>{/snippet}
 </PageHeader>
 
@@ -59,22 +58,13 @@
 		{#if showLauncher}<LivenessLauncher fixedCase={kyc.id} initialMode={page.url.searchParams.get('liveness') ?? 'link'} form={lForm} />{/if}
 		<DocumentViewer caseId={kyc.id} documents={kyc.documents} />
 	</div>
-	<aside>
-		{#if decidable}
-			<DecisionPanel {form} canDecide={true} pending={true} canLiveness={false} />
-		{:else}
-			<ReviewStatusNote status={kyc.status} reason={kyc.decision_reason ?? kyc.status_reason} decidedBy={kyc.decided_by_name} decidedAt={kyc.decided_at} platform={!!kyc.is_onboarding} />
-		{/if}
-	</aside>
 </div>
 
 <style lang="scss">
-	.layout { display: grid; grid-template-columns: minmax(0, 1fr) 340px; gap: 1.25rem; align-items: start; }
-	aside { position: sticky; top: 84px; }
+	.layout { display: grid; grid-template-columns: minmax(0, 1fr); gap: 1.25rem; }
 	.busy { display: flex; gap: 0.8rem; align-items: center; padding: 1rem 1.2rem; border-radius: var(--radius); background: var(--info-bg); color: var(--info);
 		div { display: grid; } small { color: var(--fg-muted); }
 		:global(.spin) { animation: spin 1s linear infinite; flex-shrink: 0; }
 	}
 	@keyframes spin { to { transform: rotate(360deg); } }
-	@media (max-width: 1000px) { .layout { grid-template-columns: 1fr; } aside { position: static; } }
 </style>

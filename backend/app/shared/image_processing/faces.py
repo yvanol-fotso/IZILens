@@ -93,7 +93,7 @@ class FaceEngine:
         if path.exists() and path.stat().st_size >= MIN_MODEL_BYTES:
             return path
         if not self._auto_download:
-            raise FaceEngineUnavailable(f"Modèle {filename} absent de {self._dir}")
+            raise FaceEngineUnavailable(f"Model {filename} missing from {self._dir}")
         self._dir.mkdir(parents=True, exist_ok=True)
         temporary = path.with_suffix(".part")
         logger.info("Téléchargement du modèle %s", filename)
@@ -101,7 +101,7 @@ class FaceEngine:
             urllib.request.urlretrieve(url, temporary)  # noqa: S310 - URL fixe du dépôt OpenCV
         except Exception as exc:  # noqa: BLE001
             temporary.unlink(missing_ok=True)
-            raise FaceEngineUnavailable(f"Téléchargement de {filename} impossible") from exc
+            raise FaceEngineUnavailable(f"Could not download {filename}") from exc
         if temporary.stat().st_size < MIN_MODEL_BYTES:
             temporary.unlink(missing_ok=True)
             raise FaceEngineUnavailable(f"Fichier {filename} invalide")
@@ -119,7 +119,7 @@ class FaceEngine:
             raise
         except cv2.error as exc:
             self._detector = self._recognizer = None
-            raise FaceEngineUnavailable("Modèles de visage illisibles") from exc
+            raise FaceEngineUnavailable("Unreadable face models") from exc
 
     def models_ready(self) -> bool:
         """Les deux modèles sont-ils présents dans FACE_MODELS_DIR (sans téléchargement) ?"""

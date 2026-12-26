@@ -24,7 +24,7 @@ class JourneyConfig(BaseModel):
             return None
         unknown = set(value) - set(defaults.CHECK_TYPES_REQUIRABLE)
         if unknown:
-            raise ValueError(f"Contrôles inconnus : {', '.join(sorted(unknown))}")
+            raise ValueError(f"Unknown checks: {', '.join(sorted(unknown))}")
         return sorted(set(value), key=defaults.CHECK_TYPES_REQUIRABLE.index)
 
     @field_validator("max_attempts")
@@ -33,7 +33,7 @@ class JourneyConfig(BaseModel):
         if value is None:
             return None
         if set(value) - set(defaults.ATTEMPT_KINDS_LIMITED) or any(not 0 <= v <= 10 for v in value.values()):
-            raise ValueError("Limites de tentatives invalides (0 à 10, types connus uniquement)")
+            raise ValueError("Invalid attempt limits (0 to 10, known types only)")
         return value
 
     @field_validator("thresholds")
@@ -42,7 +42,7 @@ class JourneyConfig(BaseModel):
         if value is None:
             return None
         if set(value) - set(defaults.THRESHOLD_KEYS) or any(not 0.0 <= v <= 1.0 for v in value.values()):
-            raise ValueError("Seuils invalides (clés connues, valeurs entre 0 et 1)")
+            raise ValueError("Invalid thresholds (known keys, values between 0 and 1)")
         return value
 
     @field_validator("decision_rules")
@@ -51,14 +51,14 @@ class JourneyConfig(BaseModel):
         if value is None:
             return None
         if set(value) - set(defaults.DECISION_RULE_KEYS) or any(v not in defaults.DECISION_RULE_VALUES for v in value.values()):
-            raise ValueError("Règles de décision invalides")
+            raise ValueError("Invalid decision rules")
         return value
 
     @field_validator("billing")
     @classmethod
     def _billing(cls, value: dict[str, bool] | None) -> dict[str, bool] | None:
         if value is not None and set(value) - set(defaults.BILLING_KEYS):
-            raise ValueError("Clés de facturation inconnues")
+            raise ValueError("Unknown billing keys")
         return value
 
 

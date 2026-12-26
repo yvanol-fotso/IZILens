@@ -7,7 +7,7 @@ export interface Partner { name: string; logo?: string; url?: string; home?: boo
 const dir = '/marketing/partners';
 
 export const PARTNERS: Partner[] = [
-	{ name: 'IZI COINS', logo: `${dir}/izi-coins.webp`, home: true }, 
+	{ name: 'IZI COINS',logo: `${dir}/izi-coins.webp`,  home: true }, 
 	{ name: 'IZI ONE', logo: `${dir}/izi-one.webp`, home: true },
 	{ name: 'IZI TRUST CAPITAL', logo: `${dir}/izi-trust-capital.webp`, home: true },
 	{ name: 'IZI FLOW', logo: `${dir}/izi-flow.webp`, home: true },

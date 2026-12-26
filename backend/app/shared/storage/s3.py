@@ -43,7 +43,7 @@ class S3EncryptedStorage:
 
     def _object_key(self, key: str) -> str:
         if ".." in key or key.startswith("/"):
-            raise StorageError("Clé de stockage invalide")
+            raise StorageError("Invalid storage key")
         return f"{self._prefix}/{key}" if self._prefix else key
 
     def save(self, *, organization_id: uuid.UUID, case_id: uuid.UUID, data: bytes) -> str:
@@ -56,7 +56,7 @@ class S3EncryptedStorage:
                 ContentType="application/octet-stream",
             )
         except Exception as exc:  # noqa: BLE001 - toute erreur fournisseur devient une erreur de stockage
-            raise StorageError("Écriture impossible sur le stockage objet") from exc
+            raise StorageError("Cannot write to object storage") from exc
         return key
 
     def load(self, key: str) -> bytes:

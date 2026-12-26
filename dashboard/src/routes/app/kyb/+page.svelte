@@ -11,7 +11,6 @@
 	const tx = $derived(kybText(i18n.locale));
 	const pages = $derived(Math.max(1, Math.ceil(data.total / data.pageSize)));
 	let search = $state(page.url.searchParams.get('search') ?? '');
-	const status = $derived(page.url.searchParams.get('status') ?? '');
 
 	function go(params: Record<string, string | number | null>) {
 		const url = new URL(page.url);
@@ -22,7 +21,7 @@
 		goto(url, { keepFocus: true, noScroll: true });
 	}
 	const date = (iso: string) => new Date(iso.endsWith('Z') || iso.includes('+') ? iso : `${iso}Z`).toLocaleDateString(i18n.locale === 'en' ? 'en-GB' : 'fr-FR', { day: '2-digit', month: 'short', year: 'numeric' });
-	const tone = (s: string) => (s === 'approved' ? 'ok' : s === 'rejected' ? 'ko' : s === 'processing' ? 'info' : 'warn');
+	const tone = (s: string) => (s === 'done' ? 'ok' : s === 'failed' ? 'ko' : s === 'processing' ? 'info' : 'warn');
 </script>
 
 <svelte:head><title>KYB · IZI LENS</title></svelte:head>
@@ -35,23 +34,11 @@
 	{#if can(data.user.role, 'cases:create')}<a class="btn primary" href="/app/kyb/new"><FilePlus2 size={16} />{tx.newCase}</a>{/if}
 </header>
 
-{#if data.stats}
-	<div class="stats">
-		{#each ['total', 'manual_review', 'action_required', 'approved', 'rejected'] as const as k (k)}
-			<button type="button" class="stat {k}" onclick={() => go({ status: k === 'total' ? null : k, page: null })}><span>{tx.stats[k]}</span><b>{data.stats[k] ?? 0}</b></button>
-		{/each}
-	</div>
-{/if}
-
 {#if data.error}<p class="err" role="alert">{data.error}</p>{/if}
 
 <section class="card">
 	<form class="filters" onsubmit={(e) => { e.preventDefault(); go({ search, page: null }); }}>
 		<label class="search"><Search size={16} /><input type="search" bind:value={search} placeholder={tx.search} /></label>
-		<select value={status} onchange={(e) => go({ status: (e.currentTarget as HTMLSelectElement).value, page: null })}>
-			<option value="">{tx.all}</option>
-			{#each Object.keys(tx.st) as s (s)}<option value={s}>{tx.st[s]}</option>{/each}
-		</select>
 	</form>
 
 	{#if data.items.length}

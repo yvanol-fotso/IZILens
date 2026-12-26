@@ -16,7 +16,7 @@ export const load: PageServerLoad = async (event) => {
 async function decide(event: any, decision: 'approved' | 'rejected') {
 	requireSuperAdmin(event);
 	const reason = String((await event.request.formData()).get('reason') ?? '').trim();
-	if (decision === 'rejected' && !reason) return fail(400, { error: 'Indiquez le motif du refus.' });
+	if (decision === 'rejected' && !reason) return fail(400, { error: 'Give the reason for the refusal.' });
 	try {
 		await createApi(event).post(EP.admin.kycDecision(event.params.id), { decision, reason: reason || null });
 		return { ok: true };
@@ -31,7 +31,7 @@ export const actions: Actions = {
 	request: async (event) => {
 		requireSuperAdmin(event);
 		const reason = String((await event.request.formData()).get('reason') ?? '').trim();
-		if (reason.length < 5) return fail(400, { error: 'Précisez le complément attendu (5 caractères min.).' });
+		if (reason.length < 5) return fail(400, { error: 'Describe the information expected (5 characters minimum).' });
 		try {
 			await createApi(event).post(EP.admin.kycRequestAction(event.params.id), { reason });
 			return { ok: true };

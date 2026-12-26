@@ -13,9 +13,9 @@ ASSIGNABLE_ROLES = TENANT_ROLES | STAFF_ASSIGNABLE
 
 def validate_password_strength(value: str) -> str:
     if len(value) < 12 or len(value) > 128:
-        raise ValueError("Le mot de passe doit contenir entre 12 et 128 caractères")
+        raise ValueError("The password must contain between 12 and 128 characters")
     if not (re.search(r"[A-Za-z]", value) and re.search(r"\d", value)):
-        raise ValueError("Le mot de passe doit contenir au moins une lettre et un chiffre")
+        raise ValueError("The password must contain at least one letter and one digit")
     return value
 
 
@@ -35,7 +35,7 @@ class UserCreate(BaseModel):
     @classmethod
     def _role_assignable(cls, value: UserRole) -> UserRole:
         if value not in ASSIGNABLE_ROLES:
-            raise ValueError("Rôle non attribuable")
+            raise ValueError("Role cannot be assigned")
         return value
 
     @field_validator("email")
@@ -56,7 +56,7 @@ class UserUpdate(BaseModel):
     @classmethod
     def _role_assignable(cls, value: UserRole | None) -> UserRole | None:
         if value is not None and value not in ASSIGNABLE_ROLES:
-            raise ValueError("Rôle non attribuable")
+            raise ValueError("Role cannot be assigned")
         return value
 
 

@@ -31,6 +31,9 @@ class ContactFields(BaseModel):
     subject: str | None = Field(default=None, max_length=200)
     sector: str | None = Field(default=None, max_length=60)
     volume: str | None = Field(default=None, max_length=40)
+    sector_other: str | None = Field(default=None, max_length=40)
+    headquarters: str | None = Field(default=None, max_length=120)
+    markets: str | None = Field(default=None, pattern=r"^(none|one|few|many)?$")
     services: list[str] = []
     message: str = Field(min_length=1, max_length=4000)
     consent_privacy: bool
@@ -46,7 +49,10 @@ class ContactFields(BaseModel):
     def _services(cls, value: list[str]) -> list[str]:
         return sorted({s for s in value if s in SERVICES})
 
-    @field_validator("full_name", "company", "country", "role", "subject", "sector", "message", "phone", "volume", mode="before")
+    @field_validator(
+        "full_name", "company", "country", "role", "subject", "sector", "message", "phone", "volume",
+        "sector_other", "headquarters", mode="before",
+    )
     @classmethod
     def _strip(cls, value: Any) -> Any:
         return value.strip() if isinstance(value, str) else value
@@ -69,7 +75,7 @@ class ContactRequestIn(BaseModel):
         if self.locale not in ("fr", "en"):
             self.locale = "fr"
         if not self.fields.consent_privacy:
-            raise ValueError("Le consentement à la politique de confidentialité est requis")
+            raise ValueError("Consent to the privacy policy is required")
         return self
 
 

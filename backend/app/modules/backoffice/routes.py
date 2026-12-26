@@ -21,6 +21,7 @@ from app.modules.kyc.journey_schemas import (
     JourneyUpdate,
 )
 from app.modules.kyc.routes import notify
+from app.modules.backoffice.platform import requester_of
 from app.modules.kyc.schemas import (
     ActionRequest,
     AssignRequest,
@@ -88,7 +89,10 @@ def review_queue(
 def get_case(
     case_id: uuid.UUID, lang: str | None = LANG, principal: Principal = Depends(platform), db: Session = Depends(get_db)
 ):
-    return visibility.detail(service.scoped_case(db, principal, case_id), principal.role, lang)
+    case = service.scoped_case(db, principal, case_id)
+    detail = visibility.detail(case, principal.role, lang)
+    detail.requester = requester_of(db, case)
+    return detail
 
 
 @router.get("/kyc/cases/{case_id}/timeline", response_model=list[EventRead], summary="Historique du dossier")

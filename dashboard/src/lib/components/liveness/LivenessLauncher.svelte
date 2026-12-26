@@ -6,6 +6,7 @@
 	export interface EligibleCase {
 		id: string;
 		reference: string | null;
+		ref?: string;
 		status: string;
 		created_at: string;
 		document_type: string;
@@ -131,9 +132,14 @@
 	let mode = $state<'link' | 'video'>(form?.mode === 'video' || (!form?.mode && initialMode === 'video') ? 'video' : 'link');
 	let busy = $state(false);
 	let copied = $state(false);
-	const label = (c: EligibleCase) => `${c.reference ?? c.id.slice(0, 8)} · ${new Date(c.created_at).toLocaleDateString(i18n.locale === 'en' ? 'en-GB' : 'fr-FR')}`;
+	const label = (c: EligibleCase) => `${c.ref ?? c.reference ?? '—'} · ${new Date(c.created_at).toLocaleDateString(i18n.locale === 'en' ? 'en-GB' : 'fr-FR')}`;
 	const tone = (s?: string | null) => (s === 'passed' ? 'ok' : s === 'failed' ? 'ko' : s ? 'warn' : '');
 
+	/** Ajoute le retour automatique vers le dossier quand la personne ouvre le lien sur cet appareil. */
+	function withReturn(url: string): string {
+		const id = form?.caseId ?? caseId;
+		return id ? `${url}${url.includes('?') ? '&' : '?'}return=${encodeURIComponent('/app/verifications/' + id)}` : url;
+	}
 	async function copyLink(url: string) {
 		try {
 			await navigator.clipboard.writeText(url);
@@ -209,11 +215,11 @@
 			{#if form.link.qr_svg}<div class="qr">{@html form.link.qr_svg}</div>{/if}
 			<div class="lk">
 				<b>{tx.ready}</b>
-				<code>{form.link.url}</code>
+				<code>{withReturn(form.link.url)}</code>
 				{#if /\/\/(localhost|127\.0\.0\.1)[:/]/.test(form.link.url)}<p class="hint">{tx.localhost}</p>{/if}
 				<div class="row">
-					<a class="btn primary" href={form.link.url} target="_blank" rel="noopener"><ExternalLink size={16} />{tx.open}</a>
-					<button type="button" class="btn" onclick={() => copyLink(form!.link!.url)}>{#if copied}<Check size={16} />{tx.copied}{:else}<Copy size={16} />{tx.copy}{/if}</button>
+					<a class="btn primary" href={withReturn(form.link.url)} target="_blank" rel="noopener"><ExternalLink size={16} />{tx.open}</a>
+					<button type="button" class="btn" onclick={() => copyLink(withReturn(form!.link!.url))}>{#if copied}<Check size={16} />{tx.copied}{:else}<Copy size={16} />{tx.copy}{/if}</button>
 					{#if form.caseId}<a class="btn" href="/app/verifications/{form.caseId}">{tx.openCase}</a>{/if}
 				</div>
 			</div>

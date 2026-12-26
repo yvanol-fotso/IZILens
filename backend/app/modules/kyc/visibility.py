@@ -20,6 +20,13 @@ REVIEW_ROLES = frozenset({UserRole.ADMIN, UserRole.REVIEWER}) | PLATFORM_ROLES
 LIMITED_KINDS = ("recapture", "data_correction", "technical_retry")
 
 
+def public_ref(case_id) -> str:
+    """Référence d'affichage stable, sans lien avec l'identifiant de base de données."""
+    import hashlib
+
+    return "REF-" + hashlib.sha256(f"izilens-ref:{case_id}".encode()).hexdigest()[:6].upper()
+
+
 def mask(value: str | None) -> str | None:
     """Masque une donnée personnelle pour les rôles en lecture seule."""
     if not value:
@@ -55,6 +62,7 @@ def summarize(case: KycCase, lang: str | None = None) -> CaseSummary:
     lang = i18n.normalize_lang(lang or case.language)
     return CaseSummary(
         id=case.id,
+        ref=public_ref(case.id),
         is_onboarding=bool(case.is_onboarding),
         reference=case.reference,
         country_code=case.country_code,
@@ -84,10 +92,11 @@ def allowed_actions(case: KycCase, role: UserRole) -> list[str]:
     if role in REVIEW_ROLES | {UserRole.INTEGRATION} and processed and case.status in (
         CaseStatus.IN_PROGRESS,
         CaseStatus.MANUAL_REVIEW,
+        CaseStatus.DONE,
     ):
         actions.append("start_liveness")
     if role in REVIEW_ROLES:
-        if case.status == CaseStatus.MANUAL_REVIEW:
+        if case.status == CaseStatus.MANUAL_REVIEW and case.is_onboarding:
             actions += ["assign", "decide", "request_action"]
         if case.status == CaseStatus.FAILED:
             actions.append("reprocess")
@@ -148,6 +157,7 @@ def detail(case: KycCase, role: UserRole, lang: str | None = None) -> CaseDetail
         extracted_data={k: (v.normalized or v.value) for k, v in extracted.items() if (v.normalized or v.value)}
         if extracted
         else None,
+        other_data=_other_data(case, full),
         failure_reason=case.status_reason if case.status.value == "failed" else None,
         checks=[
             CheckRead(
@@ -171,6 +181,17 @@ def detail(case: KycCase, role: UserRole, lang: str | None = None) -> CaseDetail
         biometrics_required=any(t in case.journey.required_checks for t in ("liveness", "face_match")),
         liveness=_liveness(case, role),
     )
+
+
+def _other_data(case: KycCase, full: bool) -> dict | None:
+    data = (case.extracted_data or {}).get("other_data")
+    if not data or full:
+        return data
+    return {
+        "fields": {k: {**v, "value": mask(v.get("value"))} for k, v in (data.get("fields") or {}).items()},
+        "mrz": None,
+        "lines": [{**ln, "text": mask(ln.get("text"))} for ln in data.get("lines") or []],
+    }
 
 
 def _portrait(case: KycCase, role: UserRole) -> dict | None:
@@ -215,6 +236,7 @@ def result_json(detail: CaseDetail) -> dict:
     portrait = data.get("portrait") or None
     return {
         "case_id": data["id"],
+        "ref": data.get("ref"),
         "reference": data.get("reference"),
         "status": data.get("status"),
         "status_reason": data.get("status_reason"),
@@ -234,6 +256,7 @@ def result_json(detail: CaseDetail) -> dict:
             }
             for name, f in fields.items()
         },
+        "other_data": data.get("other_data"),
         "portrait": {"status": portrait.get("status"), "score": portrait.get("score")} if portrait else None,
         "checks": {name: {"status": c.get("status"), "required": c.get("is_required")} for name, c in latest.items()},
         "flags": [{"code": f.get("code"), "severity": f.get("severity"), "message": f.get("message")} for f in data.get("flags") or []],

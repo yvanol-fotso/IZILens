@@ -52,7 +52,7 @@ def refresh(payload: RefreshRequest, db: Session = Depends(get_db)):
 def me(principal: Principal = Depends(get_principal), db: Session = Depends(get_db)):
     user = db.get(User, principal.actor_id) if principal.kind == "user" else None
     if user is None:
-        raise NotFound("Aucun profil utilisateur pour cette identité", code="USER_NOT_FOUND")
+        raise NotFound("No user profile for this identity", code="USER_NOT_FOUND")
     return user
 
 

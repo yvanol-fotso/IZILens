@@ -19,7 +19,7 @@ staff = require_access(UserRole.SUPER_ADMIN, UserRole.SALES_AGENT, UserRole.PLAT
 
 def user_only(principal: Principal = Depends(get_principal)) -> Principal:
     if principal.kind != "user":
-        raise Forbidden("Réservé aux utilisateurs du portail", code="INSUFFICIENT_ROLE")
+        raise Forbidden("Restricted to portal users", code="INSUFFICIENT_ROLE")
     return principal
 
 
