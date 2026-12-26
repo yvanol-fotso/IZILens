@@ -52,7 +52,7 @@ def test_every_template_renders_in_both_languages():
             merged = {**{field: "x" for field in _fields(subject) | _fields(body)}, **params}
             rendered_subject, rendered_body = render(name, locale, merged)
             assert rendered_subject and rendered_body
-    assert render("request_confirmation", "de", params)[0] == render("request_confirmation", "fr", params)[0]
+    assert render("request_confirmation", "de", params)[0] == render("request_confirmation", "en", params)[0]
 
 
 def test_console_backend_marks_messages_sent_without_network(monkeypatch):
