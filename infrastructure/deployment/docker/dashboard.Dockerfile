@@ -1,4 +1,3 @@
-# Dashboard + site public IZI LENS (SvelteKit, adapter-node). Contexte : racine du dépôt.
 FROM node:22-alpine AS build
 WORKDIR /app
 COPY dashboard/package*.json ./

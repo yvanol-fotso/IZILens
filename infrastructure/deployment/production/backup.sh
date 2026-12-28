@@ -1,6 +1,5 @@
 #!/usr/bin/env bash
-# Sauvegarde quotidienne (Docker) : dump PostgreSQL + fichiers chiffrés. Conserve 14 jours.
-# Lancé chaque nuit par cron (crontab -e de l'utilisateur izilenz), voir DEPLOY.md.
+# Sauvegarde quotidienne (Docker) : dump PostgreSQL + fichiers chiffrés. Conserve 14 jours . avec un cron job du user izilens
 set -euo pipefail
 
 SOCK="/run/user/$(id -u)/docker.sock"
@@ -18,5 +17,3 @@ dc exec -T postgres sh -c 'pg_dump -U "$POSTGRES_USER" -d "$POSTGRES_DB" --forma
 dc exec -T backend tar --create --gzip -C /var/lib/izilens storage > "$BACKUP_DIR/storage-$STAMP.tar.gz"
 find "$BACKUP_DIR" -type f \( -name 'db-*.dump' -o -name 'storage-*.tar.gz' \) -mtime +14 -delete
 echo "Sauvegarde terminée : $STAMP"
-# Les clés DATA_ENCRYPTION_KEYS ne figurent PAS dans la sauvegarde : conservez-les séparément (coffre de secrets).
-# Restauration : docker compose exec -T postgres pg_restore -U izilens -d izilens --clean < db-XXXX.dump

@@ -15,7 +15,6 @@
 	<button type="button" class="menu" onclick={() => ($sidebarOpen = true)} aria-label={t('app.openMenu')}><Menu size={22} /></button>
 	<div class="org">
 		<strong>{user.organization?.name ?? 'Kafintech'}</strong>
-		<span>{t(`roles.${user.role}`)}</span>
 	</div>
 	<div class="spacer"></div>
 	<LanguageSwitcher />

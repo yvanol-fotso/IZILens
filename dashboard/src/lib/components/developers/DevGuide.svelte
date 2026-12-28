@@ -24,16 +24,16 @@
 	const code = $derived<Record<Sc, Record<'curl' | 'python' | 'js', string>>>({
 		kyc: {
 			curl: `# 1. Create the case (202: analysis starts)\ncurl -X POST ${apiBase}/kyc/cases ${H} \\\n  ${doc}\n\n# 2. Read the result (or receive the case.status_changed webhook)\ncurl ${apiBase}/kyc/cases/<case_id> ${H}\ncurl ${apiBase}/kyc/cases/<case_id>/result ${H}`,
-			python: `from izilens import IziLens\niz = IziLens("${KEY}", "${apiBase}")\n\ncase = iz.kyc("CM", "cni_cm", "front.jpg", "back.jpg", reference="ORDER-1042")\nprint(iz.wait(case["id"])["status"])   # verified | manual_review | not_verified ...\nprint(iz.result(case["id"]))`,
+			python: `from izilens import IziLens\niz = IziLens("${KEY}", "${apiBase}")\n\ncase = iz.kyc("CM", "cni_cm", "front.jpg", "back.jpg", reference="ORDER-1042")\nprint(iz.wait(case["id"])["status"])   # done | unreadable | manual_review ...\nprint(iz.result(case["id"]))`,
 			js: `import { IziLens } from './izilens.mjs';\nconst iz = new IziLens('${KEY}', '${apiBase}');\n\nconst c = await iz.kyc({ country: 'CM', documentType: 'cni_cm', front: 'front.jpg', back: 'back.jpg', reference: 'ORDER-1042' });\nconsole.log((await iz.wait(c.id)).status);\nconsole.log(await iz.result(c.id));`
 		},
 		video: {
-			curl: `# 1. Create a case with the "document + liveness" journey\ncurl -X POST ${apiBase}/kyc/cases ${H} \\\n  ${doc} \\\n  -F journey_code=kyc_liveness\n\n# 2. Wait for status = in_progress (document read), then upload the video(s)\ncurl -X POST ${apiBase}/kyc/cases/<case_id>/liveness/video ${H} \\\n  -F video=@video.mp4 -F video_2=@video2.mp4   # video_2 is optional\n# -> { status, liveness_status, face_match_status, similarity }`,
+			curl: `# 1. Create a case with the "document + liveness" journey\ncurl -X POST ${apiBase}/kyc/cases ${H} \\\n  ${doc} \\\n  -F journey_code=kyc_liveness\n\n# 2. Wait for status = in_progress or done (document read), then upload the video(s)\ncurl -X POST ${apiBase}/kyc/cases/<case_id>/liveness/video ${H} \\\n  -F video=@video.mp4 -F video_2=@video2.mp4   # video_2 is optional\n# -> { status, liveness_status, face_match_status, similarity }`,
 			python: `out = iz.kyc_liveness_video("CM", "cni_cm", "front.jpg", "back.jpg", "video.mp4")\nprint(out["liveness"])   # liveness_status, face_match_status, similarity`,
 			js: `const out = await iz.kycLivenessVideo({ country: 'CM', documentType: 'cni_cm', front: 'front.jpg', back: 'back.jpg', video: 'video.mp4' });\nconsole.log(out.liveness);`
 		},
 		link: {
-			curl: `# 1. Create a case with the "document + liveness" journey\ncurl -X POST ${apiBase}/kyc/cases ${H} \\\n  ${doc} \\\n  -F journey_code=kyc_liveness\n\n# 2. Wait for status = in_progress, then generate the link (single use)\ncurl -X POST ${apiBase}/kyc/cases/<case_id>/liveness ${H} \\\n  -H "Content-Type: application/json" \\\n  -d '{"email":"customer@example.com","language":"en"}'\n# -> { url, qr_svg, expires_at }: send the url or show the qr_svg to your customer\n\n# 3. Follow the result\ncurl ${apiBase}/kyc/cases/<case_id>/liveness ${H}`,
+			curl: `# 1. Create a case with the "document + liveness" journey\ncurl -X POST ${apiBase}/kyc/cases ${H} \\\n  ${doc} \\\n  -F journey_code=kyc_liveness\n\n# 2. Wait for status = in_progress or done, then generate the link (single use)\ncurl -X POST ${apiBase}/kyc/cases/<case_id>/liveness ${H} \\\n  -H "Content-Type: application/json" \\\n  -d '{"email":"customer@example.com","language":"en"}'\n# -> { url, qr_svg, expires_at }: send the url or show the qr_svg to your customer\n\n# 3. Follow the result\ncurl ${apiBase}/kyc/cases/<case_id>/liveness ${H}`,
 			python: `out = iz.kyc_liveness_link("CM", "cni_cm", "front.jpg", "back.jpg", email="customer@example.com")\nprint(out["link"]["url"])          # send to your customer (out["link"]["qr_svg"] is the QR code)\n# later: iz.liveness_status(out["case"]["id"])`,
 			js: `const out = await iz.kycLivenessLink({ country: 'CM', documentType: 'cni_cm', front: 'front.jpg', back: 'back.jpg', email: 'customer@example.com' });\nconsole.log(out.link.url);`
 		},
@@ -57,7 +57,7 @@
 		['409', 'INVALID_STATE', L('Dossier pas encore prêt (document en cours de lecture) ou déjà décidé', 'Case not ready yet (document still being read) or already decided')],
 		['422', 'DOCUMENT_NOT_SUPPORTED', L('Pays / document non pris en charge : voir la liste ci-dessous', 'Country / document not supported: see the list below')]
 	];
-	const statuses = ['processing', 'in_progress', 'manual_review', 'verified', 'not_verified', 'action_required', 'failed', 'expired'];
+	const statuses = ['processing', 'in_progress', 'done', 'unreadable', 'manual_review', 'verified', 'not_verified', 'action_required', 'failed', 'expired'];
 </script>
 
 <div class="stack">
@@ -90,9 +90,9 @@
 			<a class="try" href={testHref}>{#if sc === 'kyb'}<Building size={15} />{:else}<FilePlus2 size={15} />{/if}{L('Tester dans l’interface', 'Try it in the UI')}</a>
 		</div>
 		<CodeBlock code={code[sc][lang]} />
-		{#if sc === 'video' || sc === 'link'}<p class="muted note">{L('Le liveness n’est possible qu’une fois le document lu (statut in_progress) : interrogez le dossier ou attendez le webhook avant l’étape 2. Les clients Python/JS le font pour vous.', 'Liveness is only possible once the document is read (in_progress): poll the case or wait for the webhook before step 2. The Python/JS clients do it for you.')}</p>{/if}
+		{#if sc === 'video' || sc === 'link'}<p class="muted note">{L('Le liveness n’est possible qu’une fois le document lu (statut in_progress ou done) : interrogez le dossier ou attendez le webhook avant l’étape 2. Les clients Python/JS le font pour vous.', 'Liveness is only possible once the document is read (in_progress or done): poll the case or wait for the webhook before step 2. The Python/JS clients do it for you.')}</p>{/if}
 		<p class="muted note">{L('Statuts d’un dossier :', 'Case statuses:')} {#each statuses as s (s)}<code>{s}</code>{' '}{/each}</p>
-		<p class="muted note">{L('La décision (valider / refuser) se prend dans votre tableau de bord, en comparant photos et vidéos. Les webhooks vous préviennent à chaque changement.', 'Decisions (approve / reject) are taken in your dashboard by comparing photos and videos. Webhooks notify you of each change.')}</p>
+		<p class="muted note">{L('Le résultat se lit via l’API, le tableau de bord ou les webhooks. Les images déposées ne sont pas consultables après envoi.', 'Read results through the API, the dashboard or webhooks. Uploaded images cannot be viewed again after submission.')}</p>
 	</Card>
 
 	<Card title={L('Pays et documents pris en charge', 'Supported countries and documents')} description={L('Utilisez la valeur « document_type » et le code pays dans vos appels. La liste en direct : GET /kyc/coverage.', 'Use the “document_type” value and country code in your calls. Live list: GET /kyc/coverage.')}>
@@ -101,7 +101,7 @@
 				<div class="c"><b>{cc}</b><ul>{#each rows as r (r.document_type)}<li><code>{r.document_type}</code> <small>{r.label_en}</small></li>{/each}</ul></div>
 			{/each}
 		</div>
-		<p class="muted note">{L('Lecture automatique (OCR) dédiée : CNI du Cameroun. Pour les autres documents, l’image est enregistrée et le dossier passe en revue manuelle : vous comparez le visage, la pièce et la vidéo avant de valider.', 'Dedicated automatic reading (OCR): Cameroon ID card. For other documents the image is stored and the case goes to manual review: you compare the face, document and video before approving.')}</p>
+		<p class="muted note">{L('Lecture automatique (OCR) dédiée : CNI du Cameroun. Pour les autres documents, l’image est enregistrée et le dossier passe en revue manuelle : le dossier reste à examiner.', 'Dedicated automatic reading (OCR): Cameroon ID card. For other documents the image is stored and the case goes to manual review: the case stays under review.')}</p>
 	</Card>
 
 	<Card title={L('Erreurs courantes', 'Common errors')}>

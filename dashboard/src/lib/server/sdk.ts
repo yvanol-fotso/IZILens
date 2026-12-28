@@ -48,7 +48,7 @@ class IziLens:
     def result(self, case_id):
         return self._call("GET", f"/kyc/cases/{case_id}/result")
 
-    def wait(self, case_id, until=("verified", "not_verified", "manual_review", "action_required", "failed", "in_progress"), timeout=180):
+    def wait(self, case_id, until=("done", "unreadable", "verified", "not_verified", "manual_review", "action_required", "failed", "expired", "in_progress"), timeout=180):
         end = time.time() + timeout
         while time.time() < end:
             c = self.case(case_id)
@@ -73,7 +73,7 @@ class IziLens:
     # --- 2. KYC + liveness from uploaded video(s)
     def kyc_liveness_video(self, country_code, document_type, front, back, video, video2=None, **kw):
         created = self.kyc(country_code, document_type, front, back, journey_code="kyc_liveness", **kw)
-        self.wait(created["id"], until=("in_progress", "manual_review", "failed"))
+        self.wait(created["id"], until=("done", "in_progress", "manual_review", "unreadable", "action_required", "failed"))
         files = {"video": self._f(video)}
         if video2:
             files["video_2"] = self._f(video2)
@@ -82,7 +82,7 @@ class IziLens:
     # --- 3. KYC + liveness by link / QR code
     def kyc_liveness_link(self, country_code, document_type, front, back, email=None, language="fr", **kw):
         created = self.kyc(country_code, document_type, front, back, journey_code="kyc_liveness", **kw)
-        self.wait(created["id"], until=("in_progress", "manual_review", "failed"))
+        self.wait(created["id"], until=("done", "in_progress", "manual_review", "unreadable", "action_required", "failed"))
         body = {"language": language}
         if email:
             body["email"] = email
@@ -127,7 +127,7 @@ export class IziLens {
 	coverage() { return this.#call('GET', '/kyc/coverage'); }
 	case(id) { return this.#call('GET', \`/kyc/cases/\${id}\`); }
 	result(id) { return this.#call('GET', \`/kyc/cases/\${id}/result\`); }
-	async wait(id, until = ['in_progress', 'manual_review', 'verified', 'not_verified', 'action_required', 'failed'], timeoutMs = 24817) {
+	async wait(id, until = ['done', 'unreadable', 'in_progress', 'manual_review', 'verified', 'not_verified', 'action_required', 'failed', 'expired'], timeoutMs = 180000) {
 		const end = Date.now() + timeoutMs;
 		while (Date.now() < end) { const c = await this.case(id); if (until.includes(c.status)) return c; await new Promise((r) => setTimeout(r, 2000)); }
 		throw new Error('Case still being analysed');
@@ -145,13 +145,13 @@ export class IziLens {
 	}
 	async kycLivenessVideo({ video, video2, ...doc }) {
 		const created = await this.kyc({ ...doc, journeyCode: 'kyc_liveness' });
-		await this.wait(created.id, ['in_progress', 'manual_review', 'failed']);
+		await this.wait(created.id, ['done', 'in_progress', 'manual_review', 'unreadable', 'action_required', 'failed']);
 		const f = new FormData(); await IziLens.#file(f, 'video', video); if (video2) await IziLens.#file(f, 'video_2', video2);
 		return { case: created, liveness: await this.#call('POST', \`/kyc/cases/\${created.id}/liveness/video\`, { form: f }) };
 	}
 	async kycLivenessLink({ email, language = 'fr', ...doc }) {
 		const created = await this.kyc({ ...doc, journeyCode: 'kyc_liveness' });
-		await this.wait(created.id, ['in_progress', 'manual_review', 'failed']);
+		await this.wait(created.id, ['done', 'in_progress', 'manual_review', 'unreadable', 'action_required', 'failed']);
 		const link = await this.#call('POST', \`/kyc/cases/\${created.id}/liveness\`, { json: { language, ...(email ? { email } : {}) } });
 		return { case: created, link };
 	}

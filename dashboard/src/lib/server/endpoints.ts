@@ -80,24 +80,6 @@ export const EP = {
 } as const;
 
 export const EPX: any = {
-	admin: {
-		dashboard: '/admin/dashboard',
-		infra: '/admin/infrastructure',
-		kycCases: '/admin/kyc/cases',
-		kycOne: (id: string) => `/admin/kyc/cases/${id}`,
-		kycDecision: (id: string) => `/admin/kyc/cases/${id}/decision`,
-		pricing: '/admin/billing/pricing',
-		pricingHistory: '/admin/billing/pricing/history',
-		roles: '/admin/roles',
-		security: '/admin/security',
-		securitySessions: '/admin/security/sessions',
-		securityEvents: '/admin/security/events',
-		staff: '/admin/staff',
-		audit: '/admin/audit-logs',
-		settings: '/admin/settings',
-		platform: '/admin/platform/settings',
-		providers: '/admin/providers'
-	},
 	auth: {
 		passkeysOptions: '/auth/passkeys/options',
 		passkeysVerify: '/auth/passkeys/verify',

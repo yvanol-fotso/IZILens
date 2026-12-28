@@ -1,11 +1,3 @@
-export { default as AdminStats } from './AdminStats.svelte';
-export { default as ConfigForm } from './ConfigForm.svelte';
-export { default as ConfigRoute } from './ConfigRoute.svelte';
-export { default as DashboardFilters } from './DashboardFilters.svelte';
-export { default as KpiSection } from './KpiSection.svelte';
-export { default as MembersAdminTable } from './MembersAdminTable.svelte';
-export { default as ProviderStatus } from './ProviderStatus.svelte';
-export { default as ReviewPanel } from './ReviewPanel.svelte';
 export { default as TenantForm } from './TenantForm.svelte';
-export { default as TenantsTable } from './TenantsTable.svelte';export { default as AdminFilter } from './AdminFilter.svelte';
+export { default as TenantsTable } from './TenantsTable.svelte';
 export { default as KycDecisionPanel } from './KycDecisionPanel.svelte';

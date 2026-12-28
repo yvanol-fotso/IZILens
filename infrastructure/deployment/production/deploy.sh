@@ -1,9 +1,7 @@
 #!/usr/bin/env bash
-# Déploiement production (Docker) : build, migrations, redémarrage, health check, rollback automatique.
-# Appelé par GitHub Actions (deploy.yml) après un `git reset --hard <sha>`. Utilisable à la main : bash deploy.sh
 set -Eeuo pipefail
 
-# Docker « rootless » : le démon de l'utilisateur écoute sur ce socket (utile aussi en SSH non interactif)
+# Docker rootless  : le démon de l'utilisateur écoute sur ce socket 
 SOCK="/run/user/$(id -u)/docker.sock"
 [ -S "$SOCK" ] && export DOCKER_HOST="${DOCKER_HOST:-unix://$SOCK}"
 

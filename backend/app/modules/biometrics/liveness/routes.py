@@ -45,7 +45,7 @@ def start(
     db: Session = Depends(get_db),
 ):
     payload = payload or LivenessStart()
-    case = kyc.scoped_case(db, principal, case_id)
+    case = kyc.scoped_case(db, principal, case_id, allow_onboarding=True)
     base_url = service.resolve_base_url(payload.base_url)
     session, token = service.start_session(
         db, principal, case, email=payload.email, language=payload.language, base_url=base_url
@@ -78,7 +78,7 @@ def start_video(
     principal: Principal = Depends(start_access),
     db: Session = Depends(get_db),
 ):
-    case = kyc.scoped_case(db, principal, case_id)
+    case = kyc.scoped_case(db, principal, case_id, allow_onboarding=True)
     session = service.analyze_videos(db, principal, case, [video, video_2])
     tasks.enqueue(background_tasks, "webhooks.dispatch")
     return service.summarize(session, with_images=principal.role in DOCUMENT_ROLES)

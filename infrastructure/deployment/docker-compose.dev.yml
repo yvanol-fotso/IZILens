@@ -1,4 +1,4 @@
-# Développement local : PostgreSQL seul dans Docker (le reste tourne en natif). Production : voir docker/.
+# dev local : PostgreSQL seul dans Docker le reste tourne en natif. Prod voir docker/
 services:
   postgres:
     image: postgres:16-alpine

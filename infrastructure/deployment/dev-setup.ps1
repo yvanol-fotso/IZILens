@@ -1,5 +1,3 @@
-# Lance PostgreSQL (Docker) puis crée/prépare l'admin. À exécuter depuis n'importe où.
-# Prérequis : Docker Desktop démarré, backend\.venv activé, backend\.env avec
 # DATABASE_URL=postgresql+psycopg://izilens:izilens_dev@localhost:5432/izilens
 param([string]$Email = "admin@kafintech.com")
 $ErrorActionPreference = "Stop"

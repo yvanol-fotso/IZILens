@@ -3,8 +3,11 @@
 	import { getI18n } from '$lib/i18n/index.svelte';
 	import { formatDate } from '$lib/utils/format';
 	import { enhance } from '$app/forms';
-	import { PricingTables } from '$lib/components/billing';
-	import { Badge, Card, EmptyState, PageHeader } from '$lib/components/shared';
+	import { PlanCards, PriceControls, UsageRates } from '$lib/components/billing';
+	import type { Currency, Cycle, Plan } from '$lib/config/pricing';
+	import mkFr from '$lib/i18n/mk.fr';
+	import mkEn from '$lib/i18n/mk.en';
+	import { Badge, Button, Card, EmptyState, PageHeader } from '$lib/components/shared';
 
 	let { data, form } = $props();
 	const i18n = getI18n();
@@ -19,11 +22,14 @@
 	const sub = $derived(data.subscription);
 	const cons = $derived(data.consumption);
 	const approved = $derived(data.credits && (data.credits.live_status === 'identity_approved' || data.credits.live_status === 'live'));
-	let chosen = $state({ plan: '', currency: 'XOF', cycle: 'monthly' });
+	const rates = $derived((en ? mkEn : mkFr).rates);
+	let currency = $state<Currency>('CAD');
+	let cycle = $state<Cycle>('monthly');
+	let chosen = $state('');
 	let formEl = $state<HTMLFormElement>();
 	let busy = $state(false);
-	const choose = (plan: string, currency: string, cycle: string) => {
-		chosen = { plan, currency, cycle };
+	const choose = (plan: Plan) => {
+		chosen = plan;
 		queueMicrotask(() => formEl?.requestSubmit());
 	};
 </script>
@@ -37,9 +43,19 @@
 		{#if !approved}
 			<p class="gate">{L('Pour souscrire, validez d’abord l’identité de votre organisation (pièce + liveness) dans', 'To subscribe, first verify your organization’s identity (ID + liveness) in')} <a href="/app/api-keys">{L('Clés API', 'API keys')}</a>.</p>
 		{/if}
-		<PricingTables data={data.pricing} currentPlan={data.credits?.plan_code ?? null} onChoose={choose} busy={busy || !approved} chooseLabel={L('Choisir ce forfait', 'Choose plan')} />
+		<PriceControls bind:currency bind:cycle />
+		<PlanCards data={data.pricing} {currency} {cycle}>
+			{#snippet action(plan)}
+				{@const active = data.credits?.plan_code === plan}
+				<Button variant={plan === 'business' ? 'brand' : 'outline'} block disabled={busy || !approved || active} onclick={() => choose(plan)}>
+					{active ? L('Forfait actuel', 'Current plan') : L('Choisir ce forfait', 'Choose plan')}
+				</Button>
+			{/snippet}
+		</PlanCards>
+		<h3 class="usage-title">{rates.usageTitle}</h3>
+		<UsageRates data={data.pricing} {currency} />
 		<form bind:this={formEl} method="POST" action="?/subscribe" use:enhance={() => { busy = true; return async ({ update }) => { await update({ reset: false }); busy = false; }; }}>
-			<input type="hidden" name="plan_code" value={chosen.plan} /><input type="hidden" name="currency" value={chosen.currency} /><input type="hidden" name="cycle" value={chosen.cycle} />
+			<input type="hidden" name="plan_code" value={chosen} /><input type="hidden" name="currency" value={currency} /><input type="hidden" name="cycle" value={cycle} />
 		</form>
 		<p class="note">{L('Aucun paiement en ligne n’est branché pour le moment : la souscription est enregistrée et facturée par Kafintech.', 'No online payment is connected yet: the subscription is recorded and invoiced by Kafintech.')}</p>
 	</Card>
@@ -90,5 +106,6 @@
 	.scroll { overflow-x: auto; } table { width: 100%; border-collapse: collapse; font-size: var(--fs-sm); min-width: 520px; th { text-align: left; font-size: var(--fs-xs); color: var(--fg-muted); padding: 0.8rem 1rem; border-bottom: 1px solid var(--border); } td { padding: 0.8rem 1rem; border-bottom: 1px solid var(--border); } .n { text-align: right; } .mono { font-family: var(--font-mono); } }
 	.err { color: var(--danger); padding: 0.8rem 1rem; }
 	.gate { background: var(--warning-bg); color: var(--warning); padding: 0.7rem 0.9rem; border-radius: var(--radius-sm); font-weight: 600; font-size: var(--fs-sm); a { text-decoration: underline; } }
-	.note { font-size: var(--fs-xs); color: var(--fg-muted); }
+	.usage-title { margin: 1.8rem 0 0.8rem; font-size: var(--fs-lg); }
+	.note { margin-top: 1rem; font-size: var(--fs-xs); color: var(--fg-muted); }
 </style>

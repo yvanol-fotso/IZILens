@@ -1,4 +1,3 @@
-# HTTPS automatique (Let's Encrypt) : il suffit que APP_DOMAIN et API_DOMAIN pointent vers ce serveur (DNS).
 {$APP_DOMAIN} {
 	request_body {
 		max_size 110MB

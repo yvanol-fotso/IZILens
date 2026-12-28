@@ -1,6 +1,4 @@
 # syntax=docker/dockerfile:1
-# Contexte de build : racine du dépôt. Le projet est configuré pour Vercel (adapter-vercel) ;
-# sur le VPS on a besoin d'un serveur Node : on bascule sur adapter-node uniquement dans cette image.
 FROM node:22-alpine AS build
 LABEL com.izilens=1
 WORKDIR /app/dashboard

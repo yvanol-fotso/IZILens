@@ -94,10 +94,21 @@ def register_onboarding_case(db: Session, organization_id: uuid.UUID, case_id: u
     organization.live_status = "identity_pending"
 
 
+def onboarding_needs_resubmit(db: Session, organization: Organization) -> bool:
+    from app.modules.kyc.models import KycCase
+
+    if not organization.onboarding_case_id:
+        return False
+    case = db.get(KycCase, uuid.UUID(organization.onboarding_case_id))
+    return case is not None and case.status.value in ("action_required", "failed", "expired")
+
+
 def require_can_start_onboarding(db: Session, principal: Principal) -> Organization:
     organization = db.get(Organization, principal.organization_id)
     if organization is None:
         raise Forbidden("Une organisation est requise", code="ORGANIZATION_REQUIRED")
+    if organization.live_status == "identity_pending" and onboarding_needs_resubmit(db, organization):
+        return organization  # pièce illisible ou complément demandé : le client dépose à nouveau
     if organization.live_status in ("identity_pending", "identity_approved", "live"):
         raise Conflict("Your identity check is already in progress or validated", code="ONBOARDING_ALREADY_DONE")
     return organization

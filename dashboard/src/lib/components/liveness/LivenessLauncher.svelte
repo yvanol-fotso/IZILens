@@ -1,5 +1,6 @@
 <script lang="ts">
 	import { enhance } from '$app/forms';
+	import { page } from '$app/state';
 	import { Check, Copy, ExternalLink, Link2, QrCode, ScanFace, Upload, Video } from '@lucide/svelte';
 	import { getI18n } from '$lib/i18n/index.svelte';
 
@@ -33,6 +34,7 @@
 		selected = '',
 		fixedCase = '',
 		initialMode = 'link',
+		returnTo = '',
 		form
 	}: {
 		cases?: EligibleCase[];
@@ -40,6 +42,8 @@
 		/** Dossier imposé (intégration dans la fiche de vérification) : plus de liste déroulante. */
 		fixedCase?: string;
 		initialMode?: string;
+		/** Page où revenir après la capture sur cet appareil (par défaut : celle d’où le liveness est lancé). */
+		returnTo?: string;
 		form?: { link?: LinkResult; video?: VideoResult; caseId?: string; error?: string; mode?: string } | null;
 	} = $props();
 
@@ -135,10 +139,9 @@
 	const label = (c: EligibleCase) => `${c.ref ?? c.reference ?? '—'} · ${new Date(c.created_at).toLocaleDateString(i18n.locale === 'en' ? 'en-GB' : 'fr-FR')}`;
 	const tone = (s?: string | null) => (s === 'passed' ? 'ok' : s === 'failed' ? 'ko' : s ? 'warn' : '');
 
-	/** Ajoute le retour automatique vers le dossier quand la personne ouvre le lien sur cet appareil. */
+	/** La personne qui ouvre le lien sur cet appareil revient, à la fin, à la page d’où elle est partie. */
 	function withReturn(url: string): string {
-		const id = form?.caseId ?? caseId;
-		return id ? `${url}${url.includes('?') ? '&' : '?'}return=${encodeURIComponent('/app/verifications/' + id)}` : url;
+		return `${url}${url.includes('?') ? '&' : '?'}return=${encodeURIComponent(returnTo || page.url.pathname)}`;
 	}
 	async function copyLink(url: string) {
 		try {
@@ -218,9 +221,9 @@
 				<code>{withReturn(form.link.url)}</code>
 				{#if /\/\/(localhost|127\.0\.0\.1)[:/]/.test(form.link.url)}<p class="hint">{tx.localhost}</p>{/if}
 				<div class="row">
-					<a class="btn primary" href={withReturn(form.link.url)} target="_blank" rel="noopener"><ExternalLink size={16} />{tx.open}</a>
+					<a class="btn primary" href={withReturn(form.link.url)}><ExternalLink size={16} />{tx.open}</a>
 					<button type="button" class="btn" onclick={() => copyLink(withReturn(form!.link!.url))}>{#if copied}<Check size={16} />{tx.copied}{:else}<Copy size={16} />{tx.copy}{/if}</button>
-					{#if form.caseId}<a class="btn" href="/app/verifications/{form.caseId}">{tx.openCase}</a>{/if}
+					{#if form.caseId && !fixedCase}<a class="btn" href="/app/verifications/{form.caseId}">{tx.openCase}</a>{/if}
 				</div>
 			</div>
 		</div>
@@ -228,7 +231,6 @@
 
 	{#if form?.video}
 		<div class="result">
-			{#if form.video.selfie_image}<img src={form.video.selfie_image} alt="" />{/if}
 			<dl>
 				<div><dt>{tx.result}</dt><dd><span class="pill {tone(form.video.status)}">{tx.st[form.video.status] ?? form.video.status}</span></dd></div>
 				<div><dt>{tx.liveness}</dt><dd><span class="pill {tone(form.video.liveness_status)}">{tx.st[form.video.liveness_status ?? ''] ?? '—'}</span></dd></div>
@@ -236,7 +238,7 @@
 				<div><dt>{tx.similarity}</dt><dd>{form.video.similarity != null ? `${Math.round(form.video.similarity * 100)} %` : '—'}</dd></div>
 				{#if form.video.reason}<div><dt></dt><dd><small>{tx.reasons[form.video.reason] ?? form.video.reason}</small></dd></div>{/if}
 			</dl>
-			{#if form.caseId}<a class="btn" href="/app/verifications/{form.caseId}">{tx.openCase}</a>{/if}
+			{#if form.caseId && !fixedCase}<a class="btn" href="/app/verifications/{form.caseId}">{tx.openCase}</a>{/if}
 		</div>
 	{/if}
 </section>
@@ -269,7 +271,6 @@
 	}
 	.hint { font-size: var(--fs-xs); color: var(--warning); background: var(--warning-bg); padding: 0.5rem 0.65rem; border-radius: var(--radius-xs); }
 	.result { display: flex; gap: 1.2rem; align-items: flex-start; flex-wrap: wrap; padding: 1rem; border: 1px solid var(--border); border-radius: var(--radius); background: var(--surface-2);
-		img { width: 110px; aspect-ratio: 3/4; object-fit: cover; border-radius: var(--radius-sm); }
 		dl { margin: 0; display: grid; gap: 0.5rem; font-size: var(--fs-sm); flex: 1; min-width: 240px; div { display: grid; grid-template-columns: 200px 1fr; gap: 0.5rem; } dt { color: var(--fg-muted); } dd { margin: 0; } }
 	}
 	.pill { display: inline-block; font-size: var(--fs-xs); font-weight: 700; padding: 0.15rem 0.6rem; border-radius: var(--radius-pill); background: var(--surface-3); color: var(--fg-muted);

@@ -12,7 +12,7 @@ from app.core.config import get_settings
 from app.core.database import get_db
 from app.common.enums import PLATFORM_ROLES
 from app.core.dependencies import require_access
-from app.core.exceptions import ValidationFailed
+from app.core.exceptions import Forbidden, ValidationFailed
 from app.core.principal import Principal
 from app.core.rate_limit import limiter
 from app.modules.billing import service as billing
@@ -270,6 +270,8 @@ def reprocess(
 def document_content(
     case_id: uuid.UUID, document_id: uuid.UUID, principal: Principal = Depends(review_access), db: Session = Depends(get_db)
 ):
+    if principal.role not in visibility.DOCUMENT_ROLES:
+        raise Forbidden("Uploaded documents cannot be viewed again", code="DOCUMENT_ACCESS_DENIED")
     content, mime_type = service.read_document(db, principal, service.scoped_case(db, principal, case_id), document_id)
     return Response(
         content, media_type=mime_type, headers={"Cache-Control": "private, no-store", "Content-Disposition": "inline"}

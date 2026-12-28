@@ -56,7 +56,9 @@ def _overview(db: Session, organization: Organization) -> dict:
             "case_id": case.id,
             "status": case.status.value,
             "decision_reason": case.decision_reason,
-            "liveness_done": any(getattr(s, "status", "") == "passed" for s in getattr(case, "liveness_sessions", []) or []),
+            "needs_resubmit": organization.live_status == "identity_pending" and service.onboarding_needs_resubmit(db, organization),
+            # Liveness transmis (réussi ou à examiner) : il ne reste que la décision de Kafintech.
+            "liveness_done": any(getattr(s, "status", "") in ("passed", "review") for s in getattr(case, "liveness_sessions", []) or []),
         },
         "sandbox_key": any(k.environment == "sandbox" for k in keys),
         "live_key": any(k.environment == "production" for k in keys),
