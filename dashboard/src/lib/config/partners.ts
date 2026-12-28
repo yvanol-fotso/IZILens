@@ -1,7 +1,3 @@
-/**
- * Partenaires. Logo : déposer le fichier dans static/marketing/partners/ puis renseigner `logo`.
- * Sans logo, le nom est affiché. `home: true` = bande sous l'image d'accueil. La page « À propos » affiche tout.
- */
 export interface Partner { name: string; logo?: string; url?: string; home?: boolean }
 
 const dir = '/marketing/partners';

@@ -1,4 +1,4 @@
-export type Role = 'super_admin' | 'admin' | 'reviewer' | 'viewer' | 'integration';
+export type Role = 'super_admin' | 'admin' | 'integration';
 
 export interface Organization {
 	id: string;

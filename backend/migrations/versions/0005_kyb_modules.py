@@ -1,7 +1,4 @@
-"""KYB (dossiers entreprise et documents), marqueurs de plateforme, modules par défaut.
-
-Idempotente : l'API peut déjà avoir créé ces tables au démarrage (app/core/startup.py).
-"""
+"""KYB (dossiers entreprise et documents), marqueurs de plateforme, modules par défaut."""
 
 import sqlalchemy as sa
 from alembic import op

@@ -4,7 +4,6 @@
 	import { getI18n } from '$lib/i18n/index.svelte';
 	import { Button } from '$lib/components/shared';
 	const { t } = getI18n();
-	/** Image de fond : remplacer le fichier static/marketing/home/hero-bg.webp pour la changer. */
 	const background = '/marketing/home/hero-bg.webp';
 </script>
 

@@ -1,11 +1,10 @@
 import { writable } from 'svelte/store';
 import { browser } from '$app/environment';
 
-/** Incrémentez CONSENT_VERSION quand les catégories ou les technologies changent : le consentement sera redemandé. */
 export const CONSENT_VERSION = '1.0';
 export const CONSENT_EFFECTIVE_DATE = '2026-11-17';
 const COOKIE = 'izi_consent';
-const MAX_AGE_DAYS = 180; // politique de renouvellement : 6 mois
+const MAX_AGE_DAYS = 180;
 
 export const OPTIONAL_CATEGORIES = ['functional', 'analytics', 'performance', 'advertising', 'unclassified'] as const;
 export type OptionalCategory = (typeof OPTIONAL_CATEGORIES)[number];
@@ -27,7 +26,6 @@ function read(): Consent {
 	if (!raw) return initial;
 	try {
 		const parsed = JSON.parse(decodeURIComponent(raw.split('=')[1]));
-		// Version différente => on redemande.
 		if (parsed.version !== CONSENT_VERSION) return initial;
 		return { ...initial, ...parsed, choices: { ...none(), ...parsed.choices }, decided: true };
 	} catch {
@@ -42,7 +40,6 @@ function persist(value: Consent) {
 }
 
 const store = writable<Consent>(read());
-/** Ouvre le centre de préférences depuis n'importe où (pied de page, page Cookies). */
 export const consentPanelOpen = writable(false);
 
 function save(choices: Partial<Record<OptionalCategory, boolean>>) {
@@ -59,7 +56,6 @@ export const consent = {
 	save
 };
 
-/** Ouvre le centre de préférences (retrait / modification du consentement à tout moment). */
 export function openConsentCentre() {
 	consentPanelOpen.set(true);
 }

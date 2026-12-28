@@ -1,4 +1,3 @@
-/** Contenus éditoriaux du site public (source : documents de contenu validés). FR = source des clés. */
 const pages = {
 	nav: {
 		home: 'Accueil',

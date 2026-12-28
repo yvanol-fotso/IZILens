@@ -5,16 +5,13 @@
 		tone = 'auto',
 		plate = false,
 		variant = 'bicolor',
-		// conservés pour compatibilité avec les anciens appels (ignorés : le PNG contient déjà le texte)
 		text = true,
 		byline = true
 	}: {
 		size?: number;
 		href?: string | null;
 		tone?: 'auto' | 'light';
-		/** Fond blanc arrondi derrière le logo (utile si le logo est sombre sur fond navy). */
 		plate?: boolean;
-		/** 'bicolor' = logo secondaire (défaut), 'principal' = logo principal. */
 		variant?: 'bicolor' | 'principal';
 		text?: boolean;
 		byline?: boolean;
@@ -22,7 +19,6 @@
 
 	const FILES = { bicolor: '/Bicolor.png', principal: '/Principal.png' } as const;
 	let failed = $state(false);
-	// Si Bicolor.png est introuvable, on retombe sur Principal.png.
 	const src = $derived(failed ? FILES.principal : FILES[variant]);
 </script>
 

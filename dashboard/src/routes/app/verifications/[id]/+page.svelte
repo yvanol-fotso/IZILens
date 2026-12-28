@@ -4,7 +4,7 @@
 	import { getI18n } from '$lib/i18n/index.svelte';
 	import { can } from '$lib/config/permissions';
 	import { moduleEnabled } from '$lib/config/modules';
-	import { CaseSummary } from '$lib/components/verifications';
+	import { CaseSummary, DocumentViewer } from '$lib/components/verifications';
 	import { faceToast } from '$lib/components/liveness/faceToast';
 	import { ExtractionPanel, LivenessPanel, kycText } from '$lib/components/kyc';
 	import { LivenessLauncher } from '$lib/components/liveness';
@@ -15,7 +15,6 @@
 	const i18n = getI18n();
 	const { t } = i18n;
 	const tx = $derived(kycText(i18n.locale));
-	// Champs ajoutés par le backend (photo, liveness) : typés localement pour ne pas dépendre de $lib/types.
 	const kyc = $derived(data.kyc as typeof data.kyc & Record<string, any>);
 	const processing = $derived(kyc.status === 'processing' || kyc.status === 'created');
 	const livenessPending = $derived(kyc.liveness?.status === 'pending');
@@ -26,7 +25,13 @@
 	const showLauncher = $derived(canStartLiveness && kyc.liveness?.status !== 'passed');
 	const lForm = $derived((form as any)?.mode ? (form as any) : null);
 
-	// Liveness terminé pendant que la page est ouverte (téléphone ou vidéo) : confirmation.
+	let progress = $state(5);
+	$effect(() => {
+		if (!processing) return;
+		const bar = setInterval(() => (progress += (95 - progress) * 0.04), 1000);
+		return () => clearInterval(bar);
+	});
+
 	let previous: string | null = null;
 	$effect(() => {
 		const status = kyc.liveness?.status ?? 'none';
@@ -34,10 +39,13 @@
 		previous = status;
 	});
 
-	// Rafraîchissement automatique pendant l'analyse du document et l'attente du liveness.
 	$effect(() => {
 		if (!processing && !livenessPending) return;
-		const timer = setInterval(() => invalidateAll(), processing ? 2500 : 4000);
+		const url = `/api/v1/kyc/cases/${kyc.id}`;
+		const timer = setInterval(async () => {
+			const res = await fetch(url).catch(() => null);
+			if (res?.ok || res?.status === 401) await invalidateAll();
+		}, processing ? 2500 : 4000);
 		return () => clearInterval(timer);
 	});
 </script>
@@ -50,7 +58,7 @@
 	<div class="main stack">
 		<CaseSummary {kyc} />
 		{#if processing}
-			<div class="busy"><LoaderCircle size={20} class="spin" /><div><b>{tx.processing}</b><small>{tx.processingHint}</small></div></div>
+			<div class="busy"><LoaderCircle size={20} class="spin" /><div><b>{tx.processing}</b><small>{tx.processingHint}</small><progress max="100" value={progress} style="width: 100%"></progress></div></div>
 		{/if}
 		<ExtractionPanel {kyc} result={data.result} />
 		{#if showLiveness}
@@ -65,6 +73,7 @@
 			/>
 		{/if}
 		{#if showLauncher}<LivenessLauncher fixedCase={kyc.id} initialMode={page.url.searchParams.get('liveness') ?? 'link'} returnTo={page.url.searchParams.has('liveness') ? '/app/verifications/new' : ''} form={lForm} />{/if}
+		{#if (kyc.allowed_actions ?? []).includes('view_documents')}<DocumentViewer caseId={kyc.id} documents={kyc.documents} />{/if}
 	</div>
 </div>
 

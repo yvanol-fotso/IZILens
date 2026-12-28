@@ -109,14 +109,10 @@
 			video.srcObject = stream;
 			await video.play().catch(() => {});
 		}
-		await sleep(800); // laisse l'exposition automatique se stabiliser
+		await sleep(800);
 		return true;
 	}
 
-	/**
-	 * Capture SANS effet miroir : le serveur interprète gauche/droite sur l'image brute de la caméra.
-	 * Réduite à 960 px de grand côté (suffisant pour la détection, envoi rapide en 4G).
-	 */
 	const MAX_SIDE = 960;
 	function capture(): string {
 		const v = video!;
@@ -149,12 +145,11 @@
 			flash = false;
 			await sleep(250);
 		}
-		stop(); // toutes les captures sont prises : on éteint la caméra tout de suite
+		stop();
 		phase = 'sending';
 		const abort = new AbortController();
 		const timer = setTimeout(() => abort.abort(), 90_000);
 		try {
-			// JSON (et non multipart) : pas de blocage CSRF de SvelteKit derrière un tunnel https.
 			const res = await fetch(`/liveness/${encodeURIComponent(data.token)}/submit`, {
 				method: 'POST',
 				headers: { 'content-type': 'application/json' },
@@ -183,13 +178,11 @@
 		}
 	}
 
-	/** Chemin interne uniquement (pas d'URL externe) : jamais de redirection ouverte. */
 	function safeReturn(): string | null {
 		const r = page.url.searchParams.get('return');
 		return r && r.startsWith('/') && !r.startsWith('//') && !r.includes('\\') ? r : null;
 	}
 
-	/** Capture terminée : si la personne est connectée, on la ramène dans son espace ; sinon l'écran de fin reste affiché. */
 	async function backToSpace() {
 		await sleep(2500);
 		if (cancelled) return;
@@ -198,10 +191,9 @@
 			const body = res.ok ? await res.json() : null;
 			if (!body?.user) return;
 			const target = new URL(safeReturn() ?? '/app', location.origin);
-			target.searchParams.set('face', result?.status ?? 'done'); // affiche la confirmation à l'arrivée
+			target.searchParams.set('face', result?.status ?? 'done');
 			await goto(target.pathname + target.search);
 		} catch {
-			/* écran de fin conservé */
 		}
 	}
 
@@ -281,7 +273,6 @@
 	.stage { position: relative; width: 100%; aspect-ratio: 3 / 4; border-radius: var(--radius-lg); overflow: hidden; background: #000; box-shadow: 0 20px 50px rgb(0 0 0 / 0.4);
 		video { width: 100%; height: 100%; object-fit: cover; transform: scaleX(-1); transition: filter 0.15s; &.flash { filter: brightness(1.8); } }
 	}
-	/* Ovale-guide : la zone hors du cadre est assombrie */
 	.mask { position: absolute; inset: 0; pointer-events: none;
 		&::before { content: ''; position: absolute; left: 50%; top: 44%; width: 62%; height: 58%; transform: translate(-50%, -50%); border-radius: 50%; box-shadow: 0 0 0 999px rgb(3 12 26 / 0.55); border: 3px solid var(--brand-cyan); transition: border-color 0.3s; }
 		&.turn::before { border-color: var(--accent-orange); }
@@ -291,7 +282,6 @@
 		b { font-size: var(--fs-lg); }
 		em { font-style: normal; font-size: 2rem; font-weight: 800; color: var(--brand-cyan); line-height: 1; &.hold { font-size: var(--fs-sm); } }
 	}
-	/* Flèche dans le repère de l'aperçu miroir : « votre gauche » apparaît à gauche de l'écran */
 	.arrow { width: 0; height: 0; &.left { border: 12px solid transparent; border-right: 18px solid var(--accent-orange); margin-right: 30px; } &.right { border: 12px solid transparent; border-left: 18px solid var(--accent-orange); margin-left: 30px; } }
 	.dots { display: flex; gap: 0.4rem; width: 100%; list-style: none; padding: 0; margin: 0;
 		li { flex: 1; font-size: 0.7rem; color: #7f97b8; padding-top: 0.45rem; border-top: 3px solid rgb(255 255 255 / 0.15); &.on { border-color: var(--accent-mint); color: #c7d7ee; } &.cur { border-color: var(--brand-cyan); color: #fff; } }

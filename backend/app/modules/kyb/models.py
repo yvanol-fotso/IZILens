@@ -24,21 +24,20 @@ class KybCase(UUIDPrimaryKeyMixin, TimestampMixin, Base):
     country_code: Mapped[str] = mapped_column(String(2))
     legal_form: Mapped[str | None] = mapped_column(String(60))
     tax_id: Mapped[str | None] = mapped_column(String(64))
-    incorporation_date: Mapped[str | None] = mapped_column(String(10))  # AAAA-MM-JJ
+    incorporation_date: Mapped[str | None] = mapped_column(String(10))
     address: Mapped[str | None] = mapped_column(String(300))
     website: Mapped[str | None] = mapped_column(String(200))
     contact_email: Mapped[str | None] = mapped_column(String(200))
-    # processing → manual_review | action_required → approved | rejected
     status: Mapped[str] = mapped_column(String(20), default="processing")
     status_reason: Mapped[str | None] = mapped_column(String(80))
     risk_level: Mapped[str | None] = mapped_column(String(10))
     risk_score: Mapped[int | None] = mapped_column(Integer)
-    directors: Mapped[list] = mapped_column(EncryptedJSON, default=list)  # [{full_name, role, nationality}]
-    ubos: Mapped[list] = mapped_column(EncryptedJSON, default=list)  # [{full_name, ownership_pct, nationality}]
-    checks: Mapped[list] = mapped_column(JsonType, default=list)  # [{type, status, required, details}]
-    flags: Mapped[list] = mapped_column(JsonType, default=list)  # [{code, severity, message}]
-    extracted: Mapped[dict | None] = mapped_column(EncryptedJSON)  # texte repéré dans les documents (extraits)
-    events: Mapped[list] = mapped_column(JsonType, default=list)  # historique [{at, type, actor, details}]
+    directors: Mapped[list] = mapped_column(EncryptedJSON, default=list)
+    ubos: Mapped[list] = mapped_column(EncryptedJSON, default=list)
+    checks: Mapped[list] = mapped_column(JsonType, default=list)
+    flags: Mapped[list] = mapped_column(JsonType, default=list)
+    extracted: Mapped[dict | None] = mapped_column(EncryptedJSON)
+    events: Mapped[list] = mapped_column(JsonType, default=list)
     created_by: Mapped[str] = mapped_column(String(80))
     decided_by_user_id: Mapped[uuid.UUID | None] = mapped_column(Uuid, ForeignKey("users.id", ondelete="SET NULL"))
     decided_at: Mapped[datetime | None] = mapped_column(DateTime(timezone=True))

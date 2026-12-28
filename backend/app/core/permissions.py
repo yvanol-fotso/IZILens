@@ -48,13 +48,7 @@ ROLES: dict[str, dict] = {
             "billing.read",
             "developers.request",
         ],
-    },
-    "reviewer": {
-        "scope": "tenant",
-        "label": {"fr": "Analyste", "en": "Reviewer"},
-        "permissions": ["cases.read", "cases.create", "cases.decide"],
-    },
-    "viewer": {"scope": "tenant", "label": {"fr": "Lecteur", "en": "Viewer"}, "permissions": ["cases.read"]},
+    },
     "integration": {
         "scope": "tenant",
         "label": {"fr": "Intégration", "en": "Integration"},

@@ -1,8 +1,6 @@
 <script module lang="ts">
-	/** Ordre d'essai des extensions (la première qui existe dans /static gagne). */
 	export const IMG_EXTS = ['svg', 'webp', 'avif', 'png', 'jpg', 'jpeg', 'gif'];
 	const EXT_RE = /\.(svg|webp|avif|png|jpe?g|gif)$/i;
-	/** Mémoire : évite de re-tester les extensions déjà résolues. */
 	const resolved = new Map<string, string>();
 </script>
 
@@ -10,11 +8,9 @@
 	import { ImageOff } from '@lucide/svelte';
 
 	interface Props {
-		/** Chemin SANS extension (ex: "/marketing/home/hero"). Une extension reste acceptée. */
 		src: string;
 		alt?: string;
 		exts?: string[];
-		/** ex: "16/9", "4/3" */
 		ratio?: string;
 		fit?: 'cover' | 'contain';
 		loading?: 'lazy' | 'eager';
@@ -31,13 +27,12 @@
 		return [...new Set(hit ? [hit, ...list] : list)];
 	});
 
-	// Index de l'extension en cours d'essai, par image.
 	let tried = $state<Record<string, number>>({});
 	const index = $derived(tried[base] ?? 0);
 	const current = $derived(candidates[index]);
 
 	function onerror() {
-		tried[base] = index + 1; // essaie l'extension suivante ; au bout → placeholder
+		tried[base] = index + 1;
 	}
 	function onload() {
 		resolved.set(base, current);

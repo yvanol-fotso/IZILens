@@ -15,7 +15,6 @@ export async function loadAccount(event: Ev) {
 	};
 }
 
-/** Actions de compte : profil, mot de passe, MFA TOTP, passkeys, sessions. */
 export const accountActions = {
 	profile: async (event: Ev) => {
 		const full_name = String((await event.request.formData()).get('full_name') ?? '').trim();

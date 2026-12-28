@@ -7,7 +7,6 @@ export type RequestKind = 'contact';
 export interface ContactPayload { kind: RequestKind; locale: string; fields: Record<string, unknown> }
 
 const hits = new Map<string, number[]>();
-/** Limiteur en mémoire : 5 envois / 10 min / IP (un seul process — Redis en production multi-instances). */
 export function rateLimited(ip: string, max = 5, windowMs = 10 * 60_000): boolean {
 	const now = Date.now();
 	const list = (hits.get(ip) ?? []).filter((t) => now - t < windowMs);
@@ -19,11 +18,6 @@ export function rateLimited(ip: string, max = 5, windowMs = 10 * 60_000): boolea
 
 const localReference = () => `IZI-${new Date().getFullYear()}-${randomBytes(3).toString('hex').toUpperCase()}`;
 
-/**
- * Transmet la demande au back-office (POST /public/contact-requests → { reference }).
- * Tant que cette route n'existe pas : en développement on simule (référence locale, demande journalisée),
- * en production on renvoie une erreur plutôt que de prétendre qu'elle a été transmise.
- */
 export async function submitContact(payload: ContactPayload): Promise<{ reference: string; simulated: boolean }> {
 	try {
 		const res = await backendJson<{ reference?: string }>(EP.public.contact, { method: 'POST', json: payload });

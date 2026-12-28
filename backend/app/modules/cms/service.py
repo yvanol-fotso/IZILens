@@ -99,7 +99,7 @@ def _query(
     if category:
         query = query.where(CmsEntry.category == category)
     if tag:
-        pass  # filtre par étiquette appliqué après lecture (portable SQLite et PostgreSQL)
+        pass
     if search:
         pattern = f"%{search.strip()[:64]}%"
         query = query.where(or_(CmsEntry.title.ilike(pattern), CmsEntry.summary.ilike(pattern), CmsEntry.body.ilike(pattern)))

@@ -10,7 +10,6 @@
 	const i18n = getI18n();
 	const { t } = i18n;
 
-	// Retour d'une vérification faciale (?face=passed|review|failed) : confirmation, puis nettoyage de l'adresse.
 	afterNavigate(() => {
 		const status = page.url.searchParams.get('face');
 		if (!status) return;

@@ -26,13 +26,11 @@ export async function logoutEverywhere(cookies: Cookies, accessToken: string | n
 		try {
 			await backendJson(EP.auth.logout, { method: 'POST', token: accessToken, json: refreshToken ? { refresh_token: refreshToken } : {} });
 		} catch {
-			/* meilleur effort : le backend n'a pas forcément de route logout */
 		}
 	}
 	clearSession(cookies);
 }
 
-/** Accepte ["kyc"], {"kyc": true} ou null. */
 export function normalizeModules(raw: unknown): string[] {
 	if (Array.isArray(raw)) return raw.map(String);
 	if (raw && typeof raw === 'object') return Object.entries(raw).filter(([, v]) => !!v).map(([k]) => k);

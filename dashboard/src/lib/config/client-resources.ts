@@ -4,10 +4,6 @@ import type { ResourceDef } from './resources';
 const SERVICES = ['kyc', 'kyb', 'biometrics', 'monitoring'];
 const STATUS = ['pending', 'processing', 'approved', 'rejected', 'manual_review', 'failed', 'expired'];
 
-/**
- * Ressources de l'espace client (/app/[resource]). Les clients n'ont PAS de rôle administrateur :
- * ils soumettent, consultent, paient et repartent. Toute décision de revue est prise par le personnel Kafintech.
- */
 export const CLIENT_RESOURCES: ResourceDef[] = [
 	{
 		key: 'kyb', scope: 'client', endpoint: '/kyb/cases', read: 'kyb:read', icon: Briefcase, exportable: true,

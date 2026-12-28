@@ -3,7 +3,6 @@
 	import { SERVICES, type ServiceId } from '$lib/config/services';
 	import { getI18n } from '$lib/i18n/index.svelte';
 
-	/** Sélection libre d'un ou plusieurs services ; renvoie les identifiants (kyc, kyb, liveness, monitoring). */
 	let { selected = $bindable<string[]>([]) }: { selected?: string[] } = $props();
 	const { t } = getI18n();
 	const toggle = (id: ServiceId) => (selected = selected.includes(id) ? selected.filter((s) => s !== id) : [...selected, id]);

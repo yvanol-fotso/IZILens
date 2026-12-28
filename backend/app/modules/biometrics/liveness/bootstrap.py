@@ -1,12 +1,4 @@
-"""Mise à niveau automatique au démarrage (idempotente) : le liveness fonctionne même si `alembic upgrade head`
-n'a pas été lancé ou a échoué (révision 0004 mal chaînée).
-
-- crée la table `kyc_liveness_sessions` si elle n'existe pas ;
-- retire `declared_match` des contrôles obligatoires du parcours `standard` (identité déclarée facultative) ;
-- crée les parcours plateforme manquants (`standard`, `kyc_liveness`).
-
-Ne supprime ni ne modifie jamais de données métier.
-"""
+"""Mise à niveau automatique au démarrage (idempotente) : le liveness fonctionne même si `alembic upgrade head`"""
 
 import logging
 

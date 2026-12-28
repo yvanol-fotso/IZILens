@@ -3,7 +3,6 @@
 	import { getI18n } from '$lib/i18n/index.svelte';
 	import { SectionHeader } from '$lib/components/shared';
 
-	/** `compact` : bande des partenaires principaux sous l'image d'accueil. */
 	let { compact = false }: { compact?: boolean } = $props();
 	const { t } = getI18n();
 	const items = $derived(compact ? PARTNERS.filter((p) => p.home) : PARTNERS);
@@ -30,7 +29,6 @@
 	.compact { padding: 1.6rem 0; }
 	.label { text-align: center; font-weight: 700; font-size: var(--fs-sm); color: var(--fg-muted); margin-bottom: 1rem; }
 	ul { display: flex; flex-wrap: wrap; justify-content: center; gap: 1rem; }
-	/* Fond blanc fixe : les logos restent lisibles en thème sombre. */
 	li { display: grid; place-items: center; width: 210px; height: 140px; padding: 1.1rem; background: #fff; border: 1px solid var(--border); border-radius: var(--radius-lg); }
 	.compact li { height: 96px; padding: 0.7rem 1rem; }
 	span, a { display: contents; }

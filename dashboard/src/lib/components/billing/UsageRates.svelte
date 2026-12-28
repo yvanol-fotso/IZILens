@@ -6,7 +6,6 @@
 	import mkEn from '$lib/i18n/mk.en';
 	import { formatPrice, unitPrice } from '$lib/utils/billing';
 
-	/** Prix à l'usage, communs au site public et à la facturation de l'application. */
 	let { data, currency, highlight = null }: { data: PriceGrid; currency: Currency; highlight?: Unit | null } = $props();
 	const i18n = getI18n();
 	const c = $derived((i18n.locale === 'en' ? mkEn : mkFr).rates);

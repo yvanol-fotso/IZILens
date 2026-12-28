@@ -29,7 +29,7 @@ STACKED_FIELDS = ("surname", "given_names", "date_of_birth", "place_of_birth", "
 class RawField:
     text: str
     score: float
-    method: str  # "label" : trouvé sous son étiquette ; "inferred" : déduit de sa position
+    method: str
 
 
 @dataclass(frozen=True)

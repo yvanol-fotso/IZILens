@@ -6,7 +6,6 @@
 	const { t } = getI18n();
 	const text = $derived.by(() => {
 		if (!form?.message) return '';
-		// Les actions renvoient soit une clé i18n (ex. "auth.errors.invalid"), soit un message backend brut.
 		const translated = t(form.message);
 		return translated === form.message ? form.message : translated;
 	});

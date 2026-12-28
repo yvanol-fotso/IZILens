@@ -22,14 +22,12 @@
 	const submitted = $derived(step === 2 && !!onboarding?.liveness_done);
 	const analyzing = $derived(step === 2 && (onboarding?.status === 'processing' || onboarding?.status === 'created'));
 
-	// Tant qu'on attend (analyse, capture sur un téléphone, décision de Kafintech), la page se met à jour seule.
 	$effect(() => {
 		if (st !== 'identity_pending' || resubmit) return;
 		const timer = setInterval(() => invalidateAll(), analyzing ? 2500 : 5000);
 		return () => clearInterval(timer);
 	});
 
-	// Liveness terminé pendant que la page est ouverte (téléphone ou vidéo) : confirmation.
 	let seen: boolean | null = null;
 	$effect(() => {
 		const done = !!onboarding?.liveness_done;

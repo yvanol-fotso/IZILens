@@ -19,7 +19,6 @@ export function formatNumber(value: number | null | undefined, locale: Locale, d
 	return new Intl.NumberFormat(tag(locale), { maximumFractionDigits: digits }).format(value);
 }
 
-/** Accepte 0–1 ou 0–100. */
 export function formatPercent(value: number | null | undefined, locale: Locale): string {
 	if (value === null || value === undefined || Number.isNaN(value)) return '—';
 	const v = value <= 1 ? value : value / 100;

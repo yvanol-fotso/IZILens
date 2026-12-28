@@ -87,7 +87,7 @@ class KycCase(UUIDPrimaryKeyMixin, TimestampMixin, Base):
 
     status: Mapped[CaseStatus] = mapped_column(_enum(CaseStatus, "case_status", 16), default=CaseStatus.CREATED)
     status_reason: Mapped[str | None] = mapped_column(String(48))
-    failure_kind: Mapped[str | None] = mapped_column(String(16))  # "technical" : incident, jamais un refus d'identité
+    failure_kind: Mapped[str | None] = mapped_column(String(16))
     risk_level: Mapped[RiskLevel | None] = mapped_column(_enum(RiskLevel, "risk_level", 8))
     ocr_confidence: Mapped[float | None] = mapped_column(Float)
     flags: Mapped[list] = mapped_column(JsonType, default=list)
@@ -107,7 +107,6 @@ class KycCase(UUIDPrimaryKeyMixin, TimestampMixin, Base):
 
     created_by: Mapped[str] = mapped_column(String(80))
     is_sandbox: Mapped[bool] = mapped_column(Boolean, default=False)
-    # Dossier d'identité du client lui-même (go-live) : validé uniquement par Kafintech, invisible dans ses listes.
     is_onboarding: Mapped[bool] = mapped_column(Boolean, default=False, server_default="0")
     processed_at: Mapped[datetime | None] = mapped_column(DateTime(timezone=True))
     completed_at: Mapped[datetime | None] = mapped_column(DateTime(timezone=True))

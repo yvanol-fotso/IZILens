@@ -1,4 +1,3 @@
-/** Textes du module KYB (FR / EN), regroupés ici pour ne pas toucher aux gros fichiers i18n. */
 const fr = {
 	title: 'Tester notre solution (KYB)',
 	subtitle: 'Testez la vérification d’entreprise : registre, statuts, dirigeants et analyse des documents.',
@@ -206,7 +205,6 @@ const en: typeof fr = {
 	}
 };
 
-/** `staff` : libellés de l'équipe Kafintech (« À traiter ») ; le client voit « En cours de vérification ». */
 export const kybText = (locale: string, staff = false) => {
 	const base = locale === 'en' ? en : fr;
 	if (!staff) return base;

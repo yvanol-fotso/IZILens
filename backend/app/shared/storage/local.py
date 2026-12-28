@@ -28,7 +28,7 @@ class LocalEncryptedStorage:
         path.parent.mkdir(parents=True, exist_ok=True)
         temporary = path.with_suffix(".tmp")
         temporary.write_bytes(self._cipher.encrypt(data))
-        os.replace(temporary, path)  # écriture atomique : jamais de fichier partiel
+        os.replace(temporary, path)
         return key
 
     def load(self, key: str) -> bytes:

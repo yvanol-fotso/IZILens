@@ -7,7 +7,6 @@
 	import type { FormState } from '$lib/types';
 	import { Button, Card, Checkbox, FormAlert, Input, Select, Textarea } from '$lib/components/shared';
 
-	/** Formulaire unique pour « contact général / devis » (kind=contact) et « démonstration » (kind=demo). */
 	let { kind, form, presetType = 'sales', presetServices = [] }: { kind: 'contact' | 'demo'; form?: FormState | null; presetType?: string; presetServices?: string[] } = $props();
 	const { t } = getI18n();
 	const mine = $derived(form && form.kind === kind ? form : null);
@@ -29,7 +28,6 @@
 	let formEl = $state<HTMLFormElement>();
 	const labels: Record<string, string> = { full_name: 'fullName', company: 'company', email: 'email', country: 'country', role: 'role', subject: 'subject', message: 'message' };
 	const invalid = $derived(Object.keys(mine?.errors ?? {}).map((k) => (k === 'consent' ? t('footer.privacy') : t(`contact.form.${labels[k] ?? k}`))));
-	// Quand le serveur n'a pas pu transmettre la demande : repli par e-mail, avec la saisie conservée.
 	let mailto = $state('');
 	function buildMailto(d: FormData) {
 		const get = (k: string) => String(d.get(k) ?? '');
@@ -53,7 +51,6 @@
 		};
 	}}>
 		<FormAlert form={mine} />
-		<!-- Leurre anti-spam : invisible pour les humains -->
 		<div class="hp" aria-hidden="true"><label>—<input type="text" name="hp_check" tabindex="-1" autocomplete="off" /></label></div>
 
 		<div class="two">

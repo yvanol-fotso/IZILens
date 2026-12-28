@@ -15,7 +15,7 @@ class Principal:
     role: UserRole
     enabled_modules: frozenset[str]
     ip: str | None = None
-    sandbox: bool = False  # clé Sandbox ou organisation sans accès Production : dossiers non facturés
+    sandbox: bool = False
 
     @property
     def actor_type(self) -> ActorType:

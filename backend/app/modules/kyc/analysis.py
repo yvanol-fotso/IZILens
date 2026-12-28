@@ -71,7 +71,6 @@ def analyze_document(
 ) -> DocumentAnalysis:
     """Transforme les lignes OCR du recto en champs normalisés et en résultats de contrôles."""
     extraction = extract_cni_cameroun(lines, min_line_score)
-    # Tous pays, tous documents : hors CNI camerounaise, zone MRZ (OACI) et étiquettes multilingues.
     generic = extract_generic(lines, min_line_score, today)
     if not (extraction.line_count > 0 and extraction.header_found) and generic.recognized:
         extraction = CniExtraction(fields=generic.fields, header_found=True, line_count=generic.line_count)
@@ -195,7 +194,7 @@ def derive_flags(fields: dict[str, dict] | None, checks: dict[str, dict], *, tod
         and declared.get("required")
         and declared["status"] == "not_run"
         and declared["details"].get("reason") == "DECLARED_IDENTITY_MISSING"
-    ):  # identité déclarée facultative : son absence n'est un signal que si le parcours l'exige
+    ):
         flags.append(_flag("DECLARED_IDENTITY_MISSING", FlagSeverity.MEDIUM))
     if declared and declared["status"] in ("failed", "inconclusive"):
         for name, entry in declared["details"].get("fields", {}).items():

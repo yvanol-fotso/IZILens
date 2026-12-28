@@ -7,7 +7,7 @@
 	import { fieldLabel, optLabel, toneFor } from './labels';
 
 	type Row = Record<string, any>;
-	let { cols, rows, href }: { cols: Col[]; rows: Row[]; /** (row) => lien de la fiche */ href?: (row: Row) => string | null } = $props();
+	let { cols, rows, href }: { cols: Col[]; rows: Row[]; href?: (row: Row) => string | null } = $props();
 	const i18n = getI18n();
 	const { t } = i18n;
 

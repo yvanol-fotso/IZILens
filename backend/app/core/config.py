@@ -37,34 +37,28 @@ class Settings(BaseSettings):
     rate_limit_cases_per_minute: int = 60
     max_request_mb: int = Field(default=20, ge=1, le=100)
 
-    # Stockage des fichiers (toujours chiffrés avant écriture).
-    # "auto" : stockage objet S3 si S3_BUCKET est renseigné, sinon disque local (STORAGE_DIR).
-    # Compatible AWS S3, Cloudflare R2, Backblaze B2, MinIO, Scaleway… via S3_ENDPOINT_URL.
     storage_backend: Literal["auto", "local", "s3"] = "auto"
     storage_dir: Path = Path("./var/storage")
     s3_bucket: str | None = None
-    s3_endpoint_url: str | None = None  # ex. https://<account_id>.r2.cloudflarestorage.com
+    s3_endpoint_url: str | None = None
     s3_region: str = "auto"
     s3_access_key_id: str | None = None
     s3_secret_access_key: str | None = None
     s3_prefix: str = "izilens"
 
-    # File de traitement : "inline" = tâche de fond dans le processus API (développement),
-    # "redis" = file Redis consommée par un ou plusieurs workers (`python -m app.worker`).
     task_queue: Literal["inline", "redis"] = "inline"
     redis_url: str = "redis://localhost:6379/0"
     task_queue_name: str = "izilens:tasks"
 
-    # Biométrie : extraction de la photo du document, comparaison faciale, liveness actif.
     face_models_dir: Path = Path("./var/models")
     face_models_auto_download: bool = True
-    face_match_threshold: float = Field(default=0.363, ge=0.0, le=1.0)  # similarité cosinus SFace
-    face_match_review_margin: float = Field(default=0.06, ge=0.0, le=0.3)  # zone grise → revue humaine
+    face_match_threshold: float = Field(default=0.363, ge=0.0, le=1.0)
+    face_match_review_margin: float = Field(default=0.06, ge=0.0, le=0.3)
     liveness_base_url: str = "http://localhost:5173/liveness"
     liveness_session_minutes: int = Field(default=30, ge=5, le=1440)
     liveness_max_submissions: int = Field(default=3, ge=1, le=10)
-    liveness_turn_ratio: float = Field(default=0.10, ge=0.03, le=0.4)  # amplitude minimale de rotation
-    liveness_email_enabled: bool = False  # envoi du lien par e-mail (nécessite EMAIL_BACKEND=smtp en production)
+    liveness_turn_ratio: float = Field(default=0.10, ge=0.03, le=0.4)
+    liveness_email_enabled: bool = False
 
     max_upload_mb: int = Field(default=8, ge=1, le=25)
     min_image_long_side: int = 800
@@ -87,23 +81,17 @@ class Settings(BaseSettings):
     partnerships_email: str | None = None
     support_email: str | None = None
     frontend_url: str = "http://localhost:5173"
-    public_api_url: str | None = None  # adresse publique de l'API (https://api.domaine/api/v1) donnée aux intégrateurs
+    public_api_url: str | None = None
     mfa_issuer: str = "IZI LENS"
     public_request_limit_per_10min: int = Field(default=10, ge=1, le=1000)
 
-    # Modules activés à la création d'une organisation (inscription ou back-office). Le back-office peut ensuite
-    # activer / désactiver chaque module par organisation (Admin → Organisations).
     default_modules: Annotated[list[str], NoDecode] = ["kyc", "kyb", "liveness", "api"]
-    # Accès à l'espace d'administration Kafintech par e-mail, sans passer par la base de données :
-    # toute personne connectée avec une adresse listée (ou du domaine listé) devient super administrateur.
-    # Ex. ADMIN_EMAILS=admin@kafintech.com,admin1@kafintech.com   ADMIN_EMAIL_DOMAINS=kafintech.com
     admin_emails: Annotated[list[str], NoDecode] = []
     admin_email_domains: Annotated[list[str], NoDecode] = []
-    # Inscription libre : l'organisation est créée immédiatement et la personne en devient administratrice.
     self_signup_enabled: bool = True
 
     oidc_enabled: bool = False
-    oidc_auto_signup: bool = True  # première connexion Google : création du compte et de l'organisation
+    oidc_auto_signup: bool = True
     google_client_id: str | None = None
     google_client_secret: str | None = None
     oidc_allowed_redirect_uris: Annotated[list[str], NoDecode] = []

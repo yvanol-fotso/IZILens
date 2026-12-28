@@ -14,7 +14,6 @@ const reason: Pick<Action, 'reason'> = { reason: true };
 const reviewFields: Field[] = [{ name: 'evidence', type: 'textarea', hint: 'Éléments justificatifs de la décision' }];
 
 export const ADMIN_RESOURCES: ResourceDef[] = [
-	// ── Clients & entreprises ───────────────────────────────────────────────
 	{
 		key: 'clients', scope: 'admin', endpoint: '/admin/clients', read: 'adm:clients', icon: Building2, exportable: true,
 		cols: [{ key: 'name', link: true }, { key: 'country' }, { key: 'sector', type: 'badge' }, { key: 'plan', type: 'badge' }, { key: 'services', type: 'list' }, { key: 'verification_count', type: 'number' }, { key: 'status', type: 'status' }, { key: 'created_at', type: 'date' }],
@@ -47,13 +46,11 @@ export const ADMIN_RESOURCES: ResourceDef[] = [
 			]
 		}
 	},
-	// ── KYC (revue sur page dédiée) ──────────────────────────────────────────
 	{
 		key: 'kyc', scope: 'admin', endpoint: '/admin/kyc/cases', read: 'adm:kyc', icon: FileCheck2, exportable: true, detailHref: '/admin/kyc/{id}',
 		cols: [{ key: 'reference', type: 'mono', link: true }, { key: 'client_name' }, { key: 'country' }, { key: 'document_type', type: 'badge' }, { key: 'ocr_confidence', type: 'percent' }, { key: 'document_result', type: 'badge' }, { key: 'biometric_result', type: 'badge' }, { key: 'risk_score', type: 'number' }, { key: 'status', type: 'status' }, { key: 'created_at', type: 'datetime' }],
 		filters: [{ key: 'search', type: 'search' }, { key: 'status', type: 'select', options: STATUS_CASE }, { key: 'country', type: 'search' }, { key: 'client_id', type: 'search' }, { key: 'created', type: 'range' }]
 	},
-	// ── KYB ─────────────────────────────────────────────────────────────────
 	{
 		key: 'kyb', scope: 'admin', endpoint: '/admin/kyb/cases', read: 'adm:kyb', icon: Briefcase, exportable: true,
 		cols: [{ key: 'legal_name', link: true }, { key: 'country' }, { key: 'registration_number', type: 'mono' }, { key: 'client_name' }, { key: 'status', type: 'status' }, { key: 'created_at', type: 'datetime' }],
@@ -76,14 +73,12 @@ export const ADMIN_RESOURCES: ResourceDef[] = [
 			]
 		}
 	},
-	// ── Biométrie ───────────────────────────────────────────────────────────
 	{
 		key: 'biometrics', scope: 'admin', endpoint: '/admin/biometrics/sessions', read: 'adm:biometrics', icon: Fingerprint, exportable: true,
 		cols: [{ key: 'id', type: 'mono', link: true }, { key: 'client_name' }, { key: 'created_at', type: 'datetime' }, { key: 'liveness_result', type: 'badge' }, { key: 'match_result', type: 'badge' }, { key: 'final_result', type: 'status' }, { key: 'failure_reason' }, { key: 'engine', type: 'badge' }, { key: 'provider' }],
 		filters: [{ key: 'search', type: 'search' }, { key: 'final_result', type: 'select', options: ['passed', 'failed', 'review', 'expired'] }, { key: 'engine', type: 'select', options: ['internal', 'external'] }, { key: 'created', type: 'range' }],
 		detail: { sections: [{ key: 'session', fields: [{ key: 'id', type: 'mono' }, { key: 'client_name' }, { key: 'created_at', type: 'datetime' }, { key: 'liveness_result', type: 'badge' }, { key: 'match_score', type: 'percent' }, { key: 'match_result', type: 'badge' }, { key: 'final_result', type: 'status' }, { key: 'failure_reason' }, { key: 'engine', type: 'badge' }, { key: 'provider' }] }] }
 	},
-	// ── Monitoring ──────────────────────────────────────────────────────────
 	{
 		key: 'monitoring', scope: 'admin', endpoint: '/admin/monitoring/requests', read: 'adm:monitoring', icon: Activity, exportable: true,
 		cols: [{ key: 'reference', type: 'mono', link: true }, { key: 'client_name' }, { key: 'service', type: 'badge' }, { key: 'status', type: 'status' }, { key: 'blocked', type: 'bool' }, { key: 'age_minutes', type: 'number' }, { key: 'updated_at', type: 'datetime' }],
@@ -94,7 +89,6 @@ export const ADMIN_RESOURCES: ResourceDef[] = [
 		],
 		detail: { sections: [{ key: 'request', fields: [{ key: 'reference', type: 'mono' }, { key: 'client_name' }, { key: 'service', type: 'badge' }, { key: 'status', type: 'status' }, { key: 'blocked', type: 'bool' }, { key: 'age_minutes', type: 'number' }] }], related: [{ key: 'events', path: '/admin/monitoring/requests/{id}/events', cols: [{ key: 'created_at', type: 'datetime' }, { key: 'event', type: 'mono' }, { key: 'detail' }] }, { key: 'interventions', path: '/admin/monitoring/requests/{id}/interventions', cols: [{ key: 'created_at', type: 'datetime' }, { key: 'author' }, { key: 'note' }] }] }
 	},
-	// ── Risque ──────────────────────────────────────────────────────────────
 	{
 		key: 'risk', scope: 'admin', endpoint: '/admin/risk/cases', read: 'adm:risk', icon: Scale, exportable: true,
 		cols: [{ key: 'reference', type: 'mono', link: true }, { key: 'client_name' }, { key: 'service', type: 'badge' }, { key: 'risk_level', type: 'risk' }, { key: 'score', type: 'number' }, { key: 'rule_version', type: 'mono' }, { key: 'status', type: 'status' }, { key: 'created_at', type: 'datetime' }],
@@ -111,7 +105,6 @@ export const ADMIN_RESOURCES: ResourceDef[] = [
 		actions: [{ id: 'publish', method: 'POST', path: '/admin/risk/rules/{id}/publish', permission: 'adm:risk:write', tone: 'brand', ...reason }],
 		detail: { sections: [{ key: 'rule', fields: [{ key: 'name' }, { key: 'service', type: 'badge' }, { key: 'condition', type: 'mono' }, { key: 'weight', type: 'number' }, { key: 'version', type: 'mono' }, { key: 'enabled', type: 'bool' }] }], related: [{ key: 'versions', path: '/admin/risk/rules/{id}/versions', cols: [{ key: 'version', type: 'mono' }, { key: 'created_at', type: 'datetime' }, { key: 'author' }, { key: 'reason' }] }] }
 	},
-	// ── AML ─────────────────────────────────────────────────────────────────
 	{
 		key: 'aml', scope: 'admin', endpoint: '/admin/aml/alerts', read: 'adm:aml', icon: ShieldAlert, exportable: true,
 		cols: [{ key: 'case_reference', type: 'mono', link: true }, { key: 'client_name' }, { key: 'subject_name' }, { key: 'list_type', type: 'badge' }, { key: 'match_score', type: 'percent' }, { key: 'status', type: 'status' }, { key: 'created_at', type: 'datetime' }],
@@ -130,7 +123,6 @@ export const ADMIN_RESOURCES: ResourceDef[] = [
 		actions: [{ id: 'review', method: 'POST', path: '/admin/fraud/signals/{id}/review', permission: 'adm:kyc:review', fields: [{ name: 'decision', type: 'select', options: ['reviewed', 'dismissed'], required: true }], reason: true, when: { key: 'status', in: ['open'] } }],
 		detail: { sections: [{ key: 'signal', fields: [{ key: 'signal_type', type: 'badge' }, { key: 'client_name' }, { key: 'subject_ref', type: 'mono' }, { key: 'severity', type: 'risk' }, { key: 'status', type: 'status' }, { key: 'detail' }] }] }
 	},
-	// ── Facturation ─────────────────────────────────────────────────────────
 	{
 		key: 'invoices', scope: 'admin', endpoint: '/admin/billing/invoices', read: 'adm:billing', icon: Receipt, exportable: true,
 		cols: [{ key: 'number', type: 'mono', link: true }, { key: 'client_name' }, { key: 'period' }, { key: 'subtotal', type: 'money', currencyKey: 'currency' }, { key: 'minimum_applied', type: 'bool' }, { key: 'total', type: 'money', currencyKey: 'currency' }, { key: 'status', type: 'status' }, { key: 'due_at', type: 'date' }],
@@ -182,7 +174,6 @@ export const ADMIN_RESOURCES: ResourceDef[] = [
 		cols: [{ key: 'provider', type: 'badge' }, { key: 'service', type: 'badge' }, { key: 'period' }, { key: 'units', type: 'number' }, { key: 'unit_cost', type: 'money', currencyKey: 'currency' }, { key: 'cost', type: 'money', currencyKey: 'currency' }],
 		filters: [{ key: 'provider', type: 'search' }, { key: 'period', type: 'search' }]
 	},
-	// ── API & développeurs ──────────────────────────────────────────────────
 	{
 		key: 'access-requests', scope: 'admin', endpoint: '/admin/developers/access-requests', read: 'adm:api', icon: UserRoundCheck, exportable: true,
 		cols: [{ key: 'organization_name', link: true }, { key: 'contact_email' }, { key: 'services', type: 'list' }, { key: 'status', type: 'status' }, { key: 'created_at', type: 'datetime' }],
@@ -216,7 +207,6 @@ export const ADMIN_RESOURCES: ResourceDef[] = [
 		filters: [{ key: 'search', type: 'search' }, { key: 'status', type: 'select', options: ['active', 'disabled', 'failing'] }],
 		actions: [{ id: 'disable', method: 'POST', path: '/admin/developers/webhooks/{id}/disable', permission: 'adm:api:write', tone: 'danger', reason: true, when: { key: 'status', in: ['active', 'failing'] } }]
 	},
-	// ── Personnel & sécurité ────────────────────────────────────────────────
 	{
 		key: 'staff', scope: 'admin', endpoint: '/admin/staff', read: 'adm:staff', icon: UserCog, exportable: true,
 		cols: [{ key: 'full_name', link: true }, { key: 'email' }, { key: 'role', type: 'badge' }, { key: 'status', type: 'status' }, { key: 'mfa_enabled', type: 'bool' }, { key: 'last_login_at', type: 'datetime' }],
@@ -255,7 +245,6 @@ export const ADMIN_RESOURCES: ResourceDef[] = [
 		filters: [{ key: 'category', type: 'select', options: ['new_verification', 'pending_case', 'review_needed', 'technical_failure', 'api_incident', 'risk_alert', 'unpaid_invoice', 'payment_issue', 'provider_down'] }, { key: 'read', type: 'select', options: ['false', 'true'] }],
 		actions: [{ id: 'mark_read', method: 'POST', path: '/admin/notifications/{id}/read', permission: 'adm:notifications', when: { key: 'read', in: ['false'] } }]
 	},
-	// ── Demandes & support ──────────────────────────────────────────────────
 	{
 		key: 'requests', scope: 'admin', endpoint: '/admin/requests', read: 'adm:requests', icon: Inbox, exportable: true,
 		cols: [{ key: 'reference', type: 'mono', link: true }, { key: 'request_type', type: 'badge' }, { key: 'full_name' }, { key: 'company' }, { key: 'country' }, { key: 'department', type: 'badge' }, { key: 'status', type: 'status' }, { key: 'assignee_name' }, { key: 'created_at', type: 'datetime' }],
@@ -278,7 +267,6 @@ export const ADMIN_RESOURCES: ResourceDef[] = [
 		],
 		detail: { sections: [{ key: 'ticket', fields: [{ key: 'reference', type: 'mono' }, { key: 'client_name' }, { key: 'subject' }, { key: 'category', type: 'badge' }, { key: 'priority', type: 'risk' }, { key: 'status', type: 'status' }, { key: 'assignee_name' }, { key: 'created_at', type: 'datetime' }] }], related: [{ key: 'messages', path: '/admin/support/tickets/{id}/messages', cols: [{ key: 'created_at', type: 'datetime' }, { key: 'author' }, { key: 'message' }] }] }
 	},
-	// ── Contenu éditorial (page Ressources) ─────────────────────────────────
 	{
 		key: 'articles', scope: 'admin', endpoint: '/admin/content/articles', read: 'adm:content', icon: Newspaper,
 		cols: [{ key: 'title_fr', link: true }, { key: 'category', type: 'badge' }, { key: 'author' }, { key: 'status', type: 'status' }, { key: 'publish_at', type: 'datetime' }, { key: 'views', type: 'number' }],

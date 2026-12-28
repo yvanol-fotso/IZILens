@@ -4,7 +4,6 @@
 	import Photo from './Photo.svelte';
 	import type { PhotoId } from './photos';
 
-	/** Grande bannière panoramique ; `scan` ajoute un balayage lumineux (effet de reconnaissance faciale). */
 	let { id, ratio = '21/9', scan = false, bg = 'transparent', pad = '3.5rem', children }: { id: PhotoId; ratio?: string; scan?: boolean; bg?: string; pad?: string; children?: Snippet } = $props();
 </script>
 

@@ -1,6 +1,5 @@
 const SELECTOR = 'a[href], button:not([disabled]), textarea, input, select, [tabindex]:not([tabindex="-1"])';
 
-/** Garde le focus clavier à l'intérieur d'un conteneur (tiroirs, menus mobiles). */
 export function focusTrap(node: HTMLElement) {
 	const previous = document.activeElement as HTMLElement | null;
 	node.querySelector<HTMLElement>(SELECTOR)?.focus();

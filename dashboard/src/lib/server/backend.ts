@@ -14,15 +14,10 @@ export const backendBase = () => (env.BACKEND_SERVICE_URL ?? 'http://127.0.0.1:8
 export const apiPrefix = () => env.BACKEND_API_PREFIX ?? '/api/v1';
 export const backendUrl = (path: string) => `${backendBase()}${apiPrefix()}${path.startsWith('/') ? path : `/${path}`}`;
 
-/**
- * Appel du backend SANS session utilisateur (parcours public : page caméra du lien de liveness).
- * Les appels authentifiés passent par `createApi(event)`.
- */
 export async function publicBackend(path: string, init: RequestInit = {}): Promise<Response> {
 	return fetch(backendUrl(path), { ...init, signal: init.signal ?? AbortSignal.timeout(60_000) });
 }
 
-/** Extrait un message lisible des erreurs FastAPI ({detail: str | [{msg}] }). */
 export function extractDetail(data: unknown, fallback: string): string {
 	if (!data || typeof data !== 'object') return typeof data === 'string' && data ? data : fallback;
 	const d = data as Record<string, any>;
@@ -44,7 +39,6 @@ export async function backendError(res: Response): Promise<{ status: number; cod
 		code = body?.code ?? body?.error?.code;
 		if (typeof body?.error?.message === 'string') message = body.error.message;
 	} catch {
-		/* corps non JSON */
 	}
 	return { status: res.status, code, message };
 }
@@ -76,10 +70,15 @@ export async function backendRequest(path: string, opts: RequestOptions = {}): P
 		body = opts.form;
 	}
 
-	try {
-		return await fetch(url, { method: opts.method ?? (body ? 'POST' : 'GET'), headers, body });
-	} catch {
-		throw new BackendError(503, 'backend_unreachable');
+	const method = opts.method ?? (body ? 'POST' : 'GET');
+	for (let attempt = 1; ; attempt++) {
+		try {
+			return await fetch(url, { method, headers, body });
+		} catch (e) {
+			console.error(`backend ${method} ${url.pathname} failed (attempt ${attempt})`, (e as Error).cause ?? e);
+			if (method !== 'GET' || attempt >= 8) throw new BackendError(503, 'backend_unreachable');
+			await new Promise((done) => setTimeout(done, attempt * 1000));
+		}
 	}
 }
 

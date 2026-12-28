@@ -1,11 +1,4 @@
-"""Détection, recadrage et comparaison de visages (OpenCV YuNet + SFace, modèles ONNX libres).
-
-- YuNet  : détection du visage et de 5 points (yeux, nez, coins de la bouche).
-- SFace  : empreinte faciale (128 dimensions) et similarité cosinus.
-
-Les modèles sont téléchargés une seule fois dans FACE_MODELS_DIR (ou copiés à la main en production
-sans accès Internet, voir `scripts/download_face_models.py`). Aucune image n'est envoyée à un tiers.
-"""
+"""Détection, recadrage et comparaison de visages (OpenCV YuNet + SFace, modèles ONNX libres)."""
 
 import logging
 import threading
@@ -32,7 +25,7 @@ MODELS = {
 }
 ENGINE = "opencv-yunet-sface"
 ENGINE_VERSION = "2023.1"
-MIN_MODEL_BYTES = 100_000  # un fichier plus petit est un pointeur Git LFS, pas un modèle
+MIN_MODEL_BYTES = 100_000
 
 
 class FaceEngineUnavailable(Exception):
@@ -41,10 +34,10 @@ class FaceEngineUnavailable(Exception):
 
 @dataclass(frozen=True)
 class Face:
-    box: tuple[float, float, float, float]  # x, y, largeur, hauteur
-    landmarks: tuple[tuple[float, float], ...]  # œil, œil, nez, bouche, bouche
+    box: tuple[float, float, float, float]
+    landmarks: tuple[tuple[float, float], ...]
     score: float
-    raw: np.ndarray  # ligne YuNet (15 valeurs) nécessaire à l'alignement SFace
+    raw: np.ndarray
 
     @property
     def area(self) -> float:
@@ -52,11 +45,7 @@ class Face:
 
     @property
     def yaw_ratio(self) -> float:
-        """Position du nez entre les deux yeux, centrée sur 0 (visage de face).
-
-        Sur une image non inversée (caméra brute), une valeur positive signifie que la personne
-        a tourné la tête vers SA gauche ; négative, vers SA droite.
-        """
+        """Position du nez entre les deux yeux, centrée sur 0 (visage de face)."""
         (ax, _), (bx, _) = sorted(self.landmarks[:2], key=lambda p: p[0])
         width = max(bx - ax, 1.0)
         return (self.landmarks[2][0] - ax) / width - 0.5
@@ -180,12 +169,11 @@ def set_face_engine(engine: FaceEngine | None) -> None:
         _engine = engine
 
 
-# ----------------------------------------------------------------------------- opérations métier
 
 
 @dataclass(frozen=True)
 class Portrait:
-    image: bytes  # JPEG recadré
+    image: bytes
     embedding: list[float]
     score: float
     box: tuple[int, int, int, int]
@@ -212,7 +200,7 @@ def extract_portrait(document_jpeg: bytes) -> Portrait | None:
     crop = crop_face(image, face)
     if crop.shape[0] < 48 or crop.shape[1] < 48:
         return None
-    if crop.shape[0] < 320:  # agrandit les petites photos pour un affichage lisible
+    if crop.shape[0] < 320:
         ratio = 320 / crop.shape[0]
         crop = cv2.resize(crop, (round(crop.shape[1] * ratio), 320), interpolation=cv2.INTER_CUBIC)
     vector = engine.embedding(image, face)

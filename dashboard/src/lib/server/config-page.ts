@@ -27,7 +27,6 @@ export async function saveConfig(event: Ev, page: ConfigPage) {
 	const fd = await event.request.formData();
 	const fields = page.sections.flatMap((s) => s.fields).map((f) => ({ ...f, required: false }));
 	const parsed = parseFields(fd, fields);
-	// Un secret laissé vide n'est pas envoyé (inchangé côté backend).
 	for (const f of fields) if (f.secret && !parsed.values[f.name]) delete parsed.values[f.name];
 	const reason = String(fd.get('reason') ?? '').trim();
 	const code = String(fd.get('step_up_code') ?? '').trim();

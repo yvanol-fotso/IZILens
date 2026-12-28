@@ -1,4 +1,3 @@
-/** Moteur de ressources + espaces Kafintech / client (généré puis maintenu à la main). */
 const admin = {
  "rx": {
   "ui": {

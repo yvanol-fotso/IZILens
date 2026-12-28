@@ -242,7 +242,7 @@ def verifications(_: Principal = Depends(platform), db: Session = Depends(get_db
         }
         for o in db.scalars(select(Organization).order_by(Organization.name))
     ]
-    tenants.sort(key=lambda t: (t["identity_validated"], t["organization"] or ""))  # non validées en premier
+    tenants.sort(key=lambda t: (t["identity_validated"], t["organization"] or ""))
     return {"counts": counts, "queue": [r for r in rows if r["status"] not in done], "history": [r for r in rows if r["status"] in done], "tenants": tenants}
 
 
@@ -282,7 +282,7 @@ def organizations(_: Principal = Depends(platform), db: Session = Depends(get_db
         for o in db.scalars(select(Organization))
     ]
     items.sort(key=lambda i: i["created_at"] or "", reverse=True)
-    items.sort(key=lambda i: i["identity_validated"])  # stable : non validées d'abord, les plus récentes en haut
+    items.sort(key=lambda i: i["identity_validated"])
     return {"items": items, "total": len(items)}
 
 
@@ -329,7 +329,7 @@ def suspend_organization(
     org = _org_or_404(db, organization_id)
     org.is_active, org.suspended_at, org.suspended_reason = False, utcnow(), payload.reason
     for user in db.scalars(select(User).where(User.organization_id == org.id)):
-        user.token_version += 1  # ferme les sessions ouvertes
+        user.token_version += 1
     audit_record(db, "organization.suspended", org, principal, payload.reason)
     db.commit()
     return {"id": str(org.id), "is_active": False}

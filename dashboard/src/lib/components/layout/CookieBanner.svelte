@@ -40,7 +40,6 @@
 			<strong>{t('cookieBanner.title')}</strong>
 			<p>{t('cookieBanner.text')} <a href="/cookies">{t('footer.cookies')}</a></p>
 		</div>
-		<!-- Accepter et refuser ont strictement le même poids visuel -->
 		<div class="btns">
 			<Button size="sm" variant="outline" onclick={() => consent.acceptAll()}>{t('cookieBanner.acceptAll')}</Button>
 			<Button size="sm" variant="outline" onclick={() => consent.rejectOptional()}>{t('cookieBanner.rejectAll')}</Button>

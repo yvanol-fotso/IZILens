@@ -27,8 +27,8 @@ LIVENESS_HEADER = "X-Liveness-Token"
 
 router = APIRouter(tags=["Liveness"])
 
-start_access = require_access(UserRole.ADMIN, UserRole.REVIEWER, UserRole.INTEGRATION, module="liveness")
-read_access = require_access(UserRole.ADMIN, UserRole.REVIEWER, UserRole.VIEWER, UserRole.INTEGRATION, module="kyc")
+start_access = require_access(UserRole.ADMIN, UserRole.INTEGRATION, module="liveness")
+read_access = require_access(UserRole.ADMIN, UserRole.INTEGRATION, module="kyc")
 
 
 @router.post(
@@ -73,7 +73,7 @@ def start(
 def start_video(
     case_id: uuid.UUID,
     background_tasks: BackgroundTasks,
-    video: UploadFile = File(..., description="MP4, MOV, WebM ou AVI, 80 Mo max"),
+    video: UploadFile = File(..., description="MP4, MOV, WebM ou AVI, 5 Mo max"),
     video_2: UploadFile | None = File(None, description="Seconde vidéo facultative (ex. rotation de la tête)"),
     principal: Principal = Depends(start_access),
     db: Session = Depends(get_db),
@@ -162,7 +162,6 @@ def biometric_sessions(
     return _list(principal, db, page, page_size, status, search, completed_only=True)
 
 
-# ----------------------------------------------------------------------------- parcours public (la personne vérifiée)
 
 
 def _session(request: Request, token: str | None, db: Session):

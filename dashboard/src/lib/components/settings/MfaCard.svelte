@@ -23,7 +23,6 @@
 		enc: (b: ArrayBuffer) => btoa(String.fromCharCode(...new Uint8Array(b))).replace(/\+/g, '-').replace(/\//g, '_').replace(/=+$/, '')
 	};
 
-	/** Enregistrement d'une passkey (WebAuthn) : options → navigateur → vérification backend. */
 	async function addPasskey() {
 		try {
 			const res = await fetch('/api/auth/passkeys/options', { method: 'POST' });

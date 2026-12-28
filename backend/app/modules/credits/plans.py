@@ -1,6 +1,6 @@
 """Crédits et modules inclus dans chaque forfait."""
 
-TRIAL_CREDITS = 20  # crédits de test offerts à l'inscription (clé sandbox)
+TRIAL_CREDITS = 20
 
 COSTS = {"kyc": 1, "liveness": 1, "kyb": 3}
 

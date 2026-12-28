@@ -17,7 +17,7 @@ class User(UUIDPrimaryKeyMixin, TimestampMixin, Base):
     )
     email: Mapped[str] = mapped_column(String(254), unique=True, index=True)
     full_name: Mapped[str] = mapped_column(String(120))
-    password_hash: Mapped[str | None] = mapped_column(String(255))  # None : compte OIDC uniquement
+    password_hash: Mapped[str | None] = mapped_column(String(255))
     role: Mapped[UserRole] = mapped_column(
         Enum(UserRole, native_enum=False, length=20, values_callable=lambda e: [m.value for m in e], name="user_role")
     )

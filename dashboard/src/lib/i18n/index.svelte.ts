@@ -4,7 +4,6 @@ import type { Locale } from './locales';
 
 const KEY = Symbol('izi-i18n');
 
-/** Instance i18n par requête (contexte Svelte) : pas d'état global partagé côté serveur. */
 export class I18n {
 	locale = $state<Locale>('fr');
 

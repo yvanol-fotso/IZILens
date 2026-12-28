@@ -3,7 +3,6 @@
 	import Photo from './Photo.svelte';
 	import type { PhotoId } from './photos';
 
-	/** Mosaïque « bento » : 1 grande photo + 4 petites (5 identifiants attendus). */
 	let { ids, bg = 'transparent', pad = '3.5rem' }: { ids: PhotoId[]; bg?: string; pad?: string } = $props();
 </script>
 

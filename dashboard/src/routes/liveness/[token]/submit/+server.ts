@@ -5,11 +5,6 @@ import type { RequestHandler } from './$types';
 const MAX_FRAME = 6 * 1024 * 1024;
 const PREFIX = /^data:image\/(jpeg|png|webp);base64,/;
 
-/**
- * Relais des captures vers le backend : le navigateur ne parle jamais directement à l'API.
- * Le navigateur envoie du JSON `{ frames: ["data:image/jpeg;base64,…", …] }` dans l'ordre du défi ;
- * on les retransmet en multipart (`frames` répété) à `POST /liveness/session/frames`.
- */
 export const POST: RequestHandler = async ({ params, request }) => {
 	let frames: unknown;
 	try {

@@ -8,7 +8,7 @@ from urllib.parse import quote
 
 STEP_SECONDS = 30
 DIGITS = 6
-WINDOW = 1  # tolérance d'un pas avant et après pour les décalages d'horloge
+WINDOW = 1
 
 
 def new_secret() -> str:

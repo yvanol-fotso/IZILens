@@ -1,12 +1,4 @@
-"""Liveness, photo du document et identité déclarée facultative.
-
-- table kyc_liveness_sessions ;
-- parcours plateforme « standard » : declared_match n'est plus obligatoire ;
-- nouveau parcours plateforme « kyc_liveness » (document + liveness + comparaison faciale).
-
-IMPORTANT : `down_revision` doit être l'identifiant `revision` de votre migration 0003
-(ouvrez migrations/versions/0003_*.py et copiez la valeur si elle diffère).
-"""
+"""Liveness, photo du document et identité déclarée facultative."""
 
 import uuid
 
@@ -24,7 +16,6 @@ depends_on = None
 
 def upgrade() -> None:
     bind = op.get_bind()
-    # Idempotent : l'API peut déjà avoir créé la table au démarrage (bootstrap liveness).
     if not sa.inspect(bind).has_table("kyc_liveness_sessions"):
         _create_table()
     _update_journeys(bind)

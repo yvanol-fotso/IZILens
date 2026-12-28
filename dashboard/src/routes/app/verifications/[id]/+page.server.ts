@@ -20,7 +20,6 @@ function originBase(url: URL): string | undefined {
 }
 
 export const actions: Actions = {
-	/** Liveness par lien / QR code. */
 	link: async (event) => {
 		requirePermission(event, 'cases:read');
 		const d = await event.request.formData();
@@ -38,7 +37,6 @@ export const actions: Actions = {
 		}
 	},
 
-	/** Liveness par vidéo(s) déposée(s). */
 	video: async (event) => {
 		requirePermission(event, 'cases:read');
 		const d = await event.request.formData();
@@ -55,14 +53,10 @@ export const actions: Actions = {
 			return fail(400, { mode: 'video', caseId: event.params.id, error: actionError(e).message });
 		}
 	},
-	/** Génère le lien de liveness (QR code + e-mail facultatif). Le lien n'est renvoyé qu'une fois. */
 	liveness: async (event) => {
-		// Le backend vérifie le rôle (admin, reviewer, intégration) et le module « liveness » de l'organisation.
 		requirePermission(event, 'cases:read');
 		const d = await event.request.formData();
 		const email = String(d.get('email') ?? '').trim();
-		// Le lien (et le QR code) reprend l'adresse sous laquelle le dashboard est ouvert, pour qu'un téléphone puisse
-		// l'ouvrir (IP du réseau local, tunnel ou domaine). Sur localhost, on laisse LIVENESS_BASE_URL du backend.
 		const local = ['localhost', '127.0.0.1', '[::1]'].includes(event.url.hostname);
 		const base_url = local ? undefined : `${event.url.origin}/liveness`;
 		try {

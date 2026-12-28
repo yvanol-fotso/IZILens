@@ -9,7 +9,6 @@ export interface FaqGroup {
 	items: { q: string; a: string; html: string }[];
 }
 
-/** Questions livrées avec le site : affichées tant que rien n'est publié depuis l'administration. */
 export const builtinFaq = (locale: Locale) => (locale === 'en' ? mkEn : mkFr).faq.groups;
 
 const item = (q: string, a: string) => ({ q, a, html: buildDoc(a, q, '').html });
@@ -27,7 +26,6 @@ export async function loadFaq(locale: Locale): Promise<FaqGroup[]> {
 			return [...groups.values()];
 		}
 	} catch {
-		/* back-end indisponible : texte d'origine */
 	}
 	return builtinFaq(locale).map((g) => ({ title: g.title, items: g.items.map((f) => item(f.q, f.a)) }));
 }

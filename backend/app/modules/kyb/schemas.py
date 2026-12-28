@@ -5,12 +5,12 @@ from typing import Any
 from pydantic import BaseModel, ConfigDict, Field, field_validator
 
 DOC_TYPES = (
-    "registration_certificate",  # extrait RCCM / Kbis / certificat d'immatriculation (obligatoire)
-    "articles_of_association",  # statuts
-    "proof_of_address",  # justificatif de siège
-    "tax_certificate",  # attestation fiscale / NIU
-    "director_id",  # pièce d'identité du dirigeant
-    "ubo_declaration",  # déclaration des bénéficiaires effectifs
+    "registration_certificate",
+    "articles_of_association",
+    "proof_of_address",
+    "tax_certificate",
+    "director_id",
+    "ubo_declaration",
     "other",
 )
 REQUIRED_DOCS = ("registration_certificate",)
@@ -31,14 +31,14 @@ class Person(BaseModel):
 
 class KybCheck(BaseModel):
     type: str
-    status: str  # passed | failed | inconclusive | warning
+    status: str
     required: bool = False
     details: dict[str, Any] = {}
 
 
 class KybFlag(BaseModel):
     code: str
-    severity: str  # low | medium | high
+    severity: str
     message: str
 
 

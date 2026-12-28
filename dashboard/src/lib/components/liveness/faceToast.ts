@@ -1,6 +1,5 @@
 import { toast } from '$lib/stores/toast';
 
-/** Message de fin de vérification faciale (retour de la capture, ou résultat reçu depuis un téléphone). */
 export function faceToast(status: string, locale: string, path: string) {
 	const en = locale === 'en';
 	if (status === 'failed') {

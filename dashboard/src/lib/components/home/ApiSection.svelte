@@ -15,7 +15,6 @@
 				<Button href="/developers#docs" size="lg" variant="outline" class="ghost-light">{t('home.api.secondary')}</Button>
 			</div>
 		</div>
-		<!-- L'illustration contient déjà l'exemple d'appel POST /v1/kyc/verifications -->
 		<div class="media" use:reveal={{ delay: 100 }}>
 			<Img src="/marketing/home/developer-api" alt={t('home.images.api')} ratio="8/7" />
 		</div>

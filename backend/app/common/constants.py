@@ -1,6 +1,5 @@
 API_PREFIX = "/api/v1"
 KNOWN_MODULES = frozenset({"kyc", "kyb", "liveness", "biometrics", "aml", "api"})
-# Valeur de repli ; la liste effective vient de DEFAULT_MODULES (.env), voir default_modules().
 DEFAULT_MODULES = ["kyc", "kyb", "liveness", "api"]
 
 

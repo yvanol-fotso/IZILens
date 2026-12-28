@@ -1,15 +1,8 @@
-/* ═══════════════════════════════════════════════════════════════════════════
-   IZI LENS — design tokens globaux
-   Pour re-thématiser le site ou le dashboard : modifiez uniquement CE fichier.
-   Les composants utilisent exclusivement ces variables (SCSS local par composant).
-   ═══════════════════════════════════════════════════════════════════════════ */
 
 :root {
-	/* Typographie */
 	--font-sans: 'Manrope Variable', 'Manrope', system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif;
 	--font-mono: ui-monospace, 'SFMono-Regular', Menlo, Consolas, monospace;
 
-	/* Palette de marque (inspirée de la charte fournie, non copiée) */
 	--brand-cyan: #22c7f2;
 	--brand-cyan-600: #19aad3;
 	--brand-blue: #008fcb;
@@ -22,7 +15,6 @@
 	--accent-orange: #ff9f1a;
 	--accent-rose: #ff5470;
 
-	/* Rayons — du plus discret au plus expressif */
 	--radius-xs: 6px;
 	--radius-sm: 10px;
 	--radius: 14px;
@@ -30,7 +22,6 @@
 	--radius-xl: 34px;
 	--radius-pill: 999px;
 
-	/* Échelle typographique */
 	--fs-xs: 0.78rem;
 	--fs-sm: 0.875rem;
 	--fs-md: 1rem;
@@ -40,7 +31,6 @@
 	--fs-3xl: clamp(2rem, 1.5rem + 2vw, 2.75rem);
 	--fs-hero: clamp(2.5rem, 1.6rem + 4.2vw, 4.75rem);
 
-	/* Mise en page */
 	--container: 1200px;
 	--header-h: 72px;
 	--sidebar-w: 268px;
@@ -51,7 +41,6 @@
 	--z-toast: 120;
 }
 
-/* ── Thème clair (défaut) ─────────────────────────────────────────────────── */
 :root,
 [data-theme='light'] {
 	color-scheme: light;
@@ -87,7 +76,6 @@
 	--scrim: rgb(7 27 53 / 0.55);
 }
 
-/* ── Thème sombre ─────────────────────────────────────────────────────────── */
 [data-theme='dark'] {
 	color-scheme: dark;
 	--bg: #050f1f;
@@ -122,7 +110,6 @@
 	--scrim: rgb(2 8 18 / 0.7);
 }
 
-/* ── Reset & base ─────────────────────────────────────────────────────────── */
 *,
 *::before,
 *::after {
@@ -169,7 +156,6 @@ table { border-collapse: collapse; width: 100%; }
 }
 [hidden] { display: none !important; }
 
-/* ── Utilitaires partagés ─────────────────────────────────────────────────── */
 .container {
 	width: min(100% - 2.5rem, var(--container));
 	margin-inline: auto;
@@ -190,7 +176,6 @@ table { border-collapse: collapse; width: 100%; }
 }
 .skip-link:focus { top: 1rem; }
 
-/* Apparition à l'entrée (action `reveal`) */
 .reveal { opacity: 0; transform: translateY(14px); transition: opacity 0.6s var(--ease) var(--reveal-delay, 0ms), transform 0.6s var(--ease) var(--reveal-delay, 0ms); }
 .reveal-in { opacity: 1; transform: none; }
 
@@ -199,5 +184,4 @@ table { border-collapse: collapse; width: 100%; }
 	*, *::before, *::after { animation-duration: 0.001ms !important; animation-iteration-count: 1 !important; transition-duration: 0.001ms !important; }
 }
 
-/* Scrollbars discrètes */
 * { scrollbar-width: thin; scrollbar-color: var(--border-strong) transparent; }

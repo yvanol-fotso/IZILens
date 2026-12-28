@@ -1,4 +1,3 @@
-// live: active | soon: visible, click blocked | hidden: not shown
 export type Availability = 'live' | 'soon' | 'hidden';
 
 export const FEATURES = {

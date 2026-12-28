@@ -32,7 +32,6 @@
 				<a href="/">{t('footer.links.home')}</a>
 				<a href="/services">{t('footer.links.services')}</a>
 				<a href="/solutions">{t('footer.links.solutions')}</a>
-				<!-- Lien corrigé vers la nouvelle page de tarifs -->
 				<a href="/pricing">{t('footer.links.pricing')}</a>
 			</div>
 			<div>

@@ -13,7 +13,6 @@
 	const can = (a: string) => (c.allowed_actions ?? []).includes(a);
 	let busy = $state(false);
 
-	// Rafraîchit tant que l'analyse automatique tourne.
 	let timer: ReturnType<typeof setInterval> | null = null;
 	$effect(() => {
 		if (c.status === 'processing' && !timer) timer = setInterval(() => invalidateAll(), 2500);

@@ -5,7 +5,6 @@
 	import Badge from './Badge.svelte';
 	import PageHeader from './PageHeader.svelte';
 
-	/** Page « module en préparation » : l'interface est réservée, le backend se branche plus tard. */
 	let { title, subtitle, features, icon: Icon, children }: { title: string; subtitle: string; features: string[]; icon: Component<any>; children?: Snippet } = $props();
 	const { t } = getI18n();
 </script>

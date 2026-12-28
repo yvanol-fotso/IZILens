@@ -1,8 +1,3 @@
-/**
- * Grille tarifaire par défaut (utilisée seulement pour ce que le back-end ne définit pas).
- * Priorité : GET /public/pricing > ces valeurs, champ par champ (voir lib/server/content.ts).
- * Montants CAD : grille commerciale validée. Autres devises : équivalences à confirmer.
- */
 export const DEFAULT_PRICING_GRID = {
 	plans: {
 		starter: {
@@ -40,7 +35,6 @@ export type PriceGrid = typeof DEFAULT_PRICING_GRID;
 export type Plan = 'starter' | 'business' | 'enterprise';
 export type Service = 'kyc' | 'kyb' | 'biometrics' | 'data_check';
 
-/** Complète la grille du back-end avec les valeurs par défaut : toute valeur définie côté back-end gagne. */
 export function withDefaults<T>(remote: unknown, fallback: T): T {
 	if (fallback && typeof fallback === 'object') {
 		const source = remote && typeof remote === 'object' ? (remote as Record<string, unknown>) : {};
@@ -48,7 +42,6 @@ export function withDefaults<T>(remote: unknown, fallback: T): T {
 		for (const [k, v] of Object.entries(fallback)) merged[k] = withDefaults(source[k], v);
 		return merged as T;
 	}
-	// Certains back-ends sérialisent les décimaux en texte ("1.25").
 	if (typeof fallback === 'number') {
 		const n = typeof remote === 'string' && remote.trim() ? Number(remote) : remote;
 		return typeof n === 'number' && Number.isFinite(n) ? (n as T) : fallback;

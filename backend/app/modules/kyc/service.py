@@ -83,7 +83,6 @@ class CaseParams:
     onboarding: bool = False
 
 
-# ----------------------------------------------------------------------------- historique et transitions
 
 
 def record_event(
@@ -118,7 +117,7 @@ def transition(
     """Applique le diagramme d'états : toute évolution de statut est validée, historisée et notifiée."""
     current = case.status
     if case.is_onboarding and to in (CaseStatus.VERIFIED, CaseStatus.NOT_VERIFIED) and reason not in ("VERIFIED_MANUAL", "REJECTED_MANUAL"):
-        to, reason = CaseStatus.MANUAL_REVIEW, "MANUAL_REVIEW_REQUIRED"  # jamais de décision automatique sur l'identité du client
+        to, reason = CaseStatus.MANUAL_REVIEW, "MANUAL_REVIEW_REQUIRED"
     if current == to:
         case.status_reason = reason
         return
@@ -147,7 +146,6 @@ def transition(
         credits.sync_onboarding(db, case)
 
 
-# ----------------------------------------------------------------------------- tentatives
 
 
 def _used(case: KycCase, kind: str) -> int:
@@ -174,7 +172,6 @@ def _start_attempt(db: Session, case: KycCase, kind: AttemptKind, actor: Actor, 
     return attempt
 
 
-# ----------------------------------------------------------------------------- création et dépôt
 
 
 def _validate_reference(db: Session, organization_id: uuid.UUID, reference: str | None) -> None:
@@ -377,7 +374,6 @@ def record_consent(db: Session, case: KycCase, actor: Actor, terms_version: str,
     db.commit()
 
 
-# ----------------------------------------------------------------------------- traitement
 
 
 def _add_check(
@@ -405,11 +401,7 @@ def _add_check(
 
 
 def _test_outcome(case: KycCase, checks: dict[str, dict]) -> tuple[CaseStatus, str]:
-    """Statut d'un dossier de test : IZI LENS ne décide pas, il renvoie les données extraites.
-
-    done (extraction terminée), unreadable (document illisible), failed (incident technique) ;
-    in_progress tant qu'une vérification faciale exigée par le parcours n'est pas arrivée.
-    """
+    """Statut d'un dossier de test : IZI LENS ne décide pas, il renvoie les données extraites."""
     if any(c["status"] == "error" for c in checks.values()):
         return CaseStatus.FAILED, "TECHNICAL_ERROR"
     fields = (case.extracted_data or {}).get("fields") or {}
@@ -528,11 +520,7 @@ def _latest_documents(case: KycCase) -> dict[DocumentSide, KycDocument]:
 
 
 def _extract_portrait(db: Session, case: KycCase, attempt: KycAttempt, front_bytes: bytes) -> dict[str, Any]:
-    """Recadre la photo d'identité du recto, la stocke (chiffrée) et garde son empreinte faciale pour la comparaison.
-
-    Ne bloque jamais le traitement documentaire : en cas d'absence de visage ou de moteur indisponible,
-    le motif est conservé et la comparaison faciale sera « non concluante » (revue humaine).
-    """
+    """Recadre la photo d'identité du recto, la stocke (chiffrée) et garde son empreinte faciale pour la comparaison."""
     try:
         portrait = faces.extract_portrait(front_bytes)
     except faces.FaceEngineUnavailable:
@@ -675,11 +663,7 @@ BIOMETRIC_OPEN_STATUSES = (CaseStatus.IN_PROGRESS, CaseStatus.PROCESSING, CaseSt
 def record_biometric_results(
     db: Session, case: KycCase, actor: Actor, results: list[CheckResult], *, engine: str, version: str
 ) -> None:
-    """Enregistre liveness + comparaison faciale en une fois, puis réévalue le dossier une seule fois.
-
-    - parcours exigeant la biométrie : le dossier quitte « en attente » vers revue ou validation selon les règles ;
-    - dossier déjà en revue : seuls signaux et risque sont mis à jour, la décision reste humaine.
-    """
+    """Enregistre liveness + comparaison faciale en une fois, puis réévalue le dossier une seule fois."""
     if case.status not in BIOMETRIC_OPEN_STATUSES:
         raise Conflict("This case does not accept a new check result", code="INVALID_STATE")
     for result in results:
@@ -697,7 +681,6 @@ def record_biometric_results(
         apply_evaluation(db, case, None, actor)
 
 
-# ----------------------------------------------------------------------------- revue humaine
 
 
 def _review_authority(case: KycCase, principal: Principal) -> None:
@@ -724,7 +707,7 @@ def assign_case(db: Session, principal: Principal, case: KycCase, assignee_id: u
         raise ValidationFailed("Analyst not found or inactive", code="ASSIGNEE_INVALID")
     team = case.review_team or "either"
     is_platform = user.role in PLATFORM_ROLES
-    same_org = user.organization_id == case.organization_id and user.role in (UserRole.ADMIN, UserRole.REVIEWER)
+    same_org = user.organization_id == case.organization_id and user.role in (UserRole.ADMIN)
     if not ((is_platform and team in ("platform", "either")) or (same_org and team in ("client", "either"))):
         raise ValidationFailed("Cet utilisateur ne peut pas examiner ce dossier", code="ASSIGNEE_NOT_ALLOWED")
     if target != principal.actor_id and principal.role not in (
@@ -765,7 +748,6 @@ def decide(db: Session, principal: Principal, case: KycCase, payload: DecisionRe
             "Approuver un dossier à risque élevé exige une justification", code="REASON_REQUIRED_FOR_HIGH_RISK"
         )
     missing = biometric_unsatisfied(case) if approving else []
-    # Go-live : la validation porte sur la pièce ET le liveness.
     sessions = getattr(case, "liveness_sessions", None) or []
     if approving and case.is_onboarding and "liveness" not in missing and not any(s.status in ("passed", "review") for s in sessions):
         missing = [*missing, "liveness"]
@@ -821,7 +803,6 @@ def request_action(db: Session, principal: Principal, case: KycCase, reason: str
     return case
 
 
-# ----------------------------------------------------------------------------- back-office
 
 
 def admin_transition(db: Session, principal: Principal, case: KycCase, to: CaseStatus, reason: str, exception: bool) -> KycCase:
@@ -931,8 +912,7 @@ def scoped_case_by_id(db: Session, case_id: uuid.UUID) -> KycCase:
 
 
 def scoped_case(db: Session, principal: Principal, case_id: uuid.UUID, *, allow_onboarding: bool = False) -> KycCase:
-    """Dossier visible par le principal. Le dossier d'identité du go-live appartient à Kafintech : le client ne
-    peut plus le consulter après dépôt (`allow_onboarding` sert uniquement à y ajouter son liveness)."""
+    """Dossier visible par le principal. Le dossier d'identité du go-live appartient à Kafintech : le client ne"""
     platform = principal.role in PLATFORM_ROLES
     case = repository.get_case(db, case_id, None if platform else principal.organization_id)
     if case is None or (case.is_onboarding and not platform and not allow_onboarding):

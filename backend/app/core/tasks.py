@@ -1,10 +1,4 @@
-"""File de tâches : en développement, tâche de fond dans le processus API ; en charge, file Redis + workers.
-
-TASK_QUEUE=inline  → BackgroundTasks de FastAPI (aucune dépendance).
-TASK_QUEUE=redis   → la tâche est poussée dans Redis et exécutée par `python -m app.worker`
-                     (autant de workers que nécessaire, sur une ou plusieurs machines).
-Si Redis est injoignable, la tâche est exécutée en ligne : une demande n'est jamais perdue.
-"""
+"""File de tâches : en développement, tâche de fond dans le processus API ; en charge, file Redis + workers."""
 
 import json
 import logging

@@ -48,7 +48,6 @@ def test_every_template_renders_in_both_languages():
     for name, by_locale in TEMPLATES.items():
         for locale in ("fr", "en"):
             subject, body = by_locale[locale]
-            # Tout paramètre ajouté plus tard à un modèle est complété automatiquement.
             merged = {**{field: "x" for field in _fields(subject) | _fields(body)}, **params}
             rendered_subject, rendered_body = render(name, locale, merged)
             assert rendered_subject and rendered_body

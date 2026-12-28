@@ -1,14 +1,4 @@
-"""KYB : création du dossier entreprise, analyse automatique des documents, revue humaine.
-
-Contrôles automatiques (aucun refus automatique : la décision reste humaine) :
-- documents_required    : extrait d'immatriculation (RCCM / Kbis / registre) fourni ;
-- documents_recommended : statuts et justificatif de siège ;
-- file_integrity        : fichiers réellement PDF / JPEG / PNG et lisibles ;
-- registration_format   : numéro d'immatriculation plausible (format RCCM pour l'espace OHADA) ;
-- name_in_documents     : raison sociale et numéro retrouvés dans le texte des documents (PDF texte, OCR images) ;
-- representatives       : au moins un dirigeant déclaré ;
-- duplicates            : même entreprise ou même fichier déjà soumis dans l'organisation.
-"""
+"""KYB : création du dossier entreprise, analyse automatique des documents, revue humaine."""
 
 import hashlib
 import io
@@ -39,11 +29,10 @@ logger = logging.getLogger("app.kyb")
 
 OHADA = {"CM", "CI", "SN", "BJ", "TG", "GA", "CD", "CG", "BF", "ML", "NE", "TD", "CF", "GN", "GQ", "KM", "GW"}
 SIGNATURES = {b"%PDF": "application/pdf", b"\xff\xd8\xff": "image/jpeg", b"\x89PNG\r\n\x1a\n": "image/png"}
-OPEN_STATUSES = ("processing", "action_required", "failed")  # statuts: processing, done, action_required, failed
+OPEN_STATUSES = ("processing", "action_required", "failed")
 MAX_DOC_MB = 15
 
 
-# ----------------------------------------------------------------------------- utilitaires
 
 
 def _norm(text: str | None) -> str:
@@ -70,7 +59,6 @@ def scoped_case(db: Session, principal: Principal, case_id: uuid.UUID) -> KybCas
     return case
 
 
-# ----------------------------------------------------------------------------- création
 
 
 def _parse_people(raw: list[dict] | None) -> list[dict]:
@@ -206,7 +194,6 @@ def _safe_delete(key: str) -> None:
         logger.warning("Suppression du fichier %s impossible", key)
 
 
-# ----------------------------------------------------------------------------- analyse
 
 
 def _document_text(document: KybDocument, data: bytes) -> str:
@@ -244,7 +231,6 @@ def _integrity(document: KybDocument, data: bytes) -> str | None:
 def _registration_format(case: KybCase) -> tuple[str, dict]:
     number = case.registration_number.upper()
     if case.country_code in OHADA:
-        # RCCM : ex. RC/DLA/2019/B/1234, CM-DLA-01-2019-B12-01234, RCCM CI-ABJ-2018-B-12345
         ok = bool(re.search(r"\bRC|RCCM|^[A-Z]{2}[-/ ]?[A-Z]{3}", number)) and bool(re.search(r"\d{3,}", number))
         return ("passed" if ok else "warning"), {"expected": "RCCM (OHADA)", "value": case.registration_number}
     ok = bool(re.fullmatch(r"[A-Z0-9][A-Z0-9 ./\-]{2,40}", number)) and bool(re.search(r"\d", number))
@@ -381,17 +367,15 @@ def run_analysis(case_id: uuid.UUID) -> None:
         db.close()
 
 
-# ----------------------------------------------------------------------------- revue
 
 
 def allowed_actions(case: KybCase, role: UserRole) -> list[str]:
     actions = []
-    if case.status in OPEN_STATUSES and role in (UserRole.ADMIN, UserRole.REVIEWER, UserRole.INTEGRATION, *PLATFORM_ROLES):
+    if case.status in OPEN_STATUSES and role in (UserRole.ADMIN, UserRole.INTEGRATION, *PLATFORM_ROLES):
         actions += ["add_documents", "reanalyze"]
     return actions
 
 
-# ----------------------------------------------------------------------------- lecture
 
 
 def summary(case: KybCase) -> dict:
@@ -429,7 +413,7 @@ def detail(case: KybCase, role: UserRole) -> dict:
         "flags": case.flags or [],
         "documents": case.documents,
         "events": list(reversed(case.events or [])),
-        "extracted": case.extracted if role != UserRole.VIEWER else None,
+        "extracted": case.extracted,
         "created_by": case.created_by,
         "decision_reason": case.decision_reason,
         "allowed_actions": allowed_actions(case, role),

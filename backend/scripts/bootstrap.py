@@ -69,8 +69,6 @@ def main() -> None:
             created: dict[str, tuple[User | None, str]] = {}
             for key, email, name, role, org_id in (
                 ("admin", "admin@demo-bank.com", "Admin Demo", UserRole.ADMIN, organization.id),
-                ("reviewer", "reviewer@demo-bank.com", "Reviewer Demo", UserRole.REVIEWER, organization.id),
-                ("viewer", "viewer@demo-bank.com", "Viewer Demo", UserRole.VIEWER, organization.id),
                 ("compliance", "compliance@izilens.com", "Conformité IZI LENS", UserRole.PLATFORM_COMPLIANCE, None),
             ):
                 pwd = new_password()
@@ -82,8 +80,6 @@ def main() -> None:
             print(f"+ organisation de démonstration : {organization.name} (modules : {', '.join(organization.enabled_modules)})")
             for key, email in (
                 ("admin", "admin@demo-bank.com"),
-                ("reviewer", "reviewer@demo-bank.com"),
-                ("viewer", "viewer@demo-bank.com"),
                 ("compliance", "compliance@izilens.com"),
             ):
                 user, pwd = created[key]

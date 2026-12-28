@@ -1,8 +1,4 @@
-"""Télécharge les modèles de visage (YuNet + SFace) dans FACE_MODELS_DIR.
-
-Usage : python scripts/download_face_models.py
-En production sans accès Internet : lancez-le sur une machine connectée et copiez le dossier var/models.
-"""
+"""Télécharge les modèles de visage (YuNet + SFace) dans FACE_MODELS_DIR."""
 
 import sys
 from pathlib import Path

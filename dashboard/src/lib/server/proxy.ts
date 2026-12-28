@@ -4,16 +4,10 @@ import { backendUrl } from './backend';
 const HOP_BY_HOP = ['connection', 'keep-alive', 'transfer-encoding', 'content-encoding', 'content-length', 'set-cookie'];
 
 interface ProxyOptions {
-	/** Préfixe côté backend (après BACKEND_API_PREFIX). */
 	target: string;
-	/** Chemins interdits (regex sur le sous-chemin). */
 	deny?: RegExp[];
 }
 
-/**
- * Proxy générique navigateur → backend : ajoute le Bearer depuis le cookie httpOnly,
- * le navigateur ne voit jamais le jeton.
- */
 export async function proxyToBackend(event: RequestEvent, { target, deny = [] }: ProxyOptions): Promise<Response> {
 	const { request, url, locals } = event;
 	const sub = (event.params.path ?? '').replace(/^\/+/, '');

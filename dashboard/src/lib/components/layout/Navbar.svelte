@@ -87,7 +87,6 @@
 {/if}
 
 <style lang="scss">
-	/* Fond navy permanent : le texte blanc reste lisible sur les pages à fond clair (mode light). */
 	.nav {
 		position: fixed;
 		inset: 0 0 auto 0;
@@ -101,7 +100,6 @@
 		&.scrolled { background: rgb(7 27 53 / 0.97); box-shadow: 0 4px 20px rgb(0 0 0 / 0.18); }
 	}
 
-	/* La navbar est plus large que le contenu : les libellés FR sont plus longs que les EN. */
 	.bar {
 		height: 100%;
 		display: flex;
@@ -110,7 +108,6 @@
 		width: min(100% - 2.5rem, 1380px);
 	}
 
-	/* nowrap : empêche « À propos » (FR) de se couper sur deux lignes. */
 	.links {
 		display: flex; align-items: center; gap: 0; flex: 1; min-width: 0;
 		a, .dd-btn {
@@ -137,11 +134,9 @@
 	@keyframes drop { from { opacity: 0; transform: translateY(-6px); } }
 	@keyframes slide { from { transform: translateX(30px); opacity: 0; } }
 
-	/* Écrans moyens : on masque « Se connecter » (il reste disponible dans le menu mobile). */
 	@media (max-width: 1500px) {
 		.signin { display: none; }
 	}
-	/* En dessous : menu burger. */
 	@media (max-width: 1340px) {
 		.links, .signin, .right :global(.cta) { display: none; }
 		.burger { display: grid; }

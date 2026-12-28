@@ -23,7 +23,6 @@ export const load: PageServerLoad = async (event) => {
 	return { locale, items, current, builtinCount: builtinFaq(locale).reduce((n, g) => n + g.items.length, 0) };
 };
 
-/** Copie les questions d'origine du site dans la base et les publie (les doublons sont ignorés). */
 async function importBuiltin(api: ReturnType<typeof createApi>, locale: 'fr' | 'en') {
 	const { items } = await api.get<{ items: Entry[] }>(listPath(locale));
 	const known = new Set(items.map((i) => i.title));
@@ -67,7 +66,6 @@ export const actions: Actions = {
 			let entryId = id;
 			if (id) await api.patch(EP.admin.cmsOne(id), fields);
 			else {
-				// Première question : on reprend d'abord celles du site, sinon elles disparaîtraient de la page publique.
 				const { items } = await api.get<{ items: Entry[] }>(listPath(locale));
 				if (!items.length) await importBuiltin(api, locale);
 				const slug = `${slugify(fields.title)}-${crypto.randomUUID().slice(0, 6)}`;
