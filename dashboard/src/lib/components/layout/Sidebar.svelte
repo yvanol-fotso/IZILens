@@ -8,7 +8,7 @@
 	import { getI18n } from '$lib/i18n/index.svelte';
 	import { sidebarOpen } from '$lib/stores/ui';
 	import type { SessionUser } from '$lib/types';
-	import { Badge, Logo } from '$lib/components/shared';
+	import { Avatar, Badge, Logo } from '$lib/components/shared';
 
 	let { user }: { user: SessionUser } = $props();
 	const i18n = getI18n();
@@ -58,9 +58,15 @@
 			{/each}
 		{/if}
 	</nav>
-	<a class="back" href="/"><ArrowLeft size={16} />{i18n.locale === 'en' ? 'Back to website' : 'Retour au site'}</a>
-	<div class="org">
-		<span>{user.organization?.name ?? 'Kafintech'}</span>
+	<div class="side-footer">
+		<a class="back" href="/"><ArrowLeft size={16} />{i18n.locale === 'en' ? 'Back to website' : 'Retour au site'}</a>
+		<div class="account">
+			<Avatar name={user.organization?.name ?? 'Kafintech'} size={34} />
+			<div>
+				<b>{user.organization?.name ?? 'Kafintech'}</b>
+				<small>{user.full_name}</small>
+			</div>
+		</div>
 	</div>
 {/snippet}
 
@@ -75,7 +81,6 @@
 {/if}
 
 <style lang="scss">
-	.back { display: flex; align-items: center; gap: 0.5rem; margin: 0 0.75rem 0.5rem; padding: 0.6rem 0.8rem; border-radius: var(--radius); color: #c2d3ea; text-decoration: none; font-size: var(--fs-sm); font-weight: 600; border: 1px solid rgb(255 255 255 / 0.14); &:hover { background: rgb(255 255 255 / 0.08); color: #fff; } }
 	.side { position: sticky; top: 0; height: 100dvh; width: var(--sidebar-w); flex-shrink: 0; background: var(--brand-navy); color: #c2d3ea; display: flex; flex-direction: column; border-right: 1px solid rgb(255 255 255 / 0.06); }
 	.head { padding: 1.25rem 1.3rem 1rem; }
 	nav { flex: 1; overflow-y: auto; padding: 0.25rem 0.8rem 1rem; display: grid; gap: 1.1rem; align-content: start; }
@@ -86,7 +91,12 @@
 		&.active { background: linear-gradient(90deg, rgb(34 199 242 / 0.2), rgb(34 199 242 / 0.04)); color: #fff; box-shadow: inset 3px 0 0 var(--brand-cyan); :global(svg) { color: var(--brand-cyan); } } }
 	.locked { opacity: 0.55; cursor: not-allowed; user-select: none; &:hover { background: none; color: #c2d3ea; } }
 	.admin { padding-top: 0.9rem; border-top: 1px dashed rgb(255 255 255 / 0.12); h3 { color: var(--accent-orange); } }
-	.org { padding: 0.9rem 1.3rem; border-top: 1px solid rgb(255 255 255 / 0.07); font-size: var(--fs-xs); font-weight: 700; color: #8aa4c4; }
+	.side-footer { display: grid; gap: 0.7rem; padding: 0.8rem; border-top: 1px solid rgb(255 255 255 / 0.09); }
+	.side-footer .back { justify-content: center; border: 1px solid rgb(255 255 255 / 0.14); }
+	.account { display: flex; align-items: center; gap: 0.65rem; min-width: 0; padding: 0 0.35rem 0.15rem;
+		div { display: grid; min-width: 0; line-height: 1.3; }
+		b, small { overflow: hidden; white-space: nowrap; text-overflow: ellipsis; }
+		b { font-size: var(--fs-sm); color: #fff; } small { font-size: var(--fs-xs); color: #8aa4c4; } }
 	.scrim { position: fixed; inset: 0; background: var(--scrim); z-index: var(--z-drawer); }
 	.drawer { position: fixed; inset: 0 auto 0 0; z-index: calc(var(--z-drawer) + 1); animation: slide 0.25s var(--ease); }
 	.close { position: absolute; top: 1rem; right: 0.8rem; background: none; border: 0; color: #fff; display: grid; z-index: 1; }

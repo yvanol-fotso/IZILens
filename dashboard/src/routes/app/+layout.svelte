@@ -2,9 +2,23 @@
 	import type { Snippet } from 'svelte';
 	import { Sidebar, Topbar } from '$lib/components/layout';
 	import { getI18n } from '$lib/i18n/index.svelte';
+	import { afterNavigate, goto } from '$app/navigation';
+	import { page } from '$app/state';
+	import { faceToast } from '$lib/components/liveness/faceToast';
 
 	let { data, children }: { data: { user: import('$lib/types').SessionUser; pending?: number }; children: Snippet } = $props();
-	const { t } = getI18n();
+	const i18n = getI18n();
+	const { t } = i18n;
+
+	// Retour d'une vérification faciale (?face=passed|review|failed) : confirmation, puis nettoyage de l'adresse.
+	afterNavigate(() => {
+		const status = page.url.searchParams.get('face');
+		if (!status) return;
+		faceToast(status, i18n.locale, page.url.pathname);
+		const url = new URL(page.url);
+		url.searchParams.delete('face');
+		void goto(url.pathname + url.search, { replaceState: true, keepFocus: true, noScroll: true });
+	});
 </script>
 
 <svelte:head><title>{t('meta.app')} · IZI LENS</title><meta name="robots" content="noindex" /></svelte:head>

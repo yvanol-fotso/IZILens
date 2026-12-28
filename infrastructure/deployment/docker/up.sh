@@ -1,5 +1,5 @@
 #!/usr/bin/env bash
-# Démarre / met à jour IZI LENS en Docker : bash up.sh   (depuis ce dossier)
+# start / met à jour IZI LENS en Docker : bash up.sh 
 set -euo pipefail
 cd "$(dirname "$0")"
 [ -f .env ] || { echo "Créez d'abord .env : cp .env.docker.example .env"; exit 1; }

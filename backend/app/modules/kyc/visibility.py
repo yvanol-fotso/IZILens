@@ -15,7 +15,8 @@ from app.modules.kyc.states import UPLOADABLE
 from app.shared.i18n import messages as i18n
 
 PERSONAL_DATA_ROLES = frozenset({UserRole.ADMIN, UserRole.REVIEWER, UserRole.INTEGRATION}) | PLATFORM_ROLES
-DOCUMENT_ROLES = frozenset({UserRole.ADMIN, UserRole.REVIEWER}) | PLATFORM_ROLES
+# Les images déposées (pièces, portrait, visage capturé) ne sont relisibles que par Kafintech : jamais par le client.
+DOCUMENT_ROLES = PLATFORM_ROLES
 REVIEW_ROLES = frozenset({UserRole.ADMIN, UserRole.REVIEWER}) | PLATFORM_ROLES
 LIMITED_KINDS = ("recapture", "data_correction", "technical_retry")
 

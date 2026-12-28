@@ -765,6 +765,10 @@ def decide(db: Session, principal: Principal, case: KycCase, payload: DecisionRe
             "Approuver un dossier à risque élevé exige une justification", code="REASON_REQUIRED_FOR_HIGH_RISK"
         )
     missing = biometric_unsatisfied(case) if approving else []
+    # Go-live : la validation porte sur la pièce ET le liveness.
+    sessions = getattr(case, "liveness_sessions", None) or []
+    if approving and case.is_onboarding and "liveness" not in missing and not any(s.status in ("passed", "review") for s in sessions):
+        missing = [*missing, "liveness"]
     if missing:
         formal = payload.exception and principal.role in PLATFORM_ROLES and reason and len(reason) >= MIN_JUSTIFICATION
         if not formal:
@@ -926,9 +930,12 @@ def scoped_case_by_id(db: Session, case_id: uuid.UUID) -> KycCase:
     return case
 
 
-def scoped_case(db: Session, principal: Principal, case_id: uuid.UUID) -> KycCase:
-    case = repository.get_case(db, case_id, None if principal.role in PLATFORM_ROLES else principal.organization_id)
-    if case is None:
+def scoped_case(db: Session, principal: Principal, case_id: uuid.UUID, *, allow_onboarding: bool = False) -> KycCase:
+    """Dossier visible par le principal. Le dossier d'identité du go-live appartient à Kafintech : le client ne
+    peut plus le consulter après dépôt (`allow_onboarding` sert uniquement à y ajouter son liveness)."""
+    platform = principal.role in PLATFORM_ROLES
+    case = repository.get_case(db, case_id, None if platform else principal.organization_id)
+    if case is None or (case.is_onboarding and not platform and not allow_onboarding):
         raise NotFound("Case not found", code="CASE_NOT_FOUND")
     return case
 

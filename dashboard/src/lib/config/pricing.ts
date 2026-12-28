@@ -55,3 +55,9 @@ export function withDefaults<T>(remote: unknown, fallback: T): T {
 	}
 	return typeof remote === typeof fallback ? (remote as T) : fallback;
 }
+
+export const PLANS: Plan[] = ['starter', 'business', 'enterprise'];
+export const CURRENCIES = ['CAD', 'USD', 'EUR', 'XOF', 'XAF'] as const;
+export type Currency = (typeof CURRENCIES)[number];
+export type Cycle = 'monthly' | 'annual';
+export type Unit = 'kyc' | 'kyb' | 'biometrics' | 'data_check' | 'monitoring';

@@ -1,5 +1,5 @@
 #!/usr/bin/env bash
-# Sauvegarde Docker : dump PostgreSQL (mode A) + fichiers chiffrés. À lancer par cron. Conserve 14 jours.
+# Sauvegarde Docker : dump PostgreSQL (mode A) + fichiers chiffrés. À lancer par cron. Conserve 14 jours
 set -euo pipefail
 cd "$(dirname "$0")"
 OUT="${BACKUP_DIR:-/var/backups/izilens}"; STAMP="$(date -u +%Y%m%dT%H%M%SZ)"; C="docker compose -f docker-compose.prod.yml"

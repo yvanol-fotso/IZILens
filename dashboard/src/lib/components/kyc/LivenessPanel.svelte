@@ -80,16 +80,13 @@
 
 	{#if session && session.status !== 'pending' && session.status !== 'cancelled'}
 		<div class="result">
-			<div class="faces">
-				<figure>
-					{#if portraitImage}<img src={portraitImage} alt={tx.portrait} />{:else}<div class="ph"></div>{/if}
-					<figcaption>{tx.portrait}</figcaption>
-				</figure>
-				<figure>
-					{#if session.selfie_image}<img src={session.selfie_image} alt={tx.selfie} />{:else}<div class="ph"></div>{/if}
-					<figcaption>{tx.selfie}</figcaption>
-				</figure>
-			</div>
+			<!-- Les images ne sont jamais renvoyées au client : bloc réservé aux rôles autorisés par l'API. -->
+			{#if portraitImage || session.selfie_image}
+				<div class="faces">
+					{#if portraitImage}<figure><img src={portraitImage} alt={tx.portrait} /><figcaption>{tx.portrait}</figcaption></figure>{/if}
+					{#if session.selfie_image}<figure><img src={session.selfie_image} alt={tx.selfie} /><figcaption>{tx.selfie}</figcaption></figure>{/if}
+				</div>
+			{/if}
 			<dl>
 				<div><dt>{tx.lastSession}</dt><dd><span class="pill {tone(session.status)}">{tx.st[session.status] ?? session.status}</span></dd></div>
 				<div><dt>{tx.livenessResult}</dt><dd><span class="pill {tone(session.liveness_status)}">{tx.st[session.liveness_status ?? ''] ?? '—'}</span></dd></div>

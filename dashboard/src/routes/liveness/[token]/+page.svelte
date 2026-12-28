@@ -186,7 +186,7 @@
 	/** Chemin interne uniquement (pas d'URL externe) : jamais de redirection ouverte. */
 	function safeReturn(): string | null {
 		const r = page.url.searchParams.get('return');
-		return r && r.startsWith('/') && !r.startsWith('//') ? r : null;
+		return r && r.startsWith('/') && !r.startsWith('//') && !r.includes('\\') ? r : null;
 	}
 
 	/** Capture terminée : si la personne est connectée, on la ramène dans son espace ; sinon l'écran de fin reste affiché. */
@@ -196,7 +196,10 @@
 		try {
 			const res = await fetch('/api/auth/session', { headers: { accept: 'application/json' } });
 			const body = res.ok ? await res.json() : null;
-			if (body?.user) await goto(safeReturn() ?? '/app');
+			if (!body?.user) return;
+			const target = new URL(safeReturn() ?? '/app', location.origin);
+			target.searchParams.set('face', result?.status ?? 'done'); // affiche la confirmation à l'arrivée
+			await goto(target.pathname + target.search);
 		} catch {
 			/* écran de fin conservé */
 		}

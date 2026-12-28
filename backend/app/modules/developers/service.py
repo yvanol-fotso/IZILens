@@ -181,5 +181,5 @@ def overview(db: Session, principal: Principal) -> DeveloperOverview:
         pending_request=AccessRequestRead.model_validate(pending) if pending else None,
         api_keys=keys,
         webhooks=webhooks,
-        base_url_hint=f"{get_settings().frontend_url.rstrip('/')}/api/v1",
+        base_url_hint=get_settings().public_api_url or f"{get_settings().frontend_url.rstrip('/')}/api/v1",
     )

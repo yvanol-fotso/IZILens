@@ -45,7 +45,7 @@ services:
       - paddle_cache:/home/izilens/.paddlex
     networks: [internal]
 
-  # Remplace l'ancien timer systemd : exécute scripts/maintenance.py chaque minute.
+  # Remplace l'ancien timer systemd exec scripts/maintenance.py chaque minute.
   maintenance:
     image: izilens-backend:${IZILENS_TAG:-latest}
     container_name: izilens-maintenance

@@ -1,4 +1,3 @@
-# Backend IZI LENS (FastAPI). Contexte de build : la racine du dépôt (dossier qui contient backend/ et dashboard/).
 FROM python:3.12-slim
 
 ENV PYTHONUNBUFFERED=1 PIP_NO_CACHE_DIR=1 PYTHONDONTWRITEBYTECODE=1

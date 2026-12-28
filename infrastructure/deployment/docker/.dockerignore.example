@@ -1,4 +1,3 @@
-# À copier à la RACINE du dépôt sous le nom ".dockerignore"
 **/.git
 **/node_modules
 **/.venv

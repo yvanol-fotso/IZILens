@@ -1,6 +1,5 @@
 #!/usr/bin/env bash
 # Préparation du compte de déploiement (SANS sudo) : bash setup-user.sh
-# Crée les dossiers de configuration, de données et de sauvegarde dans le dossier personnel.
 set -euo pipefail
 
 install -d -m 700 "$HOME/izilens-config" "$HOME/izilens-backups"

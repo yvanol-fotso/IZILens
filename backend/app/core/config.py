@@ -87,6 +87,7 @@ class Settings(BaseSettings):
     partnerships_email: str | None = None
     support_email: str | None = None
     frontend_url: str = "http://localhost:5173"
+    public_api_url: str | None = None  # adresse publique de l'API (https://api.domaine/api/v1) donnée aux intégrateurs
     mfa_issuer: str = "IZI LENS"
     public_request_limit_per_10min: int = Field(default=10, ge=1, le=1000)
 
@@ -146,6 +147,15 @@ class Settings(BaseSettings):
     @property
     def uses_object_storage(self) -> bool:
         return self.storage_backend == "s3" or (self.storage_backend == "auto" and bool(self.s3_bucket))
+
+    @model_validator(mode="after")
+    def _derive_public_links(self) -> "Settings":
+        """FRONTEND_URL suffit : les liens envoyés aux personnes ne restent pas sur localhost en production."""
+        base = self.frontend_url.rstrip("/")
+        for name, path in (("liveness_base_url", "liveness"), ("hosted_journey_base_url", "verify")):
+            if getattr(self, name) == f"http://localhost:5173/{path}":
+                setattr(self, name, f"{base}/{path}")
+        return self
 
     @model_validator(mode="after")
     def _check_consistency(self) -> "Settings":

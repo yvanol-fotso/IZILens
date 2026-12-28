@@ -117,6 +117,8 @@
 	}
 	const pct = (v: number | null | undefined) => (v == null ? '—' : `${Math.round(v * 100)} %`);
 	const tone = (s: string) => (s === 'passed' ? 'ok' : s === 'failed' || s === 'error' ? 'ko' : s === 'inconclusive' ? 'warn' : 'muted');
+	// La photo du document n'est plus renvoyée au client : le bloc ne reste que s'il a quelque chose à dire.
+	const showPortrait = $derived(!!kyc.portrait?.image || kyc.portrait?.status !== 'found');
 </script>
 
 <section class="card">
@@ -137,20 +139,22 @@
 		</div>
 	{/if}
 
-	<div class="body">
-		<figure class="portrait">
-			{#if kyc.portrait?.image}
-				<img src={kyc.portrait.image} alt={tx.portrait} />
-			{:else}
-				<div class="ph"><UserRound size={42} /></div>
-			{/if}
-			<figcaption>
-				<b>{tx.portrait}</b>
-				{#if kyc.portrait?.status === 'not_found'}<small>{tx.portraitMissing}</small>
-				{:else if kyc.portrait?.status === 'engine_unavailable' || kyc.portrait?.status === 'error'}<small>{tx.portraitEngine}</small>
-				{:else if kyc.portrait?.score != null}<small>{tx.confidence} {pct(kyc.portrait.score)}</small>{/if}
-			</figcaption>
-		</figure>
+	<div class="body" class:solo={!showPortrait}>
+		{#if showPortrait}
+			<figure class="portrait">
+				{#if kyc.portrait?.image}
+					<img src={kyc.portrait.image} alt={tx.portrait} />
+				{:else}
+					<div class="ph"><UserRound size={42} /></div>
+				{/if}
+				<figcaption>
+					<b>{tx.portrait}</b>
+					{#if kyc.portrait?.status === 'not_found'}<small>{tx.portraitMissing}</small>
+					{:else if kyc.portrait?.status === 'engine_unavailable' || kyc.portrait?.status === 'error'}<small>{tx.portraitEngine}</small>
+					{:else if kyc.portrait?.score != null}<small>{tx.confidence} {pct(kyc.portrait.score)}</small>{/if}
+				</figcaption>
+			</figure>
+		{/if}
 
 		<div class="fields">
 			{#if rows.length}
@@ -220,7 +224,7 @@
 	.known { display: flex; gap: 0.8rem; align-items: center; padding: 0.8rem 1rem; border-radius: var(--radius); background: var(--info-bg); color: var(--info);
 		div { display: grid; } small { color: var(--fg-muted); } :global(svg) { flex-shrink: 0; }
 	}
-	.body { display: grid; grid-template-columns: 200px minmax(0, 1fr); gap: 1.4rem; @media (max-width: 720px) { grid-template-columns: 1fr; } }
+	.body { display: grid; grid-template-columns: 200px minmax(0, 1fr); gap: 1.4rem; @media (max-width: 720px) { grid-template-columns: 1fr; } &.solo { grid-template-columns: 1fr; } }
 	.portrait { margin: 0; display: grid; gap: 0.6rem; align-content: start;
 		img, .ph { width: 100%; aspect-ratio: 3 / 4; object-fit: cover; border-radius: var(--radius); border: 1px solid var(--border); background: var(--surface-2); }
 		.ph { display: grid; place-items: center; color: var(--fg-subtle); }

@@ -4,7 +4,8 @@
 	import { getI18n } from '$lib/i18n/index.svelte';
 	import { can } from '$lib/config/permissions';
 	import { moduleEnabled } from '$lib/config/modules';
-	import { CaseSummary, DocumentViewer } from '$lib/components/verifications';
+	import { CaseSummary } from '$lib/components/verifications';
+	import { faceToast } from '$lib/components/liveness/faceToast';
 	import { ExtractionPanel, LivenessPanel, kycText } from '$lib/components/kyc';
 	import { LivenessLauncher } from '$lib/components/liveness';
 	import { page } from '$app/state';
@@ -24,6 +25,14 @@
 
 	const showLauncher = $derived(canStartLiveness && kyc.liveness?.status !== 'passed');
 	const lForm = $derived((form as any)?.mode ? (form as any) : null);
+
+	// Liveness terminé pendant que la page est ouverte (téléphone ou vidéo) : confirmation.
+	let previous: string | null = null;
+	$effect(() => {
+		const status = kyc.liveness?.status ?? 'none';
+		if (previous && previous !== status && ['passed', 'review', 'failed'].includes(status)) faceToast(status, i18n.locale, page.url.pathname);
+		previous = status;
+	});
 
 	// Rafraîchissement automatique pendant l'analyse du document et l'attente du liveness.
 	$effect(() => {
@@ -55,8 +64,7 @@
 				caseId={kyc.id}
 			/>
 		{/if}
-		{#if showLauncher}<LivenessLauncher fixedCase={kyc.id} initialMode={page.url.searchParams.get('liveness') ?? 'link'} form={lForm} />{/if}
-		<DocumentViewer caseId={kyc.id} documents={kyc.documents} />
+		{#if showLauncher}<LivenessLauncher fixedCase={kyc.id} initialMode={page.url.searchParams.get('liveness') ?? 'link'} returnTo={page.url.searchParams.has('liveness') ? '/app/verifications/new' : ''} form={lForm} />{/if}
 	</div>
 </div>
 

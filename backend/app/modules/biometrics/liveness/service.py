@@ -732,7 +732,8 @@ def list_sessions(
 ) -> tuple[list[LivenessSession], int]:
     query = select(LivenessSession)
     if organization_id is not None:
-        query = query.where(LivenessSession.organization_id == organization_id)
+        onboarding = select(KycCase.id).where(KycCase.is_onboarding.is_(True))
+        query = query.where(LivenessSession.organization_id == organization_id, LivenessSession.case_id.not_in(onboarding))
     if status:
         query = query.where(LivenessSession.status == status)
     if completed_only:
@@ -752,7 +753,8 @@ def list_sessions(
 def stats(db: Session, organization_id: uuid.UUID | None) -> dict:
     query = select(LivenessSession.status, func.count()).group_by(LivenessSession.status)
     if organization_id is not None:
-        query = query.where(LivenessSession.organization_id == organization_id)
+        onboarding = select(KycCase.id).where(KycCase.is_onboarding.is_(True))
+        query = query.where(LivenessSession.organization_id == organization_id, LivenessSession.case_id.not_in(onboarding))
     counts = {status: count for status, count in db.execute(query)}
     settings = get_settings()
     try:
