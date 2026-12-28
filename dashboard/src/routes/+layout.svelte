@@ -8,7 +8,6 @@
 
 	let { data, children }: { data: { locale: 'fr' | 'en' }; children: Snippet } = $props();
 
-	// Contexte i18n propre à la requête ; se resynchronise quand la langue change.
 	const i18n = setI18n(data.locale);
 	$effect.pre(() => {
 		i18n.locale = data.locale;

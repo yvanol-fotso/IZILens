@@ -15,7 +15,7 @@ const slugify = (s: string) =>
 	s.toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g, '').replace(/[^a-z0-9]+/g, '-').replace(/(^-|-$)/g, '');
 
 function frontmatter(source: string): { meta: Record<string, string>; body: string } {
-	const raw = source.replace(/\r\n/g, '\n'); // fichiers enregistrés sous Windows
+	const raw = source.replace(/\r\n/g, '\n');
 	const m = raw.match(/^---\n([\s\S]*?)\n---\n?/);
 	if (!m) return { meta: {}, body: raw };
 	const meta: Record<string, string> = {};

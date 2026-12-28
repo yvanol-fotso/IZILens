@@ -1,7 +1,6 @@
 import { dev } from '$app/environment';
 import { env } from '$env/dynamic/private';
 
-/** Point unique de configuration de l'authentification (variables d'environnement + constantes). */
 export const authConfig = {
 	cookies: { access: 'izi_at', refresh: 'izi_rt', oauth: 'izi_oauth' },
 	paths: {

@@ -18,10 +18,9 @@ from app.modules.kyb.schemas import KybCaseDetail, KybCaseSummary, KybStats
 router = APIRouter(prefix="/kyb", tags=["KYB"])
 admin_router = APIRouter(prefix="/admin/kyb", tags=["Back-office KYB"])
 
-read_access = require_access(UserRole.ADMIN, UserRole.REVIEWER, UserRole.VIEWER, UserRole.INTEGRATION, module="kyb")
-write_access = require_access(UserRole.ADMIN, UserRole.REVIEWER, UserRole.INTEGRATION, module="kyb")
-# Le client valide lui-même les dossiers KYB de ses propres clients ; Kafintech garde la main depuis le back-office.
-decide_access = require_access(UserRole.ADMIN, UserRole.REVIEWER, *PLATFORM_ROLES, module="kyb")
+read_access = require_access(UserRole.ADMIN, UserRole.INTEGRATION, module="kyb")
+write_access = require_access(UserRole.ADMIN, UserRole.INTEGRATION, module="kyb")
+decide_access = require_access(UserRole.ADMIN, *PLATFORM_ROLES, module="kyb")
 platform = require_access(*PLATFORM_ROLES, tenant=False)
 
 STATUS_PATTERN = r"^(processing|done|action_required|failed)$"

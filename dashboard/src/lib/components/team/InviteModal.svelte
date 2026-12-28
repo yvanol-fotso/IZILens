@@ -9,7 +9,7 @@
 	let { open = $bindable(false), form }: { open?: boolean; form?: FormState | null } = $props();
 	const { t } = getI18n();
 	let loading = $state(false);
-	let role = $state('reviewer');
+	let role = $state('admin');
 	const err = (k: string) => (form?.errors?.[k] ? t(form.errors[k]) : undefined);
 </script>
 

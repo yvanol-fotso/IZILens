@@ -12,7 +12,6 @@
 	const { t } = getI18n();
 	let loading = $state(false);
 	const err = (k: string) => (form?.errors?.[k] ? t(form.errors[k]) : undefined);
-	// Les listes (IP, e-mails) arrivent en tableau : on les affiche une par ligne.
 	const init = $derived(Object.fromEntries(Object.entries(values).map(([k, v]) => [k, Array.isArray(v) && !['languages', 'currencies', 'mfa_methods', 'aml_lists'].includes(k) ? v.join('\n') : v])));
 </script>
 

@@ -1,14 +1,10 @@
-/**
- * Dictionnaire FR = source de vérité des clés.
- * `en.ts` doit avoir exactement la même forme (vérifié par TypeScript).
- */
 import pages from './pages.fr';
 import admin from './admin.fr';
 import mk from './mk.fr';
 
 const fr = {
 	...pages,
-	...admin, // <--- IMPORTANT : ajoute les clés rx.*, adm.*, etc.
+	...admin,
 	mk,
 	meta: {
 		siteTitle: 'IZI LENS — Vérifiez les identités, bâtissez la confiance numérique',
@@ -495,7 +491,7 @@ const fr = {
 	errors: {
 		forbidden: "Vous n'avez pas accès à cette page.",
 		notFound: 'Cette page est introuvable.',
-		backend_unreachable: 'Le service backend est injoignable. Vérifiez BACKEND_SERVICE_URL.',
+		backend_unreachable: 'Le service est momentanément indisponible. Réessayez dans un instant.',
 		generic: 'Une erreur est survenue.',
 		goHome: "Retour à l'accueil",
 		goDashboard: 'Retour au tableau de bord'

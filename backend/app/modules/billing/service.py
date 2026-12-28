@@ -83,7 +83,6 @@ def _dump_prices(prices: dict) -> dict:
     }
 
 
-# ----------------------------------------------------------------------------- forfaits et abonnements
 
 
 def create_plan(db: Session, principal: Principal, payload: PlanCreate) -> BillingPlan:
@@ -157,7 +156,6 @@ def active_subscription(db: Session, organization_id: uuid.UUID) -> Subscription
     return db.scalar(select(Subscription).where(Subscription.organization_id == organization_id, Subscription.status == "active"))
 
 
-# ----------------------------------------------------------------------------- consommation et factures
 
 
 def _bounds(start: date, end: date) -> tuple[datetime, datetime]:

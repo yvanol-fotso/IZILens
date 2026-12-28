@@ -1,4 +1,3 @@
-/** Contenus marketing : tutoriel, FAQ, carrière, partenaires, tarifs par service, questions de contact. */
 const mk = {
 	nav: { how: 'Comment ça marche', faq: 'FAQ', careers: 'Carrière' },
 	lead: {

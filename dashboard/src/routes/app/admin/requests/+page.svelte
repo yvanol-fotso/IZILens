@@ -17,7 +17,6 @@
 		qualified: ['Qualifiée', 'Qualified'],
 		closed: ['Clôturée', 'Closed']
 	};
-	// Mêmes transitions que le back-end.
 	const next: Record<string, string[]> = { new: ['in_review', 'closed'], in_review: ['contacted', 'qualified', 'closed'], contacted: ['in_review', 'qualified', 'closed'], qualified: ['contacted', 'closed'], closed: ['in_review'] };
 	const label = (s: string) => L(...(statuses[s] ?? [s, s]));
 	const tone = (s: string) => (s === 'new' ? 'warning' : s === 'closed' ? 'neutral' : 'success');

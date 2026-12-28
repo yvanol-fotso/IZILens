@@ -32,7 +32,6 @@ export const actions: Actions = {
 				const people = (JSON.parse(raw) as Record<string, any>[]).filter((p) => String(p.full_name ?? '').trim());
 				if (people.length) body.append(k, JSON.stringify(people));
 			} catch {
-				/* ignoré : liste vide */
 			}
 		}
 		for (const k of FILES) {

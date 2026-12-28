@@ -1,5 +1,4 @@
 <script lang="ts">
-	// Lucide ne fournit plus les logos de marques : tracés SVG simples intégrés ici.
 	let { name, size = 18 }: { name: string; size?: number } = $props();
 	const paths: Record<string, string> = {
 		linkedin: 'M4.98 3.5a2.5 2.5 0 1 1 0 5 2.5 2.5 0 0 1 0-5zM3 9.75h4V21H3zM9.5 9.75h3.8v1.6h.06c.53-1 1.82-2 3.75-2 4 0 4.74 2.6 4.74 6V21h-4v-4.9c0-1.2 0-2.7-1.7-2.7s-1.9 1.3-1.9 2.6V21h-4z',

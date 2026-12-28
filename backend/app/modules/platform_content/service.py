@@ -75,7 +75,7 @@ def save_pricing(db: Session, principal: Principal, data: dict, reason: str | No
     """Crée une nouvelle version (la précédente reste consultable)."""
     merged = validate_pricing(data)
     last = db.scalar(select(func.max(PricingVersion.version))) or 0
-    if last == 0:  # première modification : on conserve d'abord la grille d'origine comme version 1
+    if last == 0:
         db.add(PricingVersion(version=1, data=DEFAULT_PRICING, reason="Grille d'origine"))
         last = 1
     row = PricingVersion(version=last + 1, data=merged, reason=reason, created_by_user_id=principal.actor_id)

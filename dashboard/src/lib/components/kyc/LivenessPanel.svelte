@@ -50,7 +50,6 @@
 	const tx = $derived(kycText(i18n.locale));
 	let sending = $state(false);
 	let copied = $state(false);
-	// Le lien affiché correspond-il encore à la session courante ?
 	const activeLink = $derived(link && (!session || session.id === link.session_id) && session?.status !== 'passed' ? link : null);
 
 	const time = (iso?: string | null) =>
@@ -64,7 +63,6 @@
 			copied = true;
 			setTimeout(() => (copied = false), 1500);
 		} catch {
-			/* presse-papiers indisponible */
 		}
 	}
 </script>
@@ -80,7 +78,6 @@
 
 	{#if session && session.status !== 'pending' && session.status !== 'cancelled'}
 		<div class="result">
-			<!-- Les images ne sont jamais renvoyées au client : bloc réservé aux rôles autorisés par l'API. -->
 			{#if portraitImage || session.selfie_image}
 				<div class="faces">
 					{#if portraitImage}<figure><img src={portraitImage} alt={tx.portrait} /><figcaption>{tx.portrait}</figcaption></figure>{/if}

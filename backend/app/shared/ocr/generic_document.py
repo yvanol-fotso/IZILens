@@ -1,9 +1,4 @@
-"""Extraction générique pour tous les pays et tous les documents d'identité.
-
-Trois sources, dans l'ordre : la zone MRZ (norme OACI 9303 : passeports, cartes d'identité, titres de séjour),
-les étiquettes multilingues (français, anglais, espagnol, portugais) puis, pour tout le reste, les lignes lues
-telles quelles. Rien de ce qui est lu n'est jeté : ce qui n'entre pas dans un champ connu est renvoyé dans « other_data ».
-"""
+"""Extraction générique pour tous les pays et tous les documents d'identité."""
 
 import re
 from dataclasses import dataclass, field
@@ -14,7 +9,6 @@ from app.shared.ocr.types import OcrLine
 
 CORE_FIELDS = ("surname", "given_names", "date_of_birth", "place_of_birth", "sex", "height", "profession", "date_of_expiry")
 
-# alias normalisés (A-Z0-9 sans accents) ; les étiquettes bilingues « NOM/SURNAME » sont reconnues par inclusion
 _LABELS: dict[str, tuple[str, ...]] = {
     "surname": ("SURNAME", "LASTNAME", "FAMILYNAME", "NOMDEFAMILLE", "NOM", "APELLIDOS", "APELIDOS", "NOMEDEFAMILIA", "SURNAMENOM"),
     "given_names": ("GIVENNAMES", "GIVENNAME", "FIRSTNAME", "FIRSTNAMES", "FORENAMES", "PRENOMS", "PRENOM", "NOMBRES", "NOMBRE", "NOMES", "PRENOMSGIVENNAMES"),
@@ -175,7 +169,6 @@ def extract_generic(lines: list[OcrLine], min_line_score: float = 0.3, today: da
     if not lines:
         return result
 
-    # 1. zone MRZ
     rows = _mrz_candidates(lines)
     mrz = _parse_mrz(rows[-3:] if len(rows) >= 3 and all(len(r) <= 34 for r in rows[-3:]) else rows[-2:], today) if rows else None
     mrz_score = min((ln.score for ln in lines if re.sub(r"\s+", "", ln.text.upper()) in rows), default=0.0)
@@ -188,7 +181,6 @@ def extract_generic(lines: list[OcrLine], min_line_score: float = 0.3, today: da
             if mrz.get(name):
                 result.extras["issuing_country" if name == "issuing_state" else name] = RawField(mrz[name], mrz_score, "mrz")
 
-    # 2. étiquettes multilingues
     label_lines: dict[int, str] = {}
     for ln in lines:
         name = label_of(ln.text)
@@ -212,7 +204,6 @@ def extract_generic(lines: list[OcrLine], min_line_score: float = 0.3, today: da
             used.add(id(candidate))
             target[name] = RawField(candidate.text.strip(), candidate.score, "label")
 
-    # 3. repli : dates de naissance / expiration à partir des dates libres, sexe isolé
     if "sex" not in result.fields:
         for ln in values:
             if re.fullmatch(r"[MFH]", _norm(ln.text)) and len(_norm(ln.text)) == 1:
@@ -223,7 +214,6 @@ def extract_generic(lines: list[OcrLine], min_line_score: float = 0.3, today: da
     read_core = [n for n in ("surname", "given_names", "date_of_birth") if n in result.fields]
     result.recognized = bool(result.mrz) or len(read_core) >= 2
 
-    # 4. tout le reste : lignes lues non rattachées à un champ
     consumed = {_norm(f.text) for f in [*result.fields.values(), *result.extras.values()]}
     result.unlabeled = [
         ln

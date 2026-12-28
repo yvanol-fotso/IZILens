@@ -64,7 +64,7 @@ def ensure_key(db: Session, organization: Organization, environment: str, actor_
         raw = _reveal(current)
         if raw is not None:
             return current, raw
-        current.is_active, current.revoked_at = False, utcnow()  # ancienne clé non récupérable : remplacée
+        current.is_active, current.revoked_at = False, utcnow()
     api_key, raw = _issue(db, organization, environment, actor_id)
     audit.record(
         db,

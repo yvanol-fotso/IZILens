@@ -1,7 +1,3 @@
-/**
- * Liens des réseaux sociaux : coller l'adresse entre les guillemets.
- * L'icône est toujours affichée ; elle devient cliquable dès que l'adresse est renseignée.
- */
 export const SOCIAL_LINKS = {
 	linkedin: '',
 	facebook: '',
@@ -9,7 +5,6 @@ export const SOCIAL_LINKS = {
 	x: ''
 };
 
-/** Coordonnées publiques. Contact : aucun téléphone ni adresse détaillée publics (décision validée). */
 export const SITE = {
 	name: 'IZI LENS',
 	company: 'Kafintech Group',

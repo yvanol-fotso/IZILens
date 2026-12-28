@@ -18,13 +18,14 @@
 <svelte:head><title>{status} · IZI LENS</title></svelte:head>
 
 <main id="main" class="err">
-	<Logo size={44} />
+	<div class="brand"><Logo size={44} /></div>
 	<p class="code">{status}</p>
 	<h1>{message}</h1>
 	<Button href={inApp ? '/app' : '/'} variant="brand">{inApp ? t('errors.goDashboard') : t('errors.goHome')}</Button>
 </main>
 
 <style lang="scss">
+	.brand { background: #0a1a33; padding: 0.9rem 1.4rem; border-radius: 1rem; }
 	.err { min-height: 100dvh; display: grid; place-content: center; justify-items: center; gap: 1.2rem; text-align: center; padding: 2rem; }
 	.code { font-size: clamp(5rem, 18vw, 9rem); font-weight: 800; letter-spacing: -0.06em; line-height: 0.9; background: linear-gradient(135deg, var(--brand-cyan), var(--brand-blue)); -webkit-background-clip: text; background-clip: text; color: transparent; }
 	h1 { font-size: var(--fs-xl); max-width: 32ch; }

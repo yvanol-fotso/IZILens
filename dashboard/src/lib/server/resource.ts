@@ -12,7 +12,6 @@ export interface ListData { def: string; items: Row[]; total: number; page: numb
 
 const isMissing = (e: unknown) => e instanceof BackendError && [404, 405, 501].includes(e.status);
 
-/** Charge une liste paginée. Si le module n'existe pas encore côté backend (404/501) : `unavailable`, pas d'erreur. */
 export async function loadList(event: Ev, def: ResourceDef): Promise<ListData> {
 	const sp = event.url.searchParams;
 	const page = Math.max(1, Number(sp.get('page') || 1));
@@ -48,7 +47,6 @@ export async function loadDetail(event: Ev, def: ResourceDef, id: string) {
 	return { row, related };
 }
 
-// ── Formulaires ─────────────────────────────────────────────────────────────
 export interface Parsed { values: Record<string, any>; files: [string, File][]; errors: Record<string, string> }
 
 function parseOne(fd: FormData, f: Field, key: string, out: Parsed, container: Record<string, any>) {
@@ -80,7 +78,6 @@ function parseOne(fd: FormData, f: Field, key: string, out: Parsed, container: R
 	} else container[f.name] = raw;
 }
 
-/** Lit un FormData selon les champs déclarés (champs simples, multiselect, switch, fichiers, répéteurs `name[0][sub]`). */
 export function parseFields(fd: FormData, fields: Field[]): Parsed {
 	const out: Parsed = { values: {}, files: [], errors: {} };
 	for (const f of fields) {
@@ -101,7 +98,6 @@ export function parseFields(fd: FormData, fields: Field[]): Parsed {
 	return out;
 }
 
-/** JSON si aucun fichier ; sinon multipart : `payload` (JSON) + un champ par fichier (clé = chemin du champ). */
 export function bodyFor(values: Record<string, any>, files: [string, File][]): Pick<RequestOptions, 'json' | 'form'> {
 	if (!files.length) return { json: values };
 	const fd = new FormData();
@@ -139,7 +135,6 @@ export async function updateRecord(event: Ev, def: ResourceDef, id: string) {
 	}
 }
 
-/** Exécute une action déclarée (motif obligatoire, MFA « step-up » pour les actions critiques). */
 export async function runAction(event: Ev, def: ResourceDef, id?: string | null) {
 	const fd = await event.request!.formData();
 	const action: Action | undefined = def.actions?.find((a) => a.id === String(fd.get('__action')));
@@ -163,7 +158,6 @@ export async function runAction(event: Ev, def: ResourceDef, id?: string | null)
 	}
 }
 
-/** Environnement courant (Sandbox / Production) transmis au backend. */
 export const envHeader = (event: Ev): Record<string, string> => {
 	const cookie = (event as any).cookies?.get?.('izi_env');
 	return cookie === 'production' || cookie === 'sandbox' ? { 'x-izi-environment': cookie } : {};

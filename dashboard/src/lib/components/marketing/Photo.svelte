@@ -5,15 +5,11 @@
 
 	interface Props {
 		id: PhotoId;
-		/** ex: "16/10". Par défaut : ratio naturel de la photo. */
 		ratio?: string;
 		fit?: 'cover' | 'contain';
-		/** Surcharge du cadrage (object-position). */
 		pos?: string;
 		loading?: 'lazy' | 'eager';
-		/** Animation : float = flottement, zoom = lent zoom « Ken Burns », none = fixe. */
 		fx?: 'none' | 'float' | 'zoom';
-		/** Délai d'animation (s), pour désynchroniser plusieurs photos. */
 		delay?: number;
 		rounded?: boolean;
 		shadow?: boolean;

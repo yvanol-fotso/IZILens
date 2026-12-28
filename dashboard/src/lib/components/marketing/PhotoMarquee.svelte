@@ -2,7 +2,6 @@
 	import Photo from './Photo.svelte';
 	import type { PhotoId } from './photos';
 
-	/** Bande de photos qui défile en continu (pause au survol, fixe si « réduire les animations »). */
 	let { ids, height = 220, speed = 46, bg = 'transparent', pad = '3rem' }: { ids: PhotoId[]; height?: number; speed?: number; bg?: string; pad?: string } = $props();
 </script>
 

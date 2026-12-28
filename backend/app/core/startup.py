@@ -17,7 +17,7 @@ platform_flags = Table(
     Column("applied_at", DateTime(timezone=True), nullable=False),
 )
 
-MODULES_FLAG = "default_modules_v2"  # kyc + kyb + liveness + api
+MODULES_FLAG = "default_modules_v2"
 
 
 def _flag_applied(connection, key: str) -> bool:
@@ -50,7 +50,7 @@ _NEW_COLUMNS = [
     ("organizations", "suspended_at", "TIMESTAMP WITH TIME ZONE"),
     ("organizations", "suspended_reason", "VARCHAR(300)"),
 ]
-LEGACY_CREDITS = 100  # organisations déjà existantes : crédits de départ, accès Live conservé
+LEGACY_CREDITS = 100
 
 
 def _ensure_columns() -> None:
@@ -69,7 +69,7 @@ def _ensure_columns() -> None:
     if ("organizations", "live_status") in added:
         with engine.begin() as connection:
             connection.execute(text("UPDATE organizations SET live_status = 'sandbox' WHERE production_enabled = FALSE"))
-    if ("users", "email_verified_at") in added:  # comptes existants : adresse considérée comme vérifiée
+    if ("users", "email_verified_at") in added:
         with engine.begin() as connection:
             connection.execute(text("UPDATE users SET email_verified_at = CURRENT_TIMESTAMP"))
     if ("organizations", "credits_balance") in added:

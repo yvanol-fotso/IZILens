@@ -1,8 +1,4 @@
-"""Dossiers de test : statut « done », fin des statuts de décision côté organisation.
-
-Revision ID: 0008_simplify_test_cases
-Revises: 0007_verify_email_content
-"""
+"""Dossiers de test : statut « done », fin des statuts de décision côté organisation."""
 
 import sqlalchemy as sa
 from alembic import op
@@ -14,7 +10,6 @@ depends_on = None
 
 
 def upgrade() -> None:
-    # KYC : les dossiers de test déjà traités passent à « done » (les demandes d'identité Go Live ne bougent pas).
     op.execute(
         sa.text(
             "UPDATE kyc_cases SET status = 'done' "
@@ -22,10 +17,8 @@ def upgrade() -> None:
             "AND status IN ('verified', 'not_verified', 'manual_review', 'action_required', 'expired')"
         )
     )
-    # KYB : l'analyse automatique est terminée → « done »
     op.execute(sa.text("UPDATE kyb_cases SET status = 'done' WHERE status IN ('manual_review', 'approved', 'rejected')"))
 
 
 def downgrade() -> None:
-    # Irréversible sans perte d'information : les anciens statuts de décision ne sont pas reconstitués.
     pass

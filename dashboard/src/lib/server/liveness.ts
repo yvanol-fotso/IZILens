@@ -5,7 +5,6 @@ import { EP } from './endpoints';
 
 const PAGE_SIZE = 20;
 
-/** Charge la liste des sessions (liveness ou biométrie) et les compteurs pour les pages du menu « Modules ». */
 export async function loadSessions(event: RequestEvent, mode: 'liveness' | 'biometrics') {
 	const sp = event.url.searchParams;
 	const pageNo = Math.max(1, Number(sp.get('page') || 1));

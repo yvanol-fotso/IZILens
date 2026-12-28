@@ -1,7 +1,4 @@
-"""Réinitialise le mot de passe d'un utilisateur existant.
-
-Usage : python scripts/reset_password.py --email admin@kafintech.com
-"""
+"""Réinitialise le mot de passe d'un utilisateur existant."""
 
 import argparse
 import getpass

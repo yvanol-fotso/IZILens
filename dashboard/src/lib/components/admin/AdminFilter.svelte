@@ -3,7 +3,6 @@
 	import { page } from '$app/state';
 	import { getI18n } from '$lib/i18n/index.svelte';
 
-	/** Filtres des files de traitement (formulaire GET : fonctionne sans JavaScript). */
 	let { statuses, orgs = [], placeholder }: { statuses: { value: string; label: string }[]; orgs?: { id: string; name: string }[]; placeholder: string } = $props();
 	const i18n = getI18n();
 	const en = $derived(i18n.locale === 'en');

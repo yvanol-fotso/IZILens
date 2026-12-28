@@ -5,7 +5,7 @@ import mk from './mk.en';
 
 const en: Dictionary = {
 	...pages,
-	...admin, // <--- IMPORTANT : same as fr.ts (rx.*, adm.*, etc.)
+	...admin,
 	mk,
 	meta: {
 		siteTitle: 'IZI LENS — Verify identities, build digital trust',
@@ -498,7 +498,7 @@ const en: Dictionary = {
 	errors: {
 		forbidden: "You don't have access to this page.",
 		notFound: 'This page could not be found.',
-		backend_unreachable: 'The backend service is unreachable. Check BACKEND_SERVICE_URL.',
+		backend_unreachable: 'The service is temporarily unavailable. Please try again shortly.',
 		generic: 'Something went wrong.',
 		goHome: 'Back to home',
 		goDashboard: 'Back to dashboard'

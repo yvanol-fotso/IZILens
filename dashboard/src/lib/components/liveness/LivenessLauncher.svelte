@@ -39,10 +39,8 @@
 	}: {
 		cases?: EligibleCase[];
 		selected?: string;
-		/** Dossier imposé (intégration dans la fiche de vérification) : plus de liste déroulante. */
 		fixedCase?: string;
 		initialMode?: string;
-		/** Page où revenir après la capture sur cet appareil (par défaut : celle d’où le liveness est lancé). */
 		returnTo?: string;
 		form?: { link?: LinkResult; video?: VideoResult; caseId?: string; error?: string; mode?: string } | null;
 	} = $props();
@@ -61,7 +59,7 @@
 			linkHint: 'La personne ouvre le lien sur son téléphone ou son ordinateur, se met de face puis tourne la tête à gauche et à droite.',
 			email: 'E-mail de la personne (facultatif)',
 			generate: 'Générer le lien',
-			videoHint: 'La vidéo doit montrer la personne seule, de face, puis tournant la tête à gauche et à droite (5 à 15 s). MP4, MOV, WebM ; 80 Mo max.',
+			videoHint: 'La vidéo doit montrer la personne seule, de face, puis tournant la tête à gauche et à droite (5 à 15 s). MP4, MOV, WebM ; 5 Mo max.',
 			video1: 'Vidéo (obligatoire)',
 			video2: 'Seconde vidéo (facultative)',
 			analyze: 'Analyser la vidéo',
@@ -101,7 +99,7 @@
 			linkHint: 'The person opens the link on their phone or computer, faces the camera, then turns their head left and right.',
 			email: 'Person’s email (optional)',
 			generate: 'Generate link',
-			videoHint: 'The video must show the person alone, facing the camera, then turning their head left and right (5–15 s). MP4, MOV, WebM; 80 MB max.',
+			videoHint: 'The video must show the person alone, facing the camera, then turning their head left and right (5–15 s). MP4, MOV, WebM; 5 MB max.',
 			video1: 'Video (required)',
 			video2: 'Second video (optional)',
 			analyze: 'Analyze video',
@@ -139,7 +137,6 @@
 	const label = (c: EligibleCase) => `${c.ref ?? c.reference ?? '—'} · ${new Date(c.created_at).toLocaleDateString(i18n.locale === 'en' ? 'en-GB' : 'fr-FR')}`;
 	const tone = (s?: string | null) => (s === 'passed' ? 'ok' : s === 'failed' ? 'ko' : s ? 'warn' : '');
 
-	/** La personne qui ouvre le lien sur cet appareil revient, à la fin, à la page d’où elle est partie. */
 	function withReturn(url: string): string {
 		return `${url}${url.includes('?') ? '&' : '?'}return=${encodeURIComponent(returnTo || page.url.pathname)}`;
 	}
@@ -204,8 +201,8 @@
 			<form method="POST" action="?/video" enctype="multipart/form-data" class="grid" use:enhance={submit}>
 				<input type="hidden" name="case_id" value={caseId} />
 				<p class="muted small">{tx.videoHint}</p>
-				<label class="field"><span>{tx.video1}</span><input type="file" name="video" accept="video/*" required /></label>
-				<label class="field"><span>{tx.video2}</span><input type="file" name="video_2" accept="video/*" /></label>
+				<label class="field"><span>{tx.video1}</span><input type="file" name="video" accept="video/*" onchange={(e) => e.currentTarget.setCustomValidity((e.currentTarget.files?.[0]?.size ?? 0) > 5 * 1024 * 1024 ? "Max 5 MB" : "")} required /></label>
+				<label class="field"><span>{tx.video2}</span><input type="file" name="video_2" accept="video/*" onchange={(e) => e.currentTarget.setCustomValidity((e.currentTarget.files?.[0]?.size ?? 0) > 5 * 1024 * 1024 ? "Max 5 MB" : "")} /></label>
 				<button class="btn primary" type="submit" disabled={!caseId || busy}><Upload size={16} />{busy ? tx.analyzing : tx.analyze}</button>
 			</form>
 		{/if}

@@ -6,7 +6,7 @@ from pydantic import BaseModel, ConfigDict, EmailStr, Field, field_validator
 
 from app.common.enums import STAFF_ROLES, UserRole
 
-TENANT_ROLES = {UserRole.ADMIN, UserRole.REVIEWER, UserRole.VIEWER, UserRole.INTEGRATION}
+TENANT_ROLES = {UserRole.ADMIN, UserRole.INTEGRATION}
 STAFF_ASSIGNABLE = STAFF_ROLES - {UserRole.SUPER_ADMIN}
 ASSIGNABLE_ROLES = TENANT_ROLES | STAFF_ASSIGNABLE
 
@@ -23,7 +23,7 @@ class UserCreate(BaseModel):
     email: EmailStr
     full_name: str = Field(min_length=2, max_length=120)
     password: str | None = Field(default=None, description="Omis : compte réservé à la connexion Google (OIDC)")
-    role: UserRole = UserRole.REVIEWER
+    role: UserRole = UserRole.ADMIN
     organization_id: uuid.UUID | None = None
 
     @field_validator("password")

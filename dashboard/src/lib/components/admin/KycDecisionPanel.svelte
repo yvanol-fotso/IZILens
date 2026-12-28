@@ -5,7 +5,6 @@
 	import { toastSuccess } from '$lib/stores/toast';
 	import { Card } from '$lib/components/shared';
 
-	/** Décision de l'équipe Kafintech sur un dossier KYC : valider, refuser (motif obligatoire) ou demander un complément. */
 	let { form = null, pending, decidedReason = null, status }: { form?: any; pending: boolean; decidedReason?: string | null; status: string } = $props();
 	const i18n = getI18n();
 	const en = $derived(i18n.locale === 'en');

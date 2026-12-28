@@ -3,14 +3,12 @@ from enum import StrEnum
 
 class UserRole(StrEnum):
     SUPER_ADMIN = "super_admin"
-    PLATFORM_COMPLIANCE = "platform_compliance"  # équipe conformité IZI LENS (back-office)
-    CONTENT_EDITOR = "content_editor"  # blog, guides, FAQ
-    BILLING_MANAGER = "billing_manager"  # facturation
-    SALES_AGENT = "sales_agent"  # demandes commerciales et partenariats
+    PLATFORM_COMPLIANCE = "platform_compliance"
+    CONTENT_EDITOR = "content_editor"
+    BILLING_MANAGER = "billing_manager"
+    SALES_AGENT = "sales_agent"
     ADMIN = "admin"
-    REVIEWER = "reviewer"
-    VIEWER = "viewer"
-    INTEGRATION = "integration"  # attribué uniquement aux clés API
+    INTEGRATION = "integration"
 
 
 PLATFORM_ROLES = frozenset({UserRole.SUPER_ADMIN, UserRole.PLATFORM_COMPLIANCE})
@@ -27,8 +25,8 @@ class CaseStatus(StrEnum):
     NOT_VERIFIED = "not_verified"
     FAILED = "failed"
     EXPIRED = "expired"
-    DONE = "done"  # test case: extraction finished, data returned to the organization
-    UNREADABLE = "unreadable"  # test case: the document could not be read
+    DONE = "done"
+    UNREADABLE = "unreadable"
 
 
 class RiskLevel(StrEnum):
@@ -40,7 +38,7 @@ class RiskLevel(StrEnum):
 class DocumentSide(StrEnum):
     FRONT = "front"
     BACK = "back"
-    PORTRAIT = "portrait"  # photo d'identité recadrée automatiquement depuis le recto (dérivée, jamais téléversée)
+    PORTRAIT = "portrait"
 
 
 class Decision(StrEnum):
@@ -58,7 +56,7 @@ class ActorType(StrEnum):
     USER = "user"
     API_KEY = "api_key"
     SYSTEM = "system"
-    PERSON = "person"  # la personne vérifiée via le parcours hébergé
+    PERSON = "person"
 
 
 class CheckType(StrEnum):
@@ -70,8 +68,8 @@ class CheckType(StrEnum):
     DUPLICATE_IMAGE = "duplicate_image"
     DUPLICATE_IDENTITY = "duplicate_identity"
     KNOWN_IDENTITY = "known_identity"
-    FACE_MATCH = "face_match"  # module 2 (biométrie)
-    LIVENESS = "liveness"  # module 2 (biométrie)
+    FACE_MATCH = "face_match"
+    LIVENESS = "liveness"
 
 
 DOCUMENT_CHECKS = (

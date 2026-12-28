@@ -25,7 +25,7 @@ def upgrade() -> None:
             op.add_column(table, column)
             added.add(column.name)
     if "email_verified_at" in added:
-        op.execute("UPDATE users SET email_verified_at = CURRENT_TIMESTAMP")  # comptes existants : adresse vérifiée
+        op.execute("UPDATE users SET email_verified_at = CURRENT_TIMESTAMP")
     tables = set(inspector.get_table_names())
     if "pricing_versions" not in tables:
         op.create_table(

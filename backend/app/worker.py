@@ -1,13 +1,4 @@
-"""Worker de la file Redis : `python -m app.worker` (lancer plusieurs processus pour monter en charge).
-
-Fiabilité :
-- chaque tâche est déplacée atomiquement dans une liste « en cours » propre au worker (BLMOVE) ;
-- si un worker s'arrête brutalement, ses tâches sont remises en file par le prochain worker qui démarre
-  (son battement de cœur a expiré) ;
-- une tâche en échec est journalisée puis abandonnée : le pipeline KYC marque déjà le dossier en
-  « incident technique » relançable depuis le tableau de bord.
-Fonctionne sous Windows, Linux et macOS (pas de fork).
-"""
+"""Worker de la file Redis : `python -m app.worker` (lancer plusieurs processus pour monter en charge)."""
 
 import json
 import logging

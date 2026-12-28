@@ -4,7 +4,6 @@
 	import type { KycCase } from '$lib/types';
 	import { Card, RiskBadge, StatusBadge } from '$lib/components/shared';
 
-	/** `staff` : équipe Kafintech (voit le niveau de risque). Le client ne voit jamais le risque interne. */
 	let { kyc, staff = false }: { kyc: KycCase; staff?: boolean } = $props();
 	const i18n = getI18n();
 	const { t } = i18n;

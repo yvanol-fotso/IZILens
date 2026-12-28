@@ -1,10 +1,4 @@
-/**
- * Libellés FR/EN des écrans KYC + liveness.
- * Gardés ici (et non dans les fichiers i18n globaux) pour que ces écrans soient autonomes :
- * aucune clé manquante ne peut s'afficher en brut.
- */
 const fr = {
-	// Nouvelle vérification
 	newTitle: 'Tester notre solution (KYC)',
 	newSubtitle: "Déposez le document : toutes les informations et la photo sont extraites automatiquement et vous sont renvoyées.",
 	document: 'Document',
@@ -25,7 +19,6 @@ const fr = {
 	cancel: 'Annuler',
 	fileRequired: 'Le recto du document est obligatoire.',
 	fileTooBig: 'Image trop lourde (8 Mo maximum).',
-	// Détail
 	back_: 'Retour',
 	processing: 'Analyse du document en cours…',
 	processingHint: 'Lecture des informations et extraction de la photo. La page se met à jour toute seule.',
@@ -44,7 +37,6 @@ const fr = {
 	show: 'Afficher',
 	hide: 'Masquer',
 	checks: 'Contrôles',
-	// Liveness
 	liveness: 'Vérification faciale (liveness)',
 	livenessIntro: 'La personne ouvre le lien sur son téléphone ou son ordinateur, se place face à la caméra puis tourne la tête à gauche et à droite. Son visage est comparé à la photo du document.',
 	livenessRequired: 'Ce dossier attend la vérification faciale.',

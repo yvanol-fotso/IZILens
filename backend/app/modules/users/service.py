@@ -36,7 +36,7 @@ def create_user(db: Session, principal: Principal, payload: UserCreate) -> User:
         if db.get(Organization, organization_id) is None:
             raise NotFound("Organization not found", code="ORGANIZATION_NOT_FOUND")
     user = User(
-        email_verified_at=utcnow(),  # compte créé par un administrateur : adresse considérée comme vérifiée
+        email_verified_at=utcnow(),
         organization_id=organization_id,
         email=payload.email,
         full_name=payload.full_name,
@@ -111,7 +111,7 @@ def update_user(db: Session, principal: Principal, user_id: uuid.UUID, payload: 
             raise ValidationFailed("Attach the account to an organization first", code="ORGANIZATION_REQUIRED")
         if new_role != user.role:
             user.role = new_role
-            user.token_version += 1  # les sessions ouvertes perdent l'ancien rôle
+            user.token_version += 1
     if "full_name" in changes:
         user.full_name = changes["full_name"]
     if "is_active" in changes:

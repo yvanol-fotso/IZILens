@@ -14,10 +14,9 @@ from app.modules.kyc.schemas import (
 from app.modules.kyc.states import UPLOADABLE
 from app.shared.i18n import messages as i18n
 
-PERSONAL_DATA_ROLES = frozenset({UserRole.ADMIN, UserRole.REVIEWER, UserRole.INTEGRATION}) | PLATFORM_ROLES
-# Les images déposées (pièces, portrait, visage capturé) ne sont relisibles que par Kafintech : jamais par le client.
-DOCUMENT_ROLES = PLATFORM_ROLES
-REVIEW_ROLES = frozenset({UserRole.ADMIN, UserRole.REVIEWER}) | PLATFORM_ROLES
+PERSONAL_DATA_ROLES = frozenset({UserRole.ADMIN, UserRole.INTEGRATION}) | PLATFORM_ROLES
+DOCUMENT_ROLES = PERSONAL_DATA_ROLES
+REVIEW_ROLES = frozenset({UserRole.ADMIN}) | PLATFORM_ROLES
 LIMITED_KINDS = ("recapture", "data_correction", "technical_retry")
 
 
@@ -96,9 +95,10 @@ def allowed_actions(case: KycCase, role: UserRole) -> list[str]:
         CaseStatus.DONE,
     ):
         actions.append("start_liveness")
-    if role in REVIEW_ROLES:
+    if role in PLATFORM_ROLES:
         if case.status == CaseStatus.MANUAL_REVIEW and case.is_onboarding:
             actions += ["assign", "decide", "request_action"]
+    if role in REVIEW_ROLES:
         if case.status == CaseStatus.FAILED:
             actions.append("reprocess")
     if role in PLATFORM_ROLES:
@@ -130,7 +130,7 @@ def detail(case: KycCase, role: UserRole, lang: str | None = None) -> CaseDetail
         for f in case.flags or []
     ]
     current_attempt = {}
-    uploaded = [d for d in case.documents if d.side != DocumentSide.PORTRAIT]  # la photo recadrée est exposée à part
+    uploaded = [d for d in case.documents if d.side != DocumentSide.PORTRAIT]
     for document in sorted(uploaded, key=lambda d: next((a.number for a in case.attempts if a.id == d.attempt_id), 0)):
         current_attempt[document.side] = document.id
     documents = [

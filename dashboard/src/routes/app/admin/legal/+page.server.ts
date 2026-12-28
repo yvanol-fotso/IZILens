@@ -36,7 +36,6 @@ export const actions: Actions = {
 			const api = createApi(event);
 			const { current } = await api.get<{ current: { title: string; body: string } | null }>(`${EP.admin.contentLegal}?kind=${body.kind}&locale=${body.locale}`);
 			if (current && current.title === body.title && current.body === body.body) return fail(400, { ok: false, message: 'Aucune modification à publier.' });
-			// Première modification : le texte d'origine du site est d'abord sauvegardé comme version 1.
 			if (!current) {
 				const original = staticMarkdown(body.locale === 'en' ? 'en' : 'fr', body.kind);
 				await api.post(EP.admin.contentLegal, { kind: body.kind, locale: body.locale, ...original, label: 'Version d’origine' });

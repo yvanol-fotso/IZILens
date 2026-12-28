@@ -123,7 +123,7 @@ def change_password(db: Session, principal: Principal, current_password: str, ne
     if current_password == new_password:
         raise ValidationFailed("The new password must be different", code="PASSWORD_UNCHANGED")
     user.password_hash = hash_password(new_password)
-    user.token_version += 1  # invalide les autres sessions
+    user.token_version += 1
     audit.record(db, action="auth.password_changed", resource_type="user", resource_id=user.id, principal=principal)
     db.commit()
 
@@ -184,10 +184,7 @@ def create_account(
     ip: str | None,
     verified: bool = False,
 ) -> User:
-    """Crée le compte ET son organisation (active, modules par défaut) ; la personne en devient administratrice.
-
-    Une adresse de l'équipe Kafintech (ADMIN_EMAILS / ADMIN_EMAIL_DOMAINS) crée un super administrateur sans organisation.
-    """
+    """Crée le compte ET son organisation (active, modules par défaut) ; la personne en devient administratrice."""
     from sqlalchemy.exc import IntegrityError
 
     from app.common.constants import default_modules

@@ -40,9 +40,8 @@ async function handle(kind: RequestKind, { request, getClientAddress, locals }: 
 	if (d.get('consent') !== 'on') errors.consent = 'contact.errors.consent';
 	if (Object.keys(errors).length) return fail(400, { ok: false, kind, errors, values });
 
-	// Limite anti-abus après validation : les erreurs de saisie ne consomment pas d'essai.
 	let ip = 'unknown';
-	try { ip = getClientAddress(); } catch { /* derrière un proxy sans en-tête */ }
+	try { ip = getClientAddress(); } catch { }
 	if (rateLimited(ip)) return fail(429, { ok: false, kind, message: 'contact.errors.server', values });
 
 	const services = d.getAll('services').map(String).filter((x) => SERVICES.includes(x));

@@ -3,7 +3,6 @@
 	import { StatCard } from '$lib/components/shared';
 	import { formatNumber } from '$lib/utils/format';
 
-	/** Affiche les paires clé/valeur numériques d'un bloc du tableau de bord (libellés rx.f.<clé>). */
 	let { title, data, money = false, currency = 'CAD' }: { title: string; data?: Record<string, any>; money?: boolean; currency?: string } = $props();
 	const i18n = getI18n();
 	const { t } = i18n;

@@ -4,7 +4,6 @@
 	import { Button, CopyButton } from '$lib/components/shared';
 	let { reference }: { reference: string } = $props();
 	const { t } = getI18n();
-	// Le formulaire est long : sans défilement, la confirmation s'affiche hors de l'écran.
 	const show = (node: HTMLElement) => node.scrollIntoView({ block: 'center' });
 </script>
 

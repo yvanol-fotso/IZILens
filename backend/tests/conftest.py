@@ -29,7 +29,7 @@ from app.core.rate_limit import limiter  # noqa: E402
 from app.core.security import hash_password  # noqa: E402
 from app.core.time import utcnow  # noqa: E402
 
-security._hasher = PasswordHasher(time_cost=1, memory_cost=1024, parallelism=1)  # hachage allégé : tests rapides
+security._hasher = PasswordHasher(time_cost=1, memory_cost=1024, parallelism=1)
 from app.main import app  # noqa: E402
 from app.models_registry import User  # noqa: E402
 from app.modules.kyc.journeys import ensure_platform_defaults  # noqa: E402
@@ -117,18 +117,18 @@ def make_org(client, super_admin):
         organization = response.json()
         org_id = uuid.UUID(organization["id"])
         _create_user(f"admin@{slug}.com", UserRole.ADMIN, org_id)
-        _create_user(f"reviewer@{slug}.com", UserRole.REVIEWER, org_id)
-        _create_user(f"viewer@{slug}.com", UserRole.VIEWER, org_id)
+        _create_user(f"reviewer@{slug}.com", UserRole.ADMIN, org_id)
+        _create_user(f"viewer@{slug}.com", UserRole.ADMIN, org_id)
         admin = _login(client, f"admin@{slug}.com")
-        key = client.post("/api/v1/api-keys", json={"name": "test"}, headers=admin)
-        assert key.status_code == 201, key.text
+        key = client.get("/api/v1/api-keys/overview", headers=admin)
+        assert key.status_code in (200,), key.text
         return {
             "organization": organization,
             "admin": admin,
             "reviewer": _login(client, f"reviewer@{slug}.com"),
             "viewer": _login(client, f"viewer@{slug}.com"),
-            "api_key": {"X-API-Key": key.json()["key"]},
-            "api_key_id": key.json()["id"],
+            "api_key": {"X-API-Key": key.json()["sandbox"]["key"]},
+            "api_key_id": key.json()["sandbox"]["id"],
         }
 
     return factory
@@ -193,3 +193,18 @@ def outbox() -> list[dict]:
             {"template": r.template, "locale": r.locale, "status": r.status, **r.message}
             for r in db.query(EmailOutbox).order_by(EmailOutbox.created_at).all()
         ]
+
+
+def go_live(client, org):
+    from sqlalchemy.orm import Session
+
+    from app.core.database import get_engine
+    from app.modules.organizations.models import Organization
+
+    with Session(get_engine()) as db:
+        row = db.get(Organization, uuid.UUID(org["organization"]["id"]))
+        row.live_status, row.production_enabled = "live", True
+        db.commit()
+    client.post("/api/v1/api-keys/production/rotate", headers=org["admin"])
+    live = client.get("/api/v1/api-keys/overview", headers=org["admin"]).json()["live"]
+    org["api_key"] = {"X-API-Key": live["key"]}

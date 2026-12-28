@@ -2,7 +2,6 @@
 	import { getI18n } from '$lib/i18n/index.svelte';
 	let { next = '' }: { next?: string } = $props();
 	const { t } = getI18n();
-	// Navigation complète (pas de fetch) : on quitte l'application pour accounts.google.com.
 	const href = $derived(`/api/auth/oauth?provider=google${next ? `&next=${encodeURIComponent(next)}` : ''}`);
 </script>
 

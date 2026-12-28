@@ -7,7 +7,6 @@
 	import mkEn from '$lib/i18n/mk.en';
 	import { formatPrice } from '$lib/utils/billing';
 
-	/** Cartes des forfaits, communes au site public et à la facturation de l'application. */
 	let { data, currency, cycle, action }: { data: PriceGrid; currency: Currency; cycle: Cycle; action: Snippet<[Plan]> } = $props();
 	const i18n = getI18n();
 	const { t } = i18n;

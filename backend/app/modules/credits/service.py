@@ -33,7 +33,7 @@ def start_trial(db: Session, organization: Organization) -> None:
     _ledger(db, organization, TRIAL_CREDITS, "trial", "Crédits de test")
     from app.modules.api_keys.service import ensure_key
 
-    ensure_key(db, organization, "sandbox")  # clé de test créée dès l'inscription, copiable à tout moment
+    ensure_key(db, organization, "sandbox")
 
 
 def consume(db: Session, principal: Principal, kind: str, *, case=None) -> None:
@@ -108,7 +108,7 @@ def require_can_start_onboarding(db: Session, principal: Principal) -> Organizat
     if organization is None:
         raise Forbidden("Une organisation est requise", code="ORGANIZATION_REQUIRED")
     if organization.live_status == "identity_pending" and onboarding_needs_resubmit(db, organization):
-        return organization  # pièce illisible ou complément demandé : le client dépose à nouveau
+        return organization
     if organization.live_status in ("identity_pending", "identity_approved", "live"):
         raise Conflict("Your identity check is already in progress or validated", code="ONBOARDING_ALREADY_DONE")
     return organization

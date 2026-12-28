@@ -13,7 +13,6 @@ export interface OidcProvider {
 	redirectUri: string;
 }
 
-/** Pour ajouter Microsoft, Apple… : ajoutez un `case` ici, le reste est générique. */
 export function getProvider(id: string, origin: string): OidcProvider | null {
 	switch (id) {
 		case 'google': {
@@ -65,5 +64,4 @@ export async function exchangeCode(provider: OidcProvider, code: string, verifie
 	return data as { id_token: string };
 }
 
-/** Lecture des claims (la signature est vérifiée par le backend lors de l'échange). */
 export const idTokenClaims = (idToken: string) => decodeJwt<{ nonce?: string; email?: string; email_verified?: boolean }>(idToken);

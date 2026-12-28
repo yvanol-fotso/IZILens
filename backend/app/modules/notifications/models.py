@@ -16,7 +16,7 @@ class EmailOutbox(UUIDPrimaryKeyMixin, Base):
 
     template: Mapped[str] = mapped_column(String(40))
     locale: Mapped[str] = mapped_column(String(2), default="fr")
-    message: Mapped[dict] = mapped_column(EncryptedJSON)  # destinataire, sujet et corps : données personnelles
+    message: Mapped[dict] = mapped_column(EncryptedJSON)
     status: Mapped[str] = mapped_column(String(10), default="pending")
     attempts: Mapped[int] = mapped_column(Integer, default=0)
     last_error: Mapped[str | None] = mapped_column(String(200))

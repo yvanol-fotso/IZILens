@@ -1,14 +1,10 @@
-/**
- * Photos du designer, partagées par toutes les routes (marketing).
- * Dossier : static/marketing/share/  →  URL publique : /marketing/share/<fichier>
- */
 export const PHOTO_BASE = '/marketing/share';
 
 export type PhotoId =
 	| 'payment' | 'fingerprint' | 'airport' | 'developer' | 'night' | 'business'
 	| 'faceScan' | 'verify' | 'flow' | 'scanId' | 'passport';
 
-export interface PhotoDef { file: string; w: number; h: number; /** object-position (cadrage du sujet) */ pos?: string }
+export interface PhotoDef { file: string; w: number; h: number; pos?: string }
 
 export const PHOTOS: Record<PhotoId, PhotoDef> = {
 	payment: { file: 'IMG_01.jpg', w: 2000, h: 1333, pos: '40% 50%' },
@@ -26,7 +22,6 @@ export const PHOTOS: Record<PhotoId, PhotoDef> = {
 
 export const photoSrc = (id: PhotoId) => `${PHOTO_BASE}/${PHOTOS[id].file}`;
 
-/** Photos propres à chaque service (page /services/[slug]) : 6 par service, toutes différentes. */
 export const SERVICE_PHOTOS: Record<string, PhotoId[]> = {
 	kyc: ['scanId', 'passport', 'verify', 'airport', 'payment', 'flow'],
 	kyb: ['business', 'night', 'flow', 'developer', 'payment', 'verify'],

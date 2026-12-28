@@ -1,7 +1,4 @@
-"""Crédits, statut Live, dossier d'identité du go-live.
-
-Idempotente : l'API ajoute ces colonnes au démarrage si besoin (app/core/startup.py).
-"""
+"""Crédits, statut Live, dossier d'identité du go-live."""
 
 import sqlalchemy as sa
 from alembic import op

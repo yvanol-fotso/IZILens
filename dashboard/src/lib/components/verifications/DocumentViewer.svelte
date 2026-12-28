@@ -21,7 +21,6 @@
 					{#if failed[d.id]}
 						<EmptyState icon={ImageOff} title={t('errors.generic')} />
 					{:else}
-						<!-- Servi via le proxy /api/v1 : le jeton reste côté serveur -->
 						<img src="{base}/{caseId}/documents/{d.id}/content" alt={t(`verifications.detail.${d.side}`)} loading="lazy" onerror={() => (failed[d.id] = true)} />
 					{/if}
 					<figcaption>

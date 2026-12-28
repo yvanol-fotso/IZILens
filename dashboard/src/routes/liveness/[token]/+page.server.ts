@@ -12,7 +12,6 @@ export interface LivenessView {
 	message: string | null;
 }
 
-/** Page publique : la personne vérifiée n'a pas de compte, le jeton du lien suffit (limité à un dossier). */
 export const load: PageServerLoad = async ({ params, setHeaders }) => {
 	setHeaders({ 'cache-control': 'no-store', 'referrer-policy': 'no-referrer' });
 	try {

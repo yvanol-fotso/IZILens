@@ -6,11 +6,7 @@ from app.shared.storage.base import StorageError
 
 
 class S3EncryptedStorage:
-    """Stockage objet compatible S3 (AWS S3, Cloudflare R2, Backblaze B2, MinIO…).
-
-    Les fichiers sont chiffrés par l'application avant l'envoi : le fournisseur ne voit jamais d'image en clair.
-    Les clés produites ont la même forme que le stockage local, ce qui permet de migrer sans changer la base.
-    """
+    """Stockage objet compatible S3 (AWS S3, Cloudflare R2, Backblaze B2, MinIO…)."""
 
     def __init__(
         self,

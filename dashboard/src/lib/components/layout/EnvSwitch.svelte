@@ -3,7 +3,6 @@
 	import { getI18n } from '$lib/i18n/index.svelte';
 	import type { SessionUser } from '$lib/types';
 
-	/** Bascule Sandbox / Production : cookie `izi_env`, transmis au backend (en-tête X-IZI-Environment). */
 	let { user }: { user: SessionUser } = $props();
 	const { t } = getI18n();
 	let env = $state<'sandbox' | 'production'>('sandbox');

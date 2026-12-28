@@ -3,7 +3,6 @@
 	import Photo from './Photo.svelte';
 	import type { PhotoId } from './photos';
 
-	/** Bandeau de 2 à 4 photos, décalées verticalement, qui apparaissent l'une après l'autre. */
 	let { ids, bg = 'transparent', pad = '3.5rem' }: { ids: PhotoId[]; bg?: string; pad?: string } = $props();
 	const ratios = ['4/5', '4/3', '4/5', '4/3'];
 </script>

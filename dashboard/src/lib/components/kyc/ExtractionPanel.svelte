@@ -46,7 +46,6 @@
 				}))
 			: []
 	);
-	// Dernier résultat de chaque contrôle
 	const latestChecks = $derived.by(() => {
 		const map = new Map<string, CheckRow>();
 		for (const c of kyc.checks ?? []) map.set(c.check_type, c);
@@ -68,7 +67,6 @@
 		const refs = known.references?.length ? ` (${tx.knownReference} ${known.references.join(', ')})` : '';
 		return `${labels.join(', ')}${refs}`;
 	});
-	// Sortie officielle du backend (GET /kyc/cases/{id}/result) ; reconstruction locale en secours.
 	const output = $derived(
 		result ? JSON.stringify(result, null, 2) : JSON.stringify(
 			{
@@ -93,7 +91,6 @@
 		try {
 			await navigator.clipboard.writeText(output);
 		} catch {
-			// Presse-papiers indisponible (http sur IP du réseau) : méthode de secours.
 			const area = document.createElement('textarea');
 			area.value = output;
 			area.style.position = 'fixed';
@@ -117,7 +114,6 @@
 	}
 	const pct = (v: number | null | undefined) => (v == null ? '—' : `${Math.round(v * 100)} %`);
 	const tone = (s: string) => (s === 'passed' ? 'ok' : s === 'failed' || s === 'error' ? 'ko' : s === 'inconclusive' ? 'warn' : 'muted');
-	// La photo du document n'est plus renvoyée au client : le bloc ne reste que s'il a quelque chose à dire.
 	const showPortrait = $derived(!!kyc.portrait?.image || kyc.portrait?.status !== 'found');
 </script>
 

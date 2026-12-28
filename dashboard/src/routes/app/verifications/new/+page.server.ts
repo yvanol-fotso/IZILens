@@ -14,7 +14,6 @@ interface Coverage {
 	sides_required: string[];
 }
 
-/** Repli si la matrice de couverture n'est pas joignable : la CNI camerounaise est le seul document lu aujourd'hui. */
 const FALLBACK: Coverage[] = [
 	{ country_code: 'CM', document_type: 'cni_cm', label_fr: "Carte nationale d'identité (Cameroun)", label_en: 'National identity card (Cameroon)', sides_required: ['front'] }
 ];

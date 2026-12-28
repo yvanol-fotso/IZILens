@@ -13,8 +13,8 @@
 		open = false;
 		if (locale === i18n.locale) return;
 		document.cookie = `${LOCALE_COOKIE}=${locale}; Path=/; Max-Age=${60 * 60 * 24 * 365}; SameSite=Lax`;
-		i18n.locale = locale; // bascule immédiate de l'UI…
-		await invalidateAll(); // …puis rechargement des données serveur (contenus légaux, etc.)
+		i18n.locale = locale;
+		await invalidateAll();
 	}
 </script>
 

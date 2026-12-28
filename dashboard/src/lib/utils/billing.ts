@@ -9,7 +9,6 @@ export interface PriceGrid {
 	integration_fee: { enabled: boolean; amounts: Record<string, number> };
 }
 
-/** Affichage d'un prix, identique sur le site et dans l'application. */
 export function formatPrice(v: number, currency: string, locale: string): string {
 	const digits = Number.isInteger(v) ? 0 : 2;
 	return new Intl.NumberFormat(locale === 'fr' ? 'fr-CA' : 'en-CA', { style: 'currency', currency, currencyDisplay: 'code', minimumFractionDigits: digits, maximumFractionDigits: digits }).format(v);

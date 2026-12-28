@@ -1,6 +1,5 @@
 import type { PagesDict } from './pages.fr';
 
-/** English editorial content of the public site. Must mirror pages.fr.ts exactly (same keys, same shape). */
 const pages: PagesDict = {
 	nav: {
 		home: 'Home',

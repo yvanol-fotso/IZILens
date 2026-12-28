@@ -5,9 +5,7 @@ const pick = (t: T, key: string, fallback: string) => {
 	const v = t(key);
 	return v === key ? fallback : v;
 };
-/** Libellé d'un champ/colonne : rx.f.<clé> sinon la clé « humanisée ». */
 export const fieldLabel = (t: T, key: string) => pick(t, `rx.f.${key}`, humanize(key));
-/** Libellé d'une valeur d'énumération : rx.o.<valeur> sinon valeur humanisée. */
 export const optLabel = (t: T, value: unknown) => pick(t, `rx.o.${String(value)}`, humanize(String(value)));
 export const sectionLabel = (t: T, key: string) => pick(t, `rx.s.${key}`, humanize(key));
 export const resTitle = (t: T, scope: string, key: string) => pick(t, `rx.r.${key}.title`, humanize(key));

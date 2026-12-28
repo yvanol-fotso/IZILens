@@ -1,15 +1,4 @@
-"""Liveness actif (tête de face, puis vers la gauche et la droite dans un ordre aléatoire) et comparaison faciale.
-
-Déroulé :
-1. l'analyste (ou l'API) génère un lien pour un dossier dont le document a été lu ;
-2. la personne ouvre le lien (ordinateur ou téléphone), suit les consignes, les captures sont envoyées ;
-3. chaque capture doit contenir un seul visage ; l'orientation de la tête doit suivre l'ordre demandé ;
-4. le visage de face est comparé à la photo extraite du document (similarité SFace, seuils configurables) ;
-5. les résultats deviennent des contrôles du dossier (`liveness`, `face_match`) et le dossier est réévalué.
-
-Limite assumée : ce liveness « à défi » écarte une photo imprimée ou un écran figé, mais n'est pas certifié
-(ISO 30107-3 / iBeta). Un fournisseur certifié peut le remplacer sans changer le reste du dossier.
-"""
+"""Liveness actif (tête de face, puis vers la gauche et la droite dans un ordre aléatoire) et comparaison faciale."""
 
 import base64
 import logging
@@ -47,8 +36,8 @@ STARTABLE = (CaseStatus.IN_PROGRESS, CaseStatus.MANUAL_REVIEW)
 MIN_FRAME_LONG_SIDE = 480
 MIN_FRAME_SHORT_SIDE = 360
 MIN_FACE_PX = 70
-CENTER_TOLERANCE = 0.18  # visage « de face » : nez proche du milieu des yeux
-CONSISTENCY_FLOOR = 0.22  # même personne entre la capture de face et les captures de profil (angle → score plus bas)
+CENTER_TOLERANCE = 0.18
+CONSISTENCY_FLOOR = 0.22
 
 MESSAGES = {
     "passed": {"fr": "Vérification terminée. Merci !", "en": "Verification complete. Thank you!"},
@@ -75,7 +64,6 @@ def _msg(code: str, lang: str) -> str:
     return entry.get(lang, entry["fr"])
 
 
-# ----------------------------------------------------------------------------- création du lien
 
 
 def _new_token() -> tuple[str, str]:
@@ -91,13 +79,7 @@ def _origin(url: str) -> str | None:
 
 
 def resolve_base_url(candidate: str | None) -> str:
-    """Adresse de la page de capture à mettre dans le lien et le QR code.
-
-    Le dashboard envoie l'adresse sous laquelle il est réellement ouvert (IP du réseau local, tunnel, domaine) :
-    le téléphone peut alors ouvrir le lien, ce qui est impossible avec « localhost ». Pour éviter qu'un appelant
-    fabrique des liens vers un site tiers, l'adresse n'est acceptée en production que si son origine est déclarée
-    (FRONTEND_URL, CORS_ORIGINS ou LIVENESS_BASE_URL). Sinon on garde LIVENESS_BASE_URL.
-    """
+    """Adresse de la page de capture à mettre dans le lien et le QR code."""
     settings = get_settings()
     default = settings.liveness_base_url.rstrip("/")
     if not candidate:
@@ -207,7 +189,6 @@ def start_session(
     return session, token
 
 
-# ----------------------------------------------------------------------------- accès public par jeton
 
 
 def session_from_token(db: Session, token: str | None) -> LivenessSession:
@@ -221,7 +202,6 @@ def session_from_token(db: Session, token: str | None) -> LivenessSession:
     return session
 
 
-# ----------------------------------------------------------------------------- analyse des captures
 
 
 @dataclass
@@ -267,7 +247,7 @@ def evaluate_frames(case: KycCase, challenge: list[str], frames: list[bytes]) ->
         face = None
         if not found:
             analysis.reason = "NO_FACE"
-        elif len(found) > 1 and found[1].area > found[0].area * 0.25:  # second visage net : pas un reflet ou un fond flou
+        elif len(found) > 1 and found[1].area > found[0].area * 0.25:
             analysis.reason = "MULTIPLE_FACES"
         else:
             face = found[0]
@@ -279,7 +259,6 @@ def evaluate_frames(case: KycCase, challenge: list[str], frames: list[bytes]) ->
         analyses.append(analysis)
         decoded.append((image, face))
 
-    # Les rotations sont mesurées par rapport à la capture de face de la même personne (morphologie, caméra).
     center_yaw = next((a.yaw for a in analyses if a.step == "center" and a.yaw is not None), None)
     for analysis in analyses:
         if analysis.reason or analysis.yaw is None:
@@ -335,7 +314,6 @@ def evaluate_frames(case: KycCase, challenge: list[str], frames: list[bytes]) ->
     return Evaluation(liveness, liveness_reason, face_match, face_match_reason, similarity, consistency, analyses, selfie)
 
 
-# ----------------------------------------------------------------------------- soumission
 
 
 def _read_frames(uploads: list[UploadFile], expected: int) -> list[bytes]:
@@ -485,14 +463,13 @@ def _finalize(
         raise
 
 
-# ----------------------------------------------------------------------------- liveness par vidéo (upload)
 
 VIDEO_SIGNATURES = (
-    (4, b"ftyp", ".mp4"),  # MP4 / MOV / 3GP
-    (0, b"\x1a\x45\xdf\xa3", ".webm"),  # WebM / MKV
+    (4, b"ftyp", ".mp4"),
+    (0, b"\x1a\x45\xdf\xa3", ".webm"),
     (0, b"RIFF", ".avi"),
 )
-MAX_VIDEO_MB = 80
+MAX_VIDEO_MB = 5
 VIDEO_SAMPLES = 36
 MAX_FRAME_SIDE = 960
 
@@ -512,7 +489,7 @@ def _sample_video(data: bytes) -> list[np.ndarray]:
     import cv2
 
     suffix = _video_suffix(data)
-    handle, path = tempfile.mkstemp(suffix=suffix)  # Windows : fichier fermé avant lecture par OpenCV
+    handle, path = tempfile.mkstemp(suffix=suffix)
     try:
         with os.fdopen(handle, "wb") as out:
             out.write(data)
@@ -527,7 +504,7 @@ def _sample_video(data: bytes) -> list[np.ndarray]:
                 ok, frame = capture.read()
                 if ok and frame is not None:
                     images.append(frame)
-        if len(images) < 3:  # conteneur sans index fiable (WebM de navigateur) : lecture séquentielle
+        if len(images) < 3:
             capture.set(cv2.CAP_PROP_POS_FRAMES, 0)
             frames = []
             while len(frames) < 900:
@@ -584,11 +561,7 @@ def _best_poses(images: list[np.ndarray]) -> tuple[list[bytes], dict]:
 
 
 def analyze_videos(db: Session, principal: Principal, case: KycCase, uploads: list[UploadFile]) -> LivenessSession:
-    """Liveness sans lien : l'opérateur dépose 1 ou 2 vidéos où la personne regarde la caméra puis tourne la tête.
-
-    Mêmes contrôles que le parcours par lien : un seul visage, rotation gauche ET droite, même personne,
-    puis comparaison du visage de face avec la photo du document.
-    """
+    """Liveness sans lien : l'opérateur dépose 1 ou 2 vidéos où la personne regarde la caméra puis tourne la tête."""
     if case.status == CaseStatus.PROCESSING:
         raise Conflict("The document is still being analyzed, try again in a few seconds", code="CASE_PROCESSING")
     if case.status not in STARTABLE:
@@ -611,7 +584,7 @@ def analyze_videos(db: Session, principal: Principal, case: KycCase, uploads: li
     for previous in getattr(case, "liveness_sessions", []):
         if previous.status == "pending":
             previous.status = "cancelled"
-    _, token_hash = _new_token()  # aucune URL publique : jeton jamais communiqué
+    _, token_hash = _new_token()
     session = LivenessSession(
         case_id=case.id,
         organization_id=case.organization_id,
@@ -634,7 +607,6 @@ def analyze_videos(db: Session, principal: Principal, case: KycCase, uploads: li
     return session
 
 
-# ----------------------------------------------------------------------------- lecture côté tableau de bord
 
 
 def _data_url(key: str | None) -> str | None:
@@ -686,7 +658,6 @@ def get_session_for_case(db: Session, case: KycCase, session_id: uuid.UUID) -> L
     return session
 
 
-# ----------------------------------------------------------------------------- listes (pages Liveness / Biométrie)
 
 FINAL_RESULTS = {"passed": "approved", "failed": "rejected", "review": "manual_review"}
 
@@ -744,7 +715,6 @@ def list_sessions(
     rows = db.scalars(
         query.order_by(LivenessSession.created_at.desc()).offset((page - 1) * page_size).limit(page_size)
     ).all()
-    # Expire à l'affichage les liens dépassés (persisté au prochain commit).
     if any(_expire_if_due(s) for s in rows):
         db.commit()
     return list(rows), int(total)

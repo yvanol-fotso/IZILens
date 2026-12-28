@@ -23,7 +23,7 @@ from app.core.config import get_settings
 router = APIRouter(prefix="/credits", tags=["Crédits et passage en Live"])
 admin_router = APIRouter(prefix="/admin/credits", tags=["Back-office : crédits"])
 tenant = require_access(UserRole.ADMIN)
-tenant_read = require_access(UserRole.ADMIN, UserRole.REVIEWER, UserRole.VIEWER)
+tenant_read = require_access(UserRole.ADMIN)
 platform = require_access(*PLATFORM_ROLES, tenant=False)
 
 
@@ -57,7 +57,6 @@ def _overview(db: Session, organization: Organization) -> dict:
             "status": case.status.value,
             "decision_reason": case.decision_reason,
             "needs_resubmit": organization.live_status == "identity_pending" and service.onboarding_needs_resubmit(db, organization),
-            # Liveness transmis (réussi ou à examiner) : il ne reste que la décision de Kafintech.
             "liveness_done": any(getattr(s, "status", "") in ("passed", "review") for s in getattr(case, "liveness_sessions", []) or []),
         },
         "sandbox_key": any(k.environment == "sandbox" for k in keys),

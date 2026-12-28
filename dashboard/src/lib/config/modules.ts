@@ -5,7 +5,6 @@ import { FEATURES, type FeatureKey } from './features';
 
 export interface ModuleDef {
 	id: ModuleId;
-	/** Dérivé de lib/config/features.ts (le seul fichier à modifier pour ouvrir une fonctionnalité). */
 	status: 'live' | 'soon';
 	icon: Component<any>;
 	href: string;

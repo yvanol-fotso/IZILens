@@ -6,12 +6,6 @@ import { postLoginPath, safeNext } from '$lib/server/auth/policy';
 import { OAUTH_COOKIE, oauthCookieOptions, roleFromToken, setSession } from '$lib/server/auth/session';
 import type { TokenPair } from '$lib/types/auth';
 
-/**
- * Point d'entrée OIDC unique : /api/auth/oauth
- *  - GET ?provider=google[&next=/app]  → redirige vers le fournisseur (code + PKCE + state + nonce)
- *  - GET ?code=…&state=…               → retour du fournisseur : échange le code, puis le backend
- *    FastAPI vérifie l'id_token et émet SES jetons JWT (le dashboard ne signe rien).
- */
 export const GET: RequestHandler = (event) => {
 	const { url } = event;
 	return url.searchParams.has('code') || url.searchParams.has('error') ? callback(event) : start(event);

@@ -9,7 +9,7 @@ import type { ModuleId, Role } from '$lib/types';
 import { can, type Permission } from './permissions';
 
 export interface NavItem {
-	key: string; // clé i18n sous app.nav.*
+	key: string;
 	href: string;
 	icon: Component<any>;
 	permission?: Permission;
@@ -19,7 +19,7 @@ export interface NavItem {
 	exact?: boolean;
 }
 export interface NavGroup {
-	key: string; // clé i18n sous app.groups.*
+	key: string;
 	items: NavItem[];
 }
 

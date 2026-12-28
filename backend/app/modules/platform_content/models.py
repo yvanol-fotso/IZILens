@@ -26,12 +26,12 @@ class LegalDocument(UUIDPrimaryKeyMixin, Base):
     __tablename__ = "legal_documents"
     __table_args__ = (Index("ix_legal_documents_kind_locale", "kind", "locale", "version"),)
 
-    kind: Mapped[str] = mapped_column(String(12))  # terms | privacy | cookies
+    kind: Mapped[str] = mapped_column(String(12))
     locale: Mapped[str] = mapped_column(String(2))
     version: Mapped[int] = mapped_column(Integer)
     title: Mapped[str] = mapped_column(String(200))
     body: Mapped[str] = mapped_column(Text)
-    label: Mapped[str | None] = mapped_column(String(120))  # ex. « Version 2027 »
+    label: Mapped[str | None] = mapped_column(String(120))
     is_current: Mapped[bool] = mapped_column(Boolean, default=True)
     created_by_user_id: Mapped[uuid.UUID | None] = mapped_column(Uuid, ForeignKey("users.id", ondelete="SET NULL"))
     created_at: Mapped[datetime] = mapped_column(DateTime(timezone=True), server_default=func.now())

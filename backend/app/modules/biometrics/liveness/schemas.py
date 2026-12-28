@@ -57,7 +57,7 @@ class LivenessPublicView(BaseModel):
 
 
 class LivenessSubmitResult(BaseModel):
-    status: str  # passed | failed | review | retry
+    status: str
     final: bool
     reason: str | None
     message: str

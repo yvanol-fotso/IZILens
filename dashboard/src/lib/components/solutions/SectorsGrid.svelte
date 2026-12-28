@@ -5,7 +5,6 @@
 	import { getI18n } from '$lib/i18n/index.svelte';
 	import { BulletList, SectionHeader } from '$lib/components/shared';
 
-	/** compact = liste courte (page Services) · sinon sept cartes détaillées (page Solutions). */
 	let { compact = false, title, text, note }: { compact?: boolean; title?: string; text?: string; note?: string } = $props();
 	const { t, list } = getI18n();
 	const sectors = [

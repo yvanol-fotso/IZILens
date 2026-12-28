@@ -15,7 +15,7 @@ class ApiKey(UUIDPrimaryKeyMixin, Base):
     name: Mapped[str] = mapped_column(String(80))
     prefix: Mapped[str] = mapped_column(String(8), unique=True, index=True)
     key_hash: Mapped[str] = mapped_column(String(64))
-    secret_enc: Mapped[str | None] = mapped_column(Text)  # clé chiffrée (DATA_ENCRYPTION_KEYS) : permet de la copier à tout moment
+    secret_enc: Mapped[str | None] = mapped_column(Text)
     is_active: Mapped[bool] = mapped_column(Boolean, default=True)
     environment: Mapped[str] = mapped_column(String(10), default="production")
     expires_at: Mapped[datetime | None] = mapped_column(DateTime(timezone=True))

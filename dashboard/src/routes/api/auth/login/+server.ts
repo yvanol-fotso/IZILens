@@ -3,7 +3,6 @@ import { BackendError } from '$lib/server/backend';
 import { loginWithPassword } from '$lib/server/auth/service';
 import { setSession } from '$lib/server/auth/session';
 
-/** Connexion JWT programmatique (email + mot de passe). Les pages utilisent l'action de /login. */
 export const POST: RequestHandler = async ({ request, cookies }) => {
 	const { email, password } = await request.json().catch(() => ({}));
 	if (!email || !password) return json({ detail: 'missing_credentials' }, { status: 400 });

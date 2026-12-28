@@ -7,7 +7,6 @@
 	import type { FormState } from '$lib/types';
 	import { Button, Card, FormAlert, Textarea } from '$lib/components/shared';
 
-	/** Revue manuelle KYC par un agent Kafintech : motif obligatoire + éléments justificatifs. */
 	let { form = null, canReview, pending }: { form?: FormState | null; canReview: boolean; pending: boolean } = $props();
 	const { t } = getI18n();
 	let loading = $state<string | null>(null);

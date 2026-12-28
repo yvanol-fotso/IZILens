@@ -6,7 +6,7 @@
 	import { kycText } from './kycText';
 
 	export interface DocumentOption {
-		value: string; // "CM:cni_cm"
+		value: string;
 		label: string;
 		sides: string[];
 	}

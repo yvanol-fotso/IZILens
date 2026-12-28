@@ -13,7 +13,6 @@ export function isLocale(value: unknown): value is Locale {
 	return typeof value === 'string' && (LOCALES as readonly string[]).includes(value);
 }
 
-/** Cookie > en-tête Accept-Language > langue par défaut. */
 export function resolveLocale(cookie?: string | null, acceptLanguage?: string | null): Locale {
 	if (isLocale(cookie)) return cookie;
 	if (acceptLanguage) {

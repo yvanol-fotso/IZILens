@@ -1,7 +1,6 @@
 import type { Field } from './resources';
 import type { Permission } from './permissions';
 
-/** Pages de configuration (GET → valeurs, PUT → enregistrement versionné + audit). Source du contrat backend. */
 export interface ConfigPage { key: string; endpoint: string; read: Permission; write: Permission; critical: boolean; sections: { key: string; fields: Field[] }[] }
 
 const CURRENCIES = ['CAD', 'USD', 'EUR', 'XOF', 'XAF', 'GBP'];

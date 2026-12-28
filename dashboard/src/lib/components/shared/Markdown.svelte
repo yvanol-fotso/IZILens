@@ -1,5 +1,4 @@
 <script lang="ts">
-	/** Rend du HTML issu de Markdown de confiance (fichiers /src/content). Ne jamais lui passer de saisie utilisateur. */
 	let { html }: { html: string } = $props();
 </script>
 

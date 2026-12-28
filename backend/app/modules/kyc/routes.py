@@ -31,11 +31,11 @@ from app.shared.i18n import messages as i18n
 
 router = APIRouter(prefix="/kyc", tags=["KYC"])
 
-read_access = require_access(UserRole.ADMIN, UserRole.REVIEWER, UserRole.VIEWER, UserRole.INTEGRATION, module="kyc")
-submit_access = require_access(UserRole.ADMIN, UserRole.REVIEWER, UserRole.INTEGRATION, module="kyc")
-review_access = require_access(UserRole.ADMIN, UserRole.REVIEWER, module="kyc")
+read_access = require_access(UserRole.ADMIN, UserRole.INTEGRATION, module="kyc")
+submit_access = require_access(UserRole.ADMIN, UserRole.INTEGRATION, module="kyc")
+review_access = require_access(UserRole.ADMIN, module="kyc")
 admin_access = require_access(UserRole.ADMIN, module="kyc")
-review_access_or_platform = require_access(UserRole.ADMIN, UserRole.REVIEWER, *PLATFORM_ROLES, module="kyc")
+review_access_or_platform = require_access(UserRole.ADMIN, *PLATFORM_ROLES, module="kyc")
 PLATFORM = (UserRole.SUPER_ADMIN, UserRole.PLATFORM_COMPLIANCE)
 
 

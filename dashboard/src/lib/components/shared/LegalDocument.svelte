@@ -4,7 +4,6 @@
 	import { formatDate } from '$lib/utils/format';
 	import Markdown from './Markdown.svelte';
 
-	/** Gabarit commun des pages légales (confidentialité, conditions, cookies). */
 	let { doc, extra }: { doc: { title: string; updated: string; html: string; toc: { id: string; text: string }[] }; extra?: Snippet } = $props();
 	const i18n = getI18n();
 </script>
