@@ -101,7 +101,7 @@
 				<div class="c"><b>{cc}</b><ul>{#each rows as r (r.document_type)}<li><code>{r.document_type}</code> <small>{r.label_en}</small></li>{/each}</ul></div>
 			{/each}
 		</div>
-		<p class="muted note">{L('Lecture automatique (OCR) dédiée : CNI du Cameroun. Pour les autres documents, l’image est enregistrée et le dossier passe en revue manuelle : le dossier reste à examiner.', 'Dedicated automatic reading (OCR): Cameroon ID card. For other documents the image is stored and the case goes to manual review: the case stays under review.')}</p>
+		<p class="muted note">{L('Lecture automatique pour tous les documents listés : modèle dédié pour la CNI du Cameroun ; pour les autres, zone MRZ et étiquettes (français, anglais, espagnol, portugais). La qualité dépend de la photo et du modèle de pièce : testez avec de vraies pièces.', 'Automatic reading for every listed document: a dedicated model for the Cameroon ID card; for the others, the MRZ zone and labels (French, English, Spanish, Portuguese). Quality depends on the photo and the card layout: test with real documents.')}</p>
 	</Card>
 
 	<Card title={L('Erreurs courantes', 'Common errors')}>
